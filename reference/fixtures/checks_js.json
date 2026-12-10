@@ -1,0 +1,15 @@
+{
+ "seed": "slice-1",
+ "pass": {
+  "replay": true,
+  "saveload": true,
+  "format": true,
+  "owner": true,
+  "commands": true,
+  "causal": true,
+  "knowledge": true,
+  "identity": true,
+  "transition": true,
+  "offstage": true
+ }
+}

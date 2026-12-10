@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "note": "Shared by the JavaScript reference and the Godot implementation. Commands are player commands, applied at the start of the given tick.",
+  "scenarios": [
+    { "name": "breach", "seeds": ["slice-1", "slice-2", "slice-3", "alpha", "omega"], "ticks": 2000,
+      "commands": [
+        { "tick": 640, "type": "arrival", "args": { "pool": "earth", "count": 2 } },
+        { "tick": 1900, "type": "door", "args": { "door": "D2", "open": false } },
+        { "tick": 1950, "type": "door", "args": { "door": "D2", "open": true } } ] },
+    { "name": "breach-sealed", "seeds": ["slice-1", "slice-2"], "ticks": 2000,
+      "commands": [
+        { "tick": 502, "type": "door", "args": { "door": "D1", "open": false } },
+        { "tick": 640, "type": "arrival", "args": { "pool": "earth", "count": 2 } } ] },
+    { "name": "player-orders", "seeds": ["slice-1"], "ticks": 1200,
+      "commands": [
+        { "tick": 505, "type": "move", "args": { "person": "P-0007", "to": "C2" } },
+        { "tick": 506, "type": "move", "args": { "person": "P-0004", "to": "C1" } },
+        { "tick": 520, "type": "assign-office", "args": { "office": "warden-D1", "holder": "P-0003" } },
+        { "tick": 530, "type": "repair", "args": { "place": "C1" } },
+        { "tick": 531, "type": "door", "args": { "door": "D9", "open": false } },
+        { "tick": 700, "type": "arrival", "args": { "pool": "earth", "count": 3 } },
+        { "tick": 701, "type": "arrival", "args": { "pool": "earth", "count": 11 } },
+        { "tick": 702, "type": "relocate", "args": { "profile": "orbital-outpost" } } ] },
+    { "name": "relocate", "seeds": ["slice-1"], "ticks": 2400,
+      "commands": [
+        { "tick": 640, "type": "arrival", "args": { "pool": "earth", "count": 2 } },
+        { "tick": 2001, "type": "relocate", "args": { "profile": "lunar-habitat" } } ] }
+  ],
+  "checkpoints": [1, 500, 520, 560, 1000, 2000, 2400],
+  "saveAt": { "scenario": "breach", "seed": "slice-1", "tick": 520 }
+}

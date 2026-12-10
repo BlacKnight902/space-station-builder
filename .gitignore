@@ -1,0 +1,11 @@
+# Godot
+.godot/
+*.import
+export_presets.cfg
+/build/
+# Local tooling
+.claude/
+__pycache__/
+*.tmp
+# Test output
+/godot/tests/out/

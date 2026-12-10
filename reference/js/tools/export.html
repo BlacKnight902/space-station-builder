@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Export fixtures</title></head>
+<body>
+<p>Regenerates <code>reference/fixtures</code> from the JavaScript reference when Node is not installed. Serve the repository with <code>python3 tools/devserver.py</code> and open <code>/reference/js/tools/export.html</code>.</p>
+<pre id="out">working…</pre>
+<script src="../sim.js"></script>
+<script src="fixtures.js"></script>
+<script>
+{
+  const out = document.getElementById('out');
+  (async () => {
+    try {
+      const scen = await (await fetch('../../scenarios/scenarios.json')).json();
+      const files = SSBFixtures.build(SSB, scen);
+      const lines = [];
+      for (const [name, content] of Object.entries(files)) {
+        const r = await fetch('/__fixtures/' + encodeURIComponent(name), { method: 'POST', body: content });
+        lines.push((r.ok ? 'wrote ' : 'FAILED ') + name + ' (' + content.length + ' bytes)');
+      }
+      out.textContent = lines.join('\n') + '\nDONE';
+    } catch (e) { out.textContent = 'ERROR ' + e.message; }
+  })();
+}
+</script>
+</body></html>

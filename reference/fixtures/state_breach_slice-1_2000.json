@@ -1,0 +1,1980 @@
+{
+ "format": 1,
+ "foundation": {
+  "seed": "slice-1",
+  "tick": 2000,
+  "rng": {
+   "civ.panic": {
+    "s": 904941806
+   },
+   "civ.perception": {
+    "s": 1838916854
+   },
+   "offstage.earth": {
+    "s": 838775782
+   }
+  },
+  "ids": {
+   "P": 10,
+   "E": 43,
+   "H": 1,
+   "I": 1
+  },
+  "log": [
+   {
+    "id": "E-0001",
+    "tick": 481,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0001"
+    ],
+    "place": "C2",
+    "truth": {
+     "from": "C3",
+     "to": "C2",
+     "orderedBy": "P-0001"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0002",
+    "tick": 481,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0002"
+    ],
+    "place": "C2",
+    "truth": {
+     "from": "C3",
+     "to": "C2",
+     "orderedBy": "P-0002"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0003",
+    "tick": 481,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0003"
+    ],
+    "place": "C2",
+    "truth": {
+     "from": "C3",
+     "to": "C2",
+     "orderedBy": "P-0003"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0004",
+    "tick": 481,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0005"
+    ],
+    "place": "C2",
+    "truth": {
+     "from": "C3",
+     "to": "C2",
+     "orderedBy": "P-0005"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0005",
+    "tick": 481,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0006"
+    ],
+    "place": "C2",
+    "truth": {
+     "from": "C3",
+     "to": "C2",
+     "orderedBy": "P-0006"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0006",
+    "tick": 481,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0007"
+    ],
+    "place": "C2",
+    "truth": {
+     "from": "C3",
+     "to": "C2",
+     "orderedBy": "P-0007"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0007",
+    "tick": 481,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0008"
+    ],
+    "place": "C2",
+    "truth": {
+     "from": "C3",
+     "to": "C2",
+     "orderedBy": "P-0008"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0008",
+    "tick": 487,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0005"
+    ],
+    "place": "C1",
+    "truth": {
+     "from": "C2",
+     "to": "C1",
+     "orderedBy": "P-0005"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0009",
+    "tick": 487,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0006"
+    ],
+    "place": "C1",
+    "truth": {
+     "from": "C2",
+     "to": "C1",
+     "orderedBy": "P-0006"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0010",
+    "tick": 487,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0007"
+    ],
+    "place": "C1",
+    "truth": {
+     "from": "C2",
+     "to": "C1",
+     "orderedBy": "P-0007"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0011",
+    "tick": 500,
+    "type": "hull.breach",
+    "causes": [],
+    "subjects": [],
+    "place": "C1",
+    "truth": {
+     "rate": 150,
+     "cause": "debris strike",
+     "scripted": true
+    },
+    "observers": [
+     {
+      "person": "P-0001",
+      "delay": 2,
+      "confidence": 80
+     },
+     {
+      "person": "P-0002",
+      "delay": 3,
+      "confidence": 80
+     },
+     {
+      "person": "P-0003",
+      "delay": 2,
+      "confidence": 80
+     },
+     {
+      "person": "P-0004",
+      "delay": 11,
+      "confidence": 60
+     },
+     {
+      "person": "P-0005",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0006",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0007",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0008",
+      "delay": 6,
+      "confidence": 80
+     }
+    ]
+   },
+   {
+    "id": "E-0012",
+    "tick": 501,
+    "type": "person.froze",
+    "causes": [
+     "E-0011"
+    ],
+    "subjects": [
+     "P-0007"
+    ],
+    "place": "C1",
+    "truth": {
+     "until": 534
+    },
+    "observers": [
+     {
+      "person": "P-0001",
+      "delay": 5,
+      "confidence": 80
+     },
+     {
+      "person": "P-0002",
+      "delay": 4,
+      "confidence": 80
+     },
+     {
+      "person": "P-0003",
+      "delay": 2,
+      "confidence": 80
+     },
+     {
+      "person": "P-0005",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0006",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0007",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0008",
+      "delay": 2,
+      "confidence": 80
+     }
+    ]
+   },
+   {
+    "id": "E-0013",
+    "tick": 502,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0005"
+    ],
+    "place": "C2",
+    "truth": {
+     "from": "C1",
+     "to": "C2",
+     "orderedBy": "P-0005"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0014",
+    "tick": 502,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0006"
+    ],
+    "place": "C2",
+    "truth": {
+     "from": "C1",
+     "to": "C2",
+     "orderedBy": "P-0006"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0015",
+    "tick": 535,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0007"
+    ],
+    "place": "C2",
+    "truth": {
+     "from": "C1",
+     "to": "C2",
+     "orderedBy": "P-0007"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0016",
+    "tick": 536,
+    "type": "door.closed",
+    "causes": [
+     "E-0011"
+    ],
+    "subjects": [
+     "P-0002"
+    ],
+    "place": "C2",
+    "truth": {
+     "door": "D1",
+     "by": "P-0002",
+     "sealedPlace": "C1",
+     "occupants": [],
+     "breach": true
+    },
+    "observers": [
+     {
+      "person": "P-0001",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0002",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0003",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0004",
+      "delay": 4,
+      "confidence": 80
+     },
+     {
+      "person": "P-0005",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0006",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0007",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0008",
+      "delay": 0,
+      "confidence": 100
+     }
+    ]
+   },
+   {
+    "id": "E-0017",
+    "tick": 537,
+    "type": "repair.started",
+    "causes": [
+     "E-0011"
+    ],
+    "subjects": [
+     "P-0003"
+    ],
+    "place": "C1",
+    "truth": {
+     "by": "P-0003",
+     "ticks": 600
+    },
+    "observers": [
+     {
+      "person": "P-0001",
+      "delay": 5,
+      "confidence": 80
+     },
+     {
+      "person": "P-0002",
+      "delay": 5,
+      "confidence": 80
+     },
+     {
+      "person": "P-0003",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0005",
+      "delay": 3,
+      "confidence": 80
+     },
+     {
+      "person": "P-0006",
+      "delay": 6,
+      "confidence": 80
+     },
+     {
+      "person": "P-0007",
+      "delay": 3,
+      "confidence": 80
+     },
+     {
+      "person": "P-0008",
+      "delay": 2,
+      "confidence": 80
+     }
+    ]
+   },
+   {
+    "id": "E-0018",
+    "tick": 537,
+    "type": "pressure.low",
+    "causes": [
+     "E-0011"
+    ],
+    "subjects": [],
+    "place": "C1",
+    "truth": {
+     "pressure": 796
+    },
+    "observers": [
+     {
+      "person": "P-0001",
+      "delay": 3,
+      "confidence": 80
+     },
+     {
+      "person": "P-0002",
+      "delay": 5,
+      "confidence": 80
+     },
+     {
+      "person": "P-0003",
+      "delay": 6,
+      "confidence": 80
+     },
+     {
+      "person": "P-0005",
+      "delay": 5,
+      "confidence": 80
+     },
+     {
+      "person": "P-0006",
+      "delay": 4,
+      "confidence": 80
+     },
+     {
+      "person": "P-0007",
+      "delay": 5,
+      "confidence": 80
+     },
+     {
+      "person": "P-0008",
+      "delay": 3,
+      "confidence": 80
+     }
+    ]
+   },
+   {
+    "id": "E-0019",
+    "tick": 640,
+    "type": "crew.arrived",
+    "causes": [],
+    "subjects": [
+     "P-0009",
+     "P-0010"
+    ],
+    "place": "C2",
+    "truth": {
+     "pool": "earth",
+     "roles": [
+      "medic",
+      "scientist"
+     ]
+    },
+    "observers": [
+     {
+      "person": "P-0001",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0002",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0003",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0004",
+      "delay": 5,
+      "confidence": 80
+     },
+     {
+      "person": "P-0005",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0006",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0007",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0008",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0009",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0010",
+      "delay": 0,
+      "confidence": 100
+     }
+    ]
+   },
+   {
+    "id": "E-0020",
+    "tick": 641,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0009"
+    ],
+    "place": "C3",
+    "truth": {
+     "from": "C2",
+     "to": "C3",
+     "orderedBy": "P-0009"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0021",
+    "tick": 961,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0010"
+    ],
+    "place": "C3",
+    "truth": {
+     "from": "C2",
+     "to": "C3",
+     "orderedBy": "P-0010"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0022",
+    "tick": 1136,
+    "type": "breach.repaired",
+    "causes": [
+     "E-0017"
+    ],
+    "subjects": [
+     "P-0003"
+    ],
+    "place": "C1",
+    "truth": {
+     "by": "P-0003"
+    },
+    "observers": [
+     {
+      "person": "P-0001",
+      "delay": 3,
+      "confidence": 80
+     },
+     {
+      "person": "P-0002",
+      "delay": 6,
+      "confidence": 80
+     },
+     {
+      "person": "P-0003",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0004",
+      "delay": 10,
+      "confidence": 60
+     },
+     {
+      "person": "P-0005",
+      "delay": 5,
+      "confidence": 80
+     },
+     {
+      "person": "P-0006",
+      "delay": 6,
+      "confidence": 80
+     },
+     {
+      "person": "P-0007",
+      "delay": 2,
+      "confidence": 80
+     },
+     {
+      "person": "P-0008",
+      "delay": 5,
+      "confidence": 80
+     },
+     {
+      "person": "P-0009",
+      "delay": 10,
+      "confidence": 60
+     },
+     {
+      "person": "P-0010",
+      "delay": 8,
+      "confidence": 60
+     }
+    ]
+   },
+   {
+    "id": "E-0023",
+    "tick": 1137,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0001"
+    ],
+    "place": "C3",
+    "truth": {
+     "from": "C2",
+     "to": "C3",
+     "orderedBy": "P-0001"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0024",
+    "tick": 1137,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0002"
+    ],
+    "place": "C3",
+    "truth": {
+     "from": "C2",
+     "to": "C3",
+     "orderedBy": "P-0002"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0025",
+    "tick": 1137,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0003"
+    ],
+    "place": "C3",
+    "truth": {
+     "from": "C2",
+     "to": "C3",
+     "orderedBy": "P-0003"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0026",
+    "tick": 1137,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0005"
+    ],
+    "place": "C3",
+    "truth": {
+     "from": "C2",
+     "to": "C3",
+     "orderedBy": "P-0005"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0027",
+    "tick": 1137,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0006"
+    ],
+    "place": "C3",
+    "truth": {
+     "from": "C2",
+     "to": "C3",
+     "orderedBy": "P-0006"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0028",
+    "tick": 1137,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0007"
+    ],
+    "place": "C3",
+    "truth": {
+     "from": "C2",
+     "to": "C3",
+     "orderedBy": "P-0007"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0029",
+    "tick": 1137,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0008"
+    ],
+    "place": "C3",
+    "truth": {
+     "from": "C2",
+     "to": "C3",
+     "orderedBy": "P-0008"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0030",
+    "tick": 1900,
+    "type": "door.closed",
+    "causes": [],
+    "subjects": [],
+    "place": "C2",
+    "truth": {
+     "door": "D2",
+     "by": "player",
+     "sealedPlace": "C2",
+     "occupants": [],
+     "breach": false
+    },
+    "observers": [
+     {
+      "person": "P-0001",
+      "delay": 6,
+      "confidence": 80
+     },
+     {
+      "person": "P-0002",
+      "delay": 4,
+      "confidence": 80
+     },
+     {
+      "person": "P-0003",
+      "delay": 6,
+      "confidence": 80
+     },
+     {
+      "person": "P-0004",
+      "delay": 2,
+      "confidence": 80
+     },
+     {
+      "person": "P-0005",
+      "delay": 4,
+      "confidence": 80
+     },
+     {
+      "person": "P-0006",
+      "delay": 5,
+      "confidence": 80
+     },
+     {
+      "person": "P-0007",
+      "delay": 5,
+      "confidence": 80
+     },
+     {
+      "person": "P-0008",
+      "delay": 6,
+      "confidence": 80
+     },
+     {
+      "person": "P-0009",
+      "delay": 3,
+      "confidence": 80
+     },
+     {
+      "person": "P-0010",
+      "delay": 3,
+      "confidence": 80
+     }
+    ]
+   },
+   {
+    "id": "E-0031",
+    "tick": 1950,
+    "type": "door.opened",
+    "causes": [],
+    "subjects": [],
+    "place": "C2",
+    "truth": {
+     "door": "D2",
+     "by": "player",
+     "sealedPlace": "C2",
+     "occupants": [],
+     "breach": false
+    },
+    "observers": [
+     {
+      "person": "P-0001",
+      "delay": 6,
+      "confidence": 80
+     },
+     {
+      "person": "P-0002",
+      "delay": 4,
+      "confidence": 80
+     },
+     {
+      "person": "P-0003",
+      "delay": 3,
+      "confidence": 80
+     },
+     {
+      "person": "P-0004",
+      "delay": 3,
+      "confidence": 80
+     },
+     {
+      "person": "P-0005",
+      "delay": 5,
+      "confidence": 80
+     },
+     {
+      "person": "P-0006",
+      "delay": 6,
+      "confidence": 80
+     },
+     {
+      "person": "P-0007",
+      "delay": 4,
+      "confidence": 80
+     },
+     {
+      "person": "P-0008",
+      "delay": 4,
+      "confidence": 80
+     },
+     {
+      "person": "P-0009",
+      "delay": 5,
+      "confidence": 80
+     },
+     {
+      "person": "P-0010",
+      "delay": 6,
+      "confidence": 80
+     }
+    ]
+   },
+   {
+    "id": "E-0032",
+    "tick": 1951,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0001"
+    ],
+    "place": "C2",
+    "truth": {
+     "from": "C3",
+     "to": "C2",
+     "orderedBy": "P-0001"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0033",
+    "tick": 1951,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0002"
+    ],
+    "place": "C2",
+    "truth": {
+     "from": "C3",
+     "to": "C2",
+     "orderedBy": "P-0002"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0034",
+    "tick": 1951,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0003"
+    ],
+    "place": "C2",
+    "truth": {
+     "from": "C3",
+     "to": "C2",
+     "orderedBy": "P-0003"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0035",
+    "tick": 1951,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0008"
+    ],
+    "place": "C2",
+    "truth": {
+     "from": "C3",
+     "to": "C2",
+     "orderedBy": "P-0008"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0036",
+    "tick": 1951,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0010"
+    ],
+    "place": "C2",
+    "truth": {
+     "from": "C3",
+     "to": "C2",
+     "orderedBy": "P-0010"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0037",
+    "tick": 1952,
+    "type": "door.opened",
+    "causes": [],
+    "subjects": [
+     "P-0002"
+    ],
+    "place": "C2",
+    "truth": {
+     "door": "D1",
+     "by": "P-0002",
+     "sealedPlace": "C1",
+     "occupants": [],
+     "breach": false
+    },
+    "observers": [
+     {
+      "person": "P-0001",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0002",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0003",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0004",
+      "delay": 2,
+      "confidence": 80
+     },
+     {
+      "person": "P-0005",
+      "delay": 6,
+      "confidence": 80
+     },
+     {
+      "person": "P-0006",
+      "delay": 2,
+      "confidence": 80
+     },
+     {
+      "person": "P-0007",
+      "delay": 5,
+      "confidence": 80
+     },
+     {
+      "person": "P-0008",
+      "delay": 0,
+      "confidence": 100
+     },
+     {
+      "person": "P-0009",
+      "delay": 5,
+      "confidence": 80
+     },
+     {
+      "person": "P-0010",
+      "delay": 0,
+      "confidence": 100
+     }
+    ]
+   },
+   {
+    "id": "E-0038",
+    "tick": 1953,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0005"
+    ],
+    "place": "C2",
+    "truth": {
+     "from": "C3",
+     "to": "C2",
+     "orderedBy": "P-0005"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0039",
+    "tick": 1953,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0006"
+    ],
+    "place": "C2",
+    "truth": {
+     "from": "C3",
+     "to": "C2",
+     "orderedBy": "P-0006"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0040",
+    "tick": 1953,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0007"
+    ],
+    "place": "C2",
+    "truth": {
+     "from": "C3",
+     "to": "C2",
+     "orderedBy": "P-0007"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0041",
+    "tick": 1959,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0005"
+    ],
+    "place": "C1",
+    "truth": {
+     "from": "C2",
+     "to": "C1",
+     "orderedBy": "P-0005"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0042",
+    "tick": 1959,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0006"
+    ],
+    "place": "C1",
+    "truth": {
+     "from": "C2",
+     "to": "C1",
+     "orderedBy": "P-0006"
+    },
+    "observers": []
+   },
+   {
+    "id": "E-0043",
+    "tick": 1959,
+    "type": "person.moved",
+    "causes": [],
+    "subjects": [
+     "P-0007"
+    ],
+    "place": "C1",
+    "truth": {
+     "from": "C2",
+     "to": "C1",
+     "orderedBy": "P-0007"
+    },
+    "observers": []
+   }
+  ],
+  "pending": [],
+  "commandLog": [
+   {
+    "tick": 640,
+    "issuer": "player",
+    "type": "arrival",
+    "args": {
+     "pool": "earth",
+     "count": 2
+    },
+    "seq": 0
+   },
+   {
+    "tick": 1900,
+    "issuer": "player",
+    "type": "door",
+    "args": {
+     "door": "D2",
+     "open": false
+    },
+    "seq": 1
+   },
+   {
+    "tick": 1950,
+    "issuer": "player",
+    "type": "door",
+    "args": {
+     "door": "D2",
+     "open": true
+    },
+    "seq": 2
+   }
+  ]
+ },
+ "environment": {
+  "profile": "orbital-outpost",
+  "gravity": 0,
+  "places": {
+   "C1": {
+    "id": "C1",
+    "name": "Hydroponics",
+    "kind": "work-bio",
+    "pressure": 1000,
+    "air": 10000,
+    "breach": null
+   },
+   "C2": {
+    "id": "C2",
+    "name": "Corridor hub",
+    "kind": "work-eng",
+    "pressure": 1000,
+    "air": 10000,
+    "breach": null
+   },
+   "C3": {
+    "id": "C3",
+    "name": "Habitat and life support",
+    "kind": "home",
+    "pressure": 1000,
+    "air": 10000,
+    "breach": null
+   }
+  },
+  "doors": {
+   "D1": {
+    "id": "D1",
+    "a": "C1",
+    "b": "C2",
+    "open": true
+   },
+   "D2": {
+    "id": "D2",
+    "a": "C2",
+    "b": "C3",
+    "open": true
+   }
+  },
+  "scrubber": {
+   "place": "C3",
+   "capacity": 15,
+   "on": true
+  },
+  "power": {
+   "place": "C3",
+   "supply": 20,
+   "demand": 6
+  },
+  "dock": "C2",
+  "repairs": [],
+  "scheduled": [
+   {
+    "tick": 500,
+    "type": "breach",
+    "place": "C1",
+    "rate": 150
+   }
+  ]
+ },
+ "civilization": {
+  "persons": {
+   "P-0001": {
+    "id": "P-0001",
+    "name": "Amara Okafor",
+    "role": "commander",
+    "work": "work-eng",
+    "home": "home",
+    "household": "H-0001",
+    "location": "C2",
+    "status": "active",
+    "health": 100,
+    "freezeUntil": 0,
+    "nextMove": 1956,
+    "exposedBy": null,
+    "exposedEvent": null,
+    "memory": [
+     {
+      "event": "E-0011",
+      "at": 502,
+      "confidence": 80
+     },
+     {
+      "event": "E-0012",
+      "at": 506,
+      "confidence": 80
+     },
+     {
+      "event": "E-0016",
+      "at": 536,
+      "confidence": 100
+     },
+     {
+      "event": "E-0018",
+      "at": 540,
+      "confidence": 80
+     },
+     {
+      "event": "E-0017",
+      "at": 542,
+      "confidence": 80
+     },
+     {
+      "event": "E-0019",
+      "at": 640,
+      "confidence": 100
+     },
+     {
+      "event": "E-0022",
+      "at": 1139,
+      "confidence": 80
+     },
+     {
+      "event": "E-0030",
+      "at": 1906,
+      "confidence": 80
+     },
+     {
+      "event": "E-0037",
+      "at": 1952,
+      "confidence": 100
+     },
+     {
+      "event": "E-0031",
+      "at": 1956,
+      "confidence": 80
+     }
+    ],
+    "rel": {
+     "P-0002": 8
+    },
+    "aware": {
+     "E-0011": 502
+    }
+   },
+   "P-0002": {
+    "id": "P-0002",
+    "name": "Tomasz Wierzbicki",
+    "role": "engineer",
+    "work": "work-eng",
+    "home": "home",
+    "household": "H-0001",
+    "location": "C2",
+    "status": "active",
+    "health": 100,
+    "freezeUntil": 0,
+    "nextMove": 1956,
+    "exposedBy": null,
+    "exposedEvent": null,
+    "memory": [
+     {
+      "event": "E-0011",
+      "at": 503,
+      "confidence": 80
+     },
+     {
+      "event": "E-0012",
+      "at": 505,
+      "confidence": 80
+     },
+     {
+      "event": "E-0016",
+      "at": 536,
+      "confidence": 100
+     },
+     {
+      "event": "E-0017",
+      "at": 542,
+      "confidence": 80
+     },
+     {
+      "event": "E-0018",
+      "at": 542,
+      "confidence": 80
+     },
+     {
+      "event": "E-0019",
+      "at": 640,
+      "confidence": 100
+     },
+     {
+      "event": "E-0022",
+      "at": 1142,
+      "confidence": 80
+     },
+     {
+      "event": "E-0030",
+      "at": 1904,
+      "confidence": 80
+     },
+     {
+      "event": "E-0037",
+      "at": 1952,
+      "confidence": 100
+     },
+     {
+      "event": "E-0031",
+      "at": 1954,
+      "confidence": 80
+     }
+    ],
+    "rel": {
+     "P-0007": 10
+    },
+    "aware": {
+     "E-0011": 503
+    }
+   },
+   "P-0003": {
+    "id": "P-0003",
+    "name": "Lin Yue",
+    "role": "engineer",
+    "work": "work-eng",
+    "home": "home",
+    "household": "H-0001",
+    "location": "C2",
+    "status": "active",
+    "health": 100,
+    "freezeUntil": 0,
+    "nextMove": 1956,
+    "exposedBy": null,
+    "exposedEvent": null,
+    "memory": [
+     {
+      "event": "E-0011",
+      "at": 502,
+      "confidence": 80
+     },
+     {
+      "event": "E-0012",
+      "at": 503,
+      "confidence": 80
+     },
+     {
+      "event": "E-0016",
+      "at": 536,
+      "confidence": 100
+     },
+     {
+      "event": "E-0017",
+      "at": 537,
+      "confidence": 100
+     },
+     {
+      "event": "E-0018",
+      "at": 543,
+      "confidence": 80
+     },
+     {
+      "event": "E-0019",
+      "at": 640,
+      "confidence": 100
+     },
+     {
+      "event": "E-0022",
+      "at": 1136,
+      "confidence": 100
+     },
+     {
+      "event": "E-0030",
+      "at": 1906,
+      "confidence": 80
+     },
+     {
+      "event": "E-0031",
+      "at": 1953,
+      "confidence": 80
+     },
+     {
+      "event": "E-0037",
+      "at": 1952,
+      "confidence": 100
+     }
+    ],
+    "rel": {
+     "P-0002": 8
+    },
+    "aware": {
+     "E-0011": 502
+    }
+   },
+   "P-0004": {
+    "id": "P-0004",
+    "name": "Rafael Duarte",
+    "role": "medic",
+    "work": "home",
+    "home": "home",
+    "household": "H-0001",
+    "location": "C3",
+    "status": "active",
+    "health": 100,
+    "freezeUntil": 0,
+    "nextMove": 0,
+    "exposedBy": null,
+    "exposedEvent": null,
+    "memory": [
+     {
+      "event": "E-0011",
+      "at": 511,
+      "confidence": 60
+     },
+     {
+      "event": "E-0016",
+      "at": 540,
+      "confidence": 80
+     },
+     {
+      "event": "E-0019",
+      "at": 645,
+      "confidence": 80
+     },
+     {
+      "event": "E-0022",
+      "at": 1146,
+      "confidence": 60
+     },
+     {
+      "event": "E-0030",
+      "at": 1902,
+      "confidence": 80
+     },
+     {
+      "event": "E-0031",
+      "at": 1953,
+      "confidence": 80
+     },
+     {
+      "event": "E-0037",
+      "at": 1954,
+      "confidence": 80
+     }
+    ],
+    "rel": {
+     "P-0002": 8
+    },
+    "aware": {
+     "E-0011": 511
+    }
+   },
+   "P-0005": {
+    "id": "P-0005",
+    "name": "Saanvi Rao",
+    "role": "botanist",
+    "work": "work-bio",
+    "home": "home",
+    "household": "H-0001",
+    "location": "C1",
+    "status": "active",
+    "health": 100,
+    "freezeUntil": 0,
+    "nextMove": 1964,
+    "exposedBy": null,
+    "exposedEvent": null,
+    "memory": [
+     {
+      "event": "E-0011",
+      "at": 500,
+      "confidence": 100
+     },
+     {
+      "event": "E-0012",
+      "at": 501,
+      "confidence": 100
+     },
+     {
+      "event": "E-0016",
+      "at": 536,
+      "confidence": 100
+     },
+     {
+      "event": "E-0017",
+      "at": 540,
+      "confidence": 80
+     },
+     {
+      "event": "E-0018",
+      "at": 542,
+      "confidence": 80
+     },
+     {
+      "event": "E-0019",
+      "at": 640,
+      "confidence": 100
+     },
+     {
+      "event": "E-0022",
+      "at": 1141,
+      "confidence": 80
+     },
+     {
+      "event": "E-0030",
+      "at": 1904,
+      "confidence": 80
+     },
+     {
+      "event": "E-0031",
+      "at": 1955,
+      "confidence": 80
+     },
+     {
+      "event": "E-0037",
+      "at": 1958,
+      "confidence": 80
+     }
+    ],
+    "rel": {
+     "P-0006": 30,
+     "P-0002": 8
+    },
+    "aware": {
+     "E-0011": 501
+    }
+   },
+   "P-0006": {
+    "id": "P-0006",
+    "name": "Jonah Whitfield",
+    "role": "scientist",
+    "work": "work-bio",
+    "home": "home",
+    "household": "H-0001",
+    "location": "C1",
+    "status": "active",
+    "health": 100,
+    "freezeUntil": 0,
+    "nextMove": 1964,
+    "exposedBy": null,
+    "exposedEvent": null,
+    "memory": [
+     {
+      "event": "E-0011",
+      "at": 500,
+      "confidence": 100
+     },
+     {
+      "event": "E-0012",
+      "at": 501,
+      "confidence": 100
+     },
+     {
+      "event": "E-0016",
+      "at": 536,
+      "confidence": 100
+     },
+     {
+      "event": "E-0018",
+      "at": 541,
+      "confidence": 80
+     },
+     {
+      "event": "E-0017",
+      "at": 543,
+      "confidence": 80
+     },
+     {
+      "event": "E-0019",
+      "at": 640,
+      "confidence": 100
+     },
+     {
+      "event": "E-0022",
+      "at": 1142,
+      "confidence": 80
+     },
+     {
+      "event": "E-0030",
+      "at": 1905,
+      "confidence": 80
+     },
+     {
+      "event": "E-0037",
+      "at": 1954,
+      "confidence": 80
+     },
+     {
+      "event": "E-0031",
+      "at": 1956,
+      "confidence": 80
+     }
+    ],
+    "rel": {
+     "P-0005": 30,
+     "P-0002": 8
+    },
+    "aware": {
+     "E-0011": 501
+    }
+   },
+   "P-0007": {
+    "id": "P-0007",
+    "name": "Mireille Fontaine",
+    "role": "technician",
+    "work": "work-bio",
+    "home": "home",
+    "household": "H-0001",
+    "location": "C1",
+    "status": "active",
+    "health": 100,
+    "freezeUntil": 534,
+    "nextMove": 1964,
+    "exposedBy": null,
+    "exposedEvent": null,
+    "memory": [
+     {
+      "event": "E-0011",
+      "at": 500,
+      "confidence": 100
+     },
+     {
+      "event": "E-0012",
+      "at": 501,
+      "confidence": 100
+     },
+     {
+      "event": "E-0016",
+      "at": 536,
+      "confidence": 100
+     },
+     {
+      "event": "E-0017",
+      "at": 540,
+      "confidence": 80
+     },
+     {
+      "event": "E-0018",
+      "at": 542,
+      "confidence": 80
+     },
+     {
+      "event": "E-0019",
+      "at": 640,
+      "confidence": 100
+     },
+     {
+      "event": "E-0022",
+      "at": 1138,
+      "confidence": 80
+     },
+     {
+      "event": "E-0030",
+      "at": 1905,
+      "confidence": 80
+     },
+     {
+      "event": "E-0031",
+      "at": 1954,
+      "confidence": 80
+     },
+     {
+      "event": "E-0037",
+      "at": 1957,
+      "confidence": 80
+     }
+    ],
+    "rel": {
+     "P-0002": 18
+    },
+    "aware": {
+     "E-0011": 501
+    }
+   },
+   "P-0008": {
+    "id": "P-0008",
+    "name": "Kofi Mensah",
+    "role": "scientist",
+    "work": "work-eng",
+    "home": "home",
+    "household": "H-0001",
+    "location": "C2",
+    "status": "active",
+    "health": 100,
+    "freezeUntil": 0,
+    "nextMove": 1956,
+    "exposedBy": null,
+    "exposedEvent": null,
+    "memory": [
+     {
+      "event": "E-0012",
+      "at": 503,
+      "confidence": 80
+     },
+     {
+      "event": "E-0011",
+      "at": 506,
+      "confidence": 80
+     },
+     {
+      "event": "E-0016",
+      "at": 536,
+      "confidence": 100
+     },
+     {
+      "event": "E-0017",
+      "at": 539,
+      "confidence": 80
+     },
+     {
+      "event": "E-0018",
+      "at": 540,
+      "confidence": 80
+     },
+     {
+      "event": "E-0019",
+      "at": 640,
+      "confidence": 100
+     },
+     {
+      "event": "E-0022",
+      "at": 1141,
+      "confidence": 80
+     },
+     {
+      "event": "E-0030",
+      "at": 1906,
+      "confidence": 80
+     },
+     {
+      "event": "E-0037",
+      "at": 1952,
+      "confidence": 100
+     },
+     {
+      "event": "E-0031",
+      "at": 1954,
+      "confidence": 80
+     }
+    ],
+    "rel": {
+     "P-0002": 8
+    },
+    "aware": {
+     "E-0011": 506
+    }
+   },
+   "P-0009": {
+    "id": "P-0009",
+    "name": "Elif Dahl",
+    "role": "medic",
+    "work": "home",
+    "home": "home",
+    "household": "H-0001",
+    "location": "C3",
+    "status": "active",
+    "health": 100,
+    "freezeUntil": 0,
+    "nextMove": 646,
+    "exposedBy": null,
+    "exposedEvent": null,
+    "memory": [
+     {
+      "event": "E-0019",
+      "at": 640,
+      "confidence": 100
+     },
+     {
+      "event": "E-0022",
+      "at": 1146,
+      "confidence": 60
+     },
+     {
+      "event": "E-0030",
+      "at": 1903,
+      "confidence": 80
+     },
+     {
+      "event": "E-0031",
+      "at": 1955,
+      "confidence": 80
+     },
+     {
+      "event": "E-0037",
+      "at": 1957,
+      "confidence": 80
+     }
+    ],
+    "rel": {},
+    "aware": {}
+   },
+   "P-0010": {
+    "id": "P-0010",
+    "name": "Hana Dahl",
+    "role": "scientist",
+    "work": "work-eng",
+    "home": "home",
+    "household": "H-0001",
+    "location": "C2",
+    "status": "active",
+    "health": 100,
+    "freezeUntil": 0,
+    "nextMove": 1956,
+    "exposedBy": null,
+    "exposedEvent": null,
+    "memory": [
+     {
+      "event": "E-0019",
+      "at": 640,
+      "confidence": 100
+     },
+     {
+      "event": "E-0022",
+      "at": 1144,
+      "confidence": 60
+     },
+     {
+      "event": "E-0030",
+      "at": 1903,
+      "confidence": 80
+     },
+     {
+      "event": "E-0037",
+      "at": 1952,
+      "confidence": 100
+     },
+     {
+      "event": "E-0031",
+      "at": 1956,
+      "confidence": 80
+     }
+    ],
+    "rel": {},
+    "aware": {}
+   }
+  },
+  "households": {
+   "H-0001": {
+    "id": "H-0001",
+    "name": "Bunk group A",
+    "members": [
+     "P-0001",
+     "P-0002",
+     "P-0003",
+     "P-0004",
+     "P-0005",
+     "P-0006",
+     "P-0007",
+     "P-0008",
+     "P-0009",
+     "P-0010"
+    ]
+   }
+  },
+  "institutions": {
+   "I-0001": {
+    "id": "I-0001",
+    "name": "Duty rota",
+    "kind": "duty-rota",
+    "offices": {
+     "warden-D1": {
+      "id": "warden-D1",
+      "title": "Door warden, D1",
+      "door": "D1",
+      "guards": "C1",
+      "holder": "P-0002"
+     }
+    },
+    "rules": {
+     "closeBelowPressure": 750,
+     "maxWaitTicks": 45,
+     "reopenAbovePressure": 950
+    }
+   }
+  },
+  "offstage": {
+   "earth": {
+    "name": "Earth applicant pool",
+    "roles": {
+     "engineer": 300,
+     "technician": 200,
+     "botanist": 150,
+     "scientist": 249,
+     "medic": 99
+    },
+    "drawn": 2
+   }
+  },
+  "inbox": [],
+  "proposals": [],
+  "propSeq": 36
+ }
+}
