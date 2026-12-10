@@ -22,7 +22,11 @@ const MEAL := 300
 const FREE := ["social", "exercise", "private"]
 ## Activities done in company: anyone else doing one of these in the same place counts.
 const SHARED := ["social", "exercise", "meal"]
-const KINDS := ["sleep", "meal", "work", "social", "exercise", "private"]
+const KINDS := ["sleep", "meal", "work", "social", "exercise", "private", "treatment"]
+## Below this health a person stops work and goes to the medic.
+const SEEK_CARE := 70
+## Once in treatment, they stay until this health.
+const DISCHARGE := 90
 ## How long a person keeps an order as the explanation for a strained need, in days.
 const ORDER_MEMORY_DAYS := 4
 
@@ -44,6 +48,7 @@ static func attach(p: Dictionary, kind: String, place: String, tick: int) -> voi
 	p["mealDay"] = tick / Foundation.DAY
 	p["ateFor"] = -1
 	p["overtime"] = null
+	p["missed"] = null
 
 
 static func band(v: int) -> int:
@@ -88,6 +93,10 @@ static func causes(civ: Dictionary, p: Dictionary, need: String, tick: int) -> A
 		out.append(ot.event)
 	if need == "food" and civ.life.rationEvent != null:
 		out.append(civ.life.rationEvent)
+	if need == "food" and p.get("missed") != null:
+		out.append(p.missed)
+	if need == "privacy" and civ.life.get("arrivalEvent") != null:
+		out.append(civ.life.arrivalEvent)
 	if need == "safety" and p.exposedBy != null:
 		out.append(p.exposedBy)
 	if p.needEvent.has(need):
@@ -112,7 +121,6 @@ static func step(civ: Dictionary, cond: Dictionary, f: Dictionary, ids: Array) -
 			elif p.activity.kind == "work":
 				working[p.location] = int(working.get(p.location, 0)) + 1
 	var capacity: int = civ.life.capacity
-	var meals: int = civ.life.meals
 	var day := tick / Foundation.DAY
 	for id in ids:
 		var p: Dictionary = civ.persons[id]
@@ -125,7 +133,7 @@ static func step(civ: Dictionary, cond: Dictionary, f: Dictionary, ids: Array) -
 		var together: bool = at and int((company if SHARED.has(kind) else working).get(p.location, 0)) > 1
 		# Rest: 5 per 8 minutes awake, 11 per 8 minutes asleep.
 		if tick % 8 == 0:
-			n.rest += 11 if kind == "sleep" else -5
+			n.rest += 11 if kind == "sleep" or kind == "treatment" else -5
 		# Food: 1 per 2 minutes; a meal restores 300, up to the day's ration.
 		if tick % 2 == 0:
 			n.food -= 1
@@ -133,10 +141,7 @@ static func step(civ: Dictionary, cond: Dictionary, f: Dictionary, ids: Array) -
 			p.mealDay = day
 			p.meals = 0
 		if kind == "meal" and p.ateFor != p.activity.since:
-			p.ateFor = p.activity.since
-			if p.meals < meals:
-				p.meals += 1
-				n.food += MEAL
+			eat(civ, cond, f, p, p.activity.since)
 		# Safety: falls while in a hazard, recovers slowly elsewhere.
 		var unsafe: bool = c != null and (c.breach or (c.pressure * c.air) / 10000 < 800)
 		n.safety += -2 if unsafe else 1
@@ -174,6 +179,55 @@ static func step(civ: Dictionary, cond: Dictionary, f: Dictionary, ids: Array) -
 		_bands(civ, p, f, tick)
 		if n.food == 0 and tick % 60 == 0:
 			_starve(p, f)
+
+
+## Serves one meal (once per `sitting`), up to the day's ration, if the stores allow.
+static func eat(civ: Dictionary, cond: Dictionary, f: Dictionary, p: Dictionary, sitting: int) -> void:
+	p.ateFor = sitting
+	var day: int = f.tick / Foundation.DAY
+	if p.mealDay != day:
+		p.mealDay = day
+		p.meals = 0
+	if p.meals >= civ.life.meals:
+		return
+	var check := _meal_check(civ, cond)
+	if check.ok:
+		p.meals += 1
+		p.needs.food = mini(MAX, int(p.needs.food) + MEAL)
+		civ.life.mealsTaken += 1
+		p.missed = null
+	else:
+		p.missed = EventLog.emit(f, {"type": "meal.missed", "place": p.location, "subjects": [p.id], "causes": check.causes, "truth": {"reason": check.reason}})
+
+
+## Whether a meal can be served: {ok, reason, causes}. Without station systems
+## food is never short. Causes are the stock events that explain a shortage.
+static func _meal_check(civ: Dictionary, cond: Dictionary) -> Dictionary:
+	if not cond.has("systems"):
+		return {"ok": true}
+	var sys: Dictionary = cond.systems
+	var k := ""
+	if int(sys.stocks.food) - int(civ.life.mealsTaken) <= 0:
+		k = "food"
+	elif int(sys.stocks.water) <= 0:
+		k = "water"
+	else:
+		return {"ok": true}
+	var ev = sys.stockEvents.get(k, null)
+	return {"ok": false, "reason": "no " + k, "causes": [ev] if ev != null else []}
+
+
+## Work done per minute: 4 when well, less when tired or unhappy (never below 1).
+static func effort(p: Dictionary) -> int:
+	var e := 4
+	var rest := int(p.needs.rest)
+	if rest < STRAINED:
+		e = 1
+	elif rest < FINE:
+		e = 3
+	if mood(p) < FINE:
+		e -= 1
+	return maxi(1, e)
 
 
 static func _bands(civ: Dictionary, p: Dictionary, f: Dictionary, tick: int) -> void:

@@ -38,6 +38,27 @@ static func occupancy(civ: Dictionary) -> Dictionary:
 	return {"count": count, "ids": ids}
 
 
+## Snapshot for the environment: effort spent this minute, per place. Engineers'
+## effort maintains equipment; everyone else's grows food where that is the work.
+static func labour(civ: Dictionary) -> Dictionary:
+	var out := {}
+	for id in sorted_ids(civ):
+		var p: Dictionary = civ.persons[id]
+		if p.status != "active" or not p.has("needs") or p.activity.kind != "work" or p.location != p.activity.place:
+			continue
+		if not out.has(p.location):
+			out[p.location] = {"maint": 0, "grow": 0}
+		out[p.location]["maint" if p.role == "engineer" else "grow"] += Needs.effort(p)
+	return out
+
+
+## Meals eaten since the environment last counted them; resets the count.
+static func take_meals(civ: Dictionary) -> int:
+	var n: int = civ.life.mealsTaken
+	civ.life.mealsTaken = 0
+	return n
+
+
 static func relocate(civ: Dictionary, mapping: Dictionary) -> void:
 	for id in sorted_ids(civ):
 		var p: Dictionary = civ.persons[id]

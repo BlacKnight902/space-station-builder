@@ -40,10 +40,13 @@ func _ready() -> void:
 	world = World.create("slice-1")
 	# Optional: godot --path godot -- --month --tick=560
 	#   --month   the stage 1 founding: daily life, needs and the duty rota
+	#   --station the connected station: stage 1 plus supplies, equipment, resupply
 	#   --tick=N  start the view at a given tick
 	for a in OS.get_cmdline_user_args():
 		if a == "--month":
 			world = World.create("month", Scenarios.founding("res://data/founding_ordinary_month.json"))
+		if a == "--station":
+			world = World.create("station", Scenarios.founding("res://data/founding_station.json"))
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--tick="):
 			World.run(world, int(a.substr(7)))
@@ -182,7 +185,7 @@ func _refresh() -> void:
 		var pl: Dictionary = cond.places[id]
 		if pl.breach:
 			alerts.append("%s breached (%s), pressure %d" % [pl.name, "repairing" if pl.repairing else "venting", pl.pressure])
-	_status_label.text = "%s · gravity 0.%03d g" % [cond.profileName, cond.gravity] + (" · morale %d" % v.morale if v.has("morale") else "") + ("   ⚠ " + "; ".join(alerts) if not alerts.is_empty() else "   All compartments nominal")
+	_status_label.text = "%s · gravity 0.%03d g" % [cond.profileName, cond.gravity] + (" · morale %d" % v.morale if v.has("morale") else "") + _systems_text(cond) + ("   ⚠ " + "; ".join(alerts) if not alerts.is_empty() else "   All compartments nominal")
 	_status_label.add_theme_color_override("font_color", DANGER if not alerts.is_empty() else SAFE)
 	_cutaway.view = v
 	_cutaway.queue_redraw()
@@ -218,6 +221,19 @@ func _refresh() -> void:
 	if keep >= 0 and _person_pick.get_item_index(keep) >= 0:
 		_person_pick.select(_person_pick.get_item_index(keep))
 	_refresh_person()
+
+
+func _systems_text(cond: Dictionary) -> String:
+	if not cond.has("systems"):
+		return ""
+	var st: Dictionary = cond.systems.stocks
+	var parts := [" · food %d meals · water %d L · spares %d" % [st.food, st.water, st.spares]]
+	var ids: Array = cond.systems.equipment.keys()
+	ids.sort()
+	for id in ids:
+		var e: Dictionary = cond.systems.equipment[id]
+		parts.append("%s %d%%%s" % [id, e.condition / 10, "" if e.state == "ok" else " " + e.state.to_upper()])
+	return " · ".join(parts)
 
 
 func _on_event_selected(i: int) -> void:

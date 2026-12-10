@@ -6,6 +6,7 @@ extends RefCounted
 const EventLog = preload("res://sim/history/event_log.gd")
 const Env = preload("res://sim/environment/environment.gd")
 const Profiles = preload("res://sim/environment/profiles.gd")
+const Systems = preload("res://sim/environment/systems.gd")
 const Civilization = preload("res://sim/civilization/civilization.gd")
 const Population = preload("res://sim/civilization/population.gd")
 
@@ -54,7 +55,9 @@ static func execute(w: Dictionary, c: Dictionary) -> Dictionary:
 					target = pl.id
 					break
 			mapping[pid] = target
+		var old_env: Dictionary = w.environment
 		w.environment = Env.create(a.profile)
+		Systems.carry(old_env, w.environment)
 		Population.relocate(civ, mapping)
 		EventLog.emit(f, {"type": "society.relocated", "truth": {"from": old_cond.profile, "to": a.profile, "mapping": mapping}})
 		return {"ok": true}
@@ -71,7 +74,8 @@ static func execute(w: Dictionary, c: Dictionary) -> Dictionary:
 		for o in out:
 			ids.append(o.id)
 			roles.append(o.role)
-		EventLog.emit(f, {"type": "crew.arrived", "place": w.environment.dock, "subjects": ids, "truth": {"pool": pool_id, "roles": roles}})
+		var arrived := EventLog.emit(f, {"type": "crew.arrived", "place": w.environment.dock, "subjects": ids, "truth": {"pool": pool_id, "roles": roles}})
+		Civilization.note_arrival(civ, arrived)
 		return {"ok": true}
 	if c.type == "overtime" or c.type == "ration":
 		if c.issuer != "player":

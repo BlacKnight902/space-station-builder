@@ -9,6 +9,7 @@ const Population = preload("res://sim/civilization/population.gd")
 const Institutions = preload("res://sim/civilization/institutions.gd")
 const Physiology = preload("res://sim/individual/physiology.gd")
 const Needs = preload("res://sim/individual/needs.gd")
+const Rota = preload("res://sim/civilization/rota.gd")
 const Foundation = preload("res://sim/foundation/foundation.gd")
 
 
@@ -37,7 +38,7 @@ static func create(f: Dictionary, cond: Dictionary, founding: Dictionary) -> Dic
 		civ.offstage[pool_id] = {"name": spec.name, "roles": spec.roles.duplicate(), "drawn": 0}
 	if founding.has("life"):
 		var life: Dictionary = founding.life
-		civ["life"] = {"meals": int(life.get("meals", 3)), "rationEvent": null, "places": life.get("places", {}).duplicate(true), "capacity": int(life.get("capacity", 8))}
+		civ["life"] = {"meals": int(life.get("meals", 3)), "rationEvent": null, "places": life.get("places", {}).duplicate(true), "capacity": int(life.get("capacity", 8)), "mealsTaken": 0}
 		for id in pids:
 			Needs.attach(civ.persons[id], "sleep", home, f.tick)
 	return civ
@@ -106,6 +107,12 @@ static func apply(civ: Dictionary, cmd: Dictionary, actor: Dictionary, tick: int
 			p.decideAt = tick + 60
 
 
+## Remembers the latest arrival, the usual explanation for crowding.
+static func note_arrival(civ: Dictionary, event_id: String) -> void:
+	if civ.has("life"):
+		civ.life["arrivalEvent"] = event_id
+
+
 ## Player order: everyone in `role` (or one `person`) works the overtime pattern
 ## for `days` days, starting today if before 07:00, else tomorrow.
 static func order_overtime(civ: Dictionary, f: Dictionary, a: Dictionary) -> Dictionary:
@@ -162,7 +169,19 @@ static func step(civ: Dictionary, cond: Dictionary, f: Dictionary) -> void:
 	Physiology.step(civ, cond, f, ids)
 	if civ.has("life"):
 		Needs.step(civ, cond, f, ids)
+		_meals_in_care(civ, cond, f, ids)
 
 
 static func perceive(civ: Dictionary, ev: Dictionary, cond: Dictionary, f: Dictionary) -> void:
 	Individual.perceive(civ, ev, cond, f)
+
+
+## Patients in treatment are brought their meals at the rota's mealtimes.
+static func _meals_in_care(civ: Dictionary, cond: Dictionary, f: Dictionary, ids: Array) -> void:
+	for id in ids:
+		var p: Dictionary = civ.persons[id]
+		if p.status != "active" or not p.has("needs") or p.activity.kind != "treatment" or p.location != p.activity.place:
+			continue
+		var b := Rota.block(civ, p, f.tick)
+		if b.kind == "meal" and p.ateFor != b.end:
+			Needs.eat(civ, cond, f, p, b.end)

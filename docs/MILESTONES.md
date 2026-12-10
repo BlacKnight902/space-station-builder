@@ -28,7 +28,18 @@ Authorized by the owner on 2026-12-10 ("Yes, start stage 1") after accepting D1â
 |---|---|---|
 | Implementation | **Done** | `sim/individual/needs.gd`, `sim/civilization/rota.gd`, daily-life layers in `sim/agency/decisions.gd`, `data/founding_ordinary_month.json`, console `--month` |
 | Testing | **Done, local** | `life` suite, 39 checks; full suite 451 checks pass (Linux x86-64); the 109 differential checks are unchanged |
-| Architectural validation | **Evidence submitted, not yet validated by the owner** | ADR-0009; deviations from the design listed in CHANGELOG 0.2.0 |
+| Architectural validation | **Validated by the owner through acceptance** | ADR-0009; deviations from the design listed in CHANGELOG 0.2.0 |
+| Owner acceptance | **Accepted** (2026-12-10) | Owner: "I tried and accept stage 1." |
+
+## A connected station (version 0.3.0)
+
+Requested by the owner on 2026-12-10 before the move to 3D: everything connected logically, a station that runs realistically.
+
+| Gate | Status | Evidence |
+|---|---|---|
+| Implementation | **Done** | `sim/environment/systems.gd`, `data/founding_station.json`, console `--station`; ADR-0010 |
+| Testing | **Done, local** | `station` suite, 40 checks; full suite 504 checks pass (Linux x86-64); the differential checks are unchanged |
+| Architectural validation | **Evidence submitted, not yet validated by the owner** | ADR-0010 (Proposed) |
 | Owner acceptance | **Pending** | |
 
 Stages 2 to 4 (people who differ, every crisis, a thousand people) each need their own authorization.

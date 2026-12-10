@@ -3,9 +3,25 @@
 Versions follow [Semantic Versioning](https://semver.org/). The save format has
 its own integer version (`FORMAT_VERSION`); see CONTRIBUTING.md.
 
+## 0.3.0 (2026-12-10): a connected station
+
+Implementation and tests complete. Owner acceptance pending (ADR-0010, Proposed).
+
+### Added
+- Station systems (`sim/environment/systems.gd`): food, water and spares stocks; scrubber, power and water-recycler wear, degradation and failure; engineers' maintenance; greenhouse food growing; water recycling; a supply ship every 30 days.
+- Work effort depends on rest and mood. Tired crew maintain and grow less.
+- Engineers go where equipment needs them. The injured go to the medic, are fed there, and are discharged at 90 health. Healing is faster under a medic's care.
+- A weekly rest day in the rota. Breach patches use a spare. Crowding names the arrival that caused it.
+- Events: `equipment.degraded/failed/repaired/restored`, `stock.low/empty/restored`, `supply.arrived`, `meal.missed`. `air.low` now names a failing unit as its cause.
+- `data/founding_station.json`; console `--station` shows stocks and equipment.
+- `station` test suite (40 checks): a 90-day quarter, neglected equipment, waiting for spares, a supply cut, crowding, healing, effort, relocation and saves.
+
+### Unchanged
+- Systems install only with a `station` block. The reference scenarios and the stage 1 month are bit-identical. Save format 1.
+
 ## 0.2.0 (2026-12-10): crew life, stage 1 "an ordinary month"
 
-Implementation and tests complete. Architectural validation and owner acceptance pending. Owner decisions D1–D4 accepted (ADR-0009).
+**Accepted by the owner (2026-12-10).** Owner decisions D1–D4 accepted (ADR-0009).
 
 ### Added
 - Needs (`sim/individual/needs.gd`): rest, food, safety, belonging, purpose, privacy and fitness, integers from 0 to 1000 with bands. Mood and station morale are derived, never stored.
@@ -20,7 +36,7 @@ Implementation and tests complete. Architectural validation and owner acceptance
 
 ### Deviations from the design doc, found by the month-long test
 - **Fitness:** falls 120 a day (not 480) and exercise restores 1 a minute. At the old rate, three double shifts drove fitness critical.
-- **Purpose:** falls only while awake. Otherwise the walk to work drained it about 14 a day.
+- **Purpose:** falls only while awake (320 a day instead of 480). Falling around the clock, it lost about 14 a day more than a working day restores, once the walk to work is counted. The walk was never the cause; the budget was too tight.
 - **Company:** counts anyone sharing a meal, company or exercise in the same place. The commons hosts all three. With the gym elsewhere, the medic, who works alone, was always out of step and belonging fell to 0.
 - **Bands:** a need climbs back a band only 50 above the line, so meals under rationing do not flip it back and forth.
 

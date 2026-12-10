@@ -5,6 +5,7 @@ extends RefCounted
 
 const Profiles = preload("res://sim/environment/profiles.gd")
 const EventLog = preload("res://sim/history/event_log.gd")
+const Systems = preload("res://sim/environment/systems.gd")
 
 
 ## Air below this (with no breach) is a life-support hazard; it clears at AIR_RESTORED.
@@ -112,6 +113,8 @@ static func validate(env: Dictionary, cmd: Dictionary, actor: Dictionary) -> Dic
 				return _no("not-adjacent")
 			if d.open:
 				return _no("door-open")
+			if env.has("systems") and int(env.systems.stocks.get("spares", 0)) < 1:
+				return _no("no-spares")
 			return {"ok": true}
 	return _no("unknown-command")
 
@@ -124,6 +127,8 @@ static func apply(env: Dictionary, cmd: Dictionary, actor: Dictionary, f: Dictio
 	if cmd.type == "repair":
 		var pl: Dictionary = env.places[a.place]
 		pl.breach.patching = true
+		if env.has("systems"):
+			env.systems.stocks.spares -= 1
 		var id := EventLog.emit(f, {"type": "repair.started", "place": a.place, "subjects": [actor.id], "causes": [pl.breach.event], "truth": {"by": actor.id, "ticks": 600}})
 		env.repairs.append({"place": a.place, "by": actor.id, "progress": 0, "needed": 600, "event": id})
 		return id
@@ -138,6 +143,8 @@ static func step(env: Dictionary, occ: Dictionary, f: Dictionary) -> void:
 			var id := EventLog.emit(f, {"type": "hull.breach", "place": s.place, "truth": {"rate": s.rate, "cause": "debris strike", "scripted": true}})
 			env.places[s.place].breach = {"rate": s.rate, "patching": false, "event": id, "lowEvent": null}
 	var ids := sorted_keys(env.places)
+	if env.has("systems"):
+		Systems.step(env, occ, f)
 	# Leaks through hull breaches
 	for id in ids:
 		var pl: Dictionary = env.places[id]
@@ -159,7 +166,7 @@ static func step(env: Dictionary, occ: Dictionary, f: Dictionary) -> void:
 		A.air -= da
 		B.air += da
 	# Life support repressurises any sealed region with no breach
-	var powered: bool = env.power.supply >= env.power.demand
+	var powered: bool = Systems.power_supply(env) >= env.power.demand
 	var done := []
 	for id in ids:
 		if done.has(id):
@@ -185,7 +192,7 @@ static func step(env: Dictionary, occ: Dictionary, f: Dictionary) -> void:
 		for r in region(env, env.scrubber.place):
 			if env.places[r].pressure >= 500:
 				reg.append(r)
-		var add: int = (env.scrubber.capacity * 4) / reg.size()
+		var add: int = (Systems.scrub_capacity(env) * 4) / reg.size()
 		for r in reg:
 			env.places[r].air = mini(10000, env.places[r].air + add)
 	# Derived hazard events
@@ -202,7 +209,8 @@ static func step(env: Dictionary, occ: Dictionary, f: Dictionary) -> void:
 			var occupants := 0
 			for r in region(env, id):
 				occupants += int(occ.count.get(r, 0))
-			pl["airLow"] = EventLog.emit(f, {"type": "air.low", "place": id, "truth": {"air": pl.air, "cause": "life support over capacity", "occupantsInRegion": occupants, "scrubberCapacity": env.scrubber.capacity}})
+			var why := Systems.air_causes(env)
+			pl["airLow"] = EventLog.emit(f, {"type": "air.low", "place": id, "causes": why, "truth": {"air": pl.air, "cause": "life support over capacity" if why.is_empty() else "life support equipment not running normally", "occupantsInRegion": occupants, "scrubberCapacity": Systems.scrub_capacity(env)}})
 		elif pl.has("airLow") and pl.air >= AIR_RESTORED:
 			EventLog.emit(f, {"type": "air.restored", "place": id, "causes": [pl.airLow], "truth": {"air": pl.air}})
 			pl.erase("airLow")
@@ -236,7 +244,10 @@ static func conditions(env: Dictionary) -> Dictionary:
 		var d: Dictionary = env.doors[id]
 		doors[id] = {"id": id, "a": d.a, "b": d.b, "open": d.open}
 	var prof: Dictionary = Profiles.get_profile(env.profile)
-	return {"profile": env.profile, "profileName": prof.name, "gravity": env.gravity, "dock": env.dock, "places": places, "doors": doors, "alarm": alarm}
+	var out := {"profile": env.profile, "profileName": prof.name, "gravity": env.gravity, "dock": env.dock, "places": places, "doors": doors, "alarm": alarm}
+	if env.has("systems"):
+		out["systems"] = Systems.summary(env)
+	return out
 
 
 ## Place ids of the active profile, in layout order (for presentation).

@@ -237,7 +237,9 @@ static func _life_choice(ctx: Dictionary) -> Dictionary:
 	var p: Dictionary = ctx.p
 	var n: Dictionary = p.needs
 	var tick: int = ctx.tick
-	# 3. A critical need overrides the rota.
+	# 3. Injury, then a critical need, overrides the rota.
+	if p.health < Needs.SEEK_CARE or (p.activity.kind == "treatment" and p.health < Needs.DISCHARGE):
+		return _medbay(ctx)
 	if n.rest < Needs.STRAINED:
 		return _at(ctx, "sleep")
 	var fed_today: bool = p.mealDay == tick / Foundation.DAY and p.meals >= ctx.civ.life.meals
@@ -266,7 +268,9 @@ static func _life_choice(ctx: Dictionary) -> Dictionary:
 static func _at(ctx: Dictionary, kind: String) -> Dictionary:
 	var dest = null
 	if kind == "work":
-		dest = _first_of_kind(ctx.cond, ctx.p.work)
+		dest = _maintenance_post(ctx)
+		if dest == null:
+			dest = _first_of_kind(ctx.cond, ctx.p.work)
 	elif kind != "sleep":
 		for k in ctx.civ.life.places.get(kind, []):
 			dest = _first_of_kind(ctx.cond, k)
@@ -275,3 +279,34 @@ static func _at(ctx: Dictionary, kind: String) -> Dictionary:
 	if dest == null:
 		dest = _first_of_kind(ctx.cond, ctx.p.home)
 	return {"kind": kind, "place": dest.id}
+
+
+## Engineers go where equipment needs them: they stay on a unit until it is back
+## to 950, and start on the most worn unit once anything drops below 850.
+static func _maintenance_post(ctx: Dictionary) -> Variant:
+	if ctx.p.role != "engineer" or not ctx.cond.has("systems"):
+		return null
+	var eq: Dictionary = ctx.cond.systems.equipment
+	var ids: Array = eq.keys()
+	ids.sort()
+	var a: Dictionary = ctx.p.activity
+	if a.kind == "work":
+		for id in ids:
+			if eq[id].place == a.place and eq[id].condition < 950:
+				return ctx.cond.places.get(a.place, null)
+	var worst = null
+	for id in ids:
+		if eq[id].condition < 850 and (worst == null or eq[id].condition < worst.condition):
+			worst = eq[id]
+	return ctx.cond.places.get(worst.place, null) if worst != null else null
+
+
+## The injured lie down where the medic works (their home if there is no medic).
+static func _medbay(ctx: Dictionary) -> Dictionary:
+	for o in ctx.ids:
+		var m: Dictionary = ctx.civ.persons[o]
+		if m.role == "medic" and Individual.able(m) and o != ctx.id:
+			var dest = _first_of_kind(ctx.cond, m.work)
+			if dest != null:
+				return {"kind": "treatment", "place": dest.id}
+	return {"kind": "treatment", "place": _first_of_kind(ctx.cond, ctx.p.home).id}

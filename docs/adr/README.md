@@ -10,6 +10,7 @@
 | [0006](0006-two-perspectives.md) | Mission Control and crew views as separate read-only APIs | Proposed · Validated |
 | [0007](0007-life-support-hazard-event.md) | `air.low`: life-support overload as a recorded cause | Proposed · Validated (inert on reference) |
 | [0008](0008-multi-habitat-format-2.md) | Multiple habitats need save format 2 | Unresolved |
-| [0009](0009-crew-needs-model.md) | Crew needs model (D1–D4) | **Accepted** (owner, 2026-12-10) · stage 1 in progress |
+| [0009](0009-crew-needs-model.md) | Crew needs model (D1–D4) | **Accepted** (owner, 2026-12-10); stage 1 accepted |
+| [0010](0010-station-systems.md) | Station systems connect work, supplies, equipment and people | Proposed · Validated by tests |
 
 Statuses use the vocabulary in CONTRIBUTING.md. Only the owner sets *Accepted*.

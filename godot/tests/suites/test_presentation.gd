@@ -45,5 +45,8 @@ func run(t) -> void:
 	t.check(console._status_label.text.contains("morale"), "status shows station morale", console._status_label.text)
 	t.check(console._person_text.text.contains("mood"), "crew tab shows mood and needs")
 	t.eq(console.world.foundation.log.filter(func(e): return e.type == "order.overtime").size(), 1, "overtime ordered from the console")
+	console.world = World.create("station", load("res://sim/scenarios/scenarios.gd").founding("res://data/founding_station.json"))
+	console._advance(60)
+	t.check(console._status_label.text.contains("food") and console._status_label.text.contains("scrubber"), "status shows supplies and equipment", console._status_label.text)
 	console.queue_free()
 	completed = true

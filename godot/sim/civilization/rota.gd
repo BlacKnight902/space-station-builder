@@ -1,6 +1,7 @@
 ## The duty rota: an institution whose rules are a day of blocks, held in data.
 ## Rules: {"day": [[start, end, kind], ...], "overtime": [...]} in minutes of the
-## day. A person under an overtime order follows the overtime pattern on those days.
+## day, and optionally "week": the pattern name for each day of the week.
+## A person under an overtime order follows the overtime pattern on those days.
 extends RefCounted
 
 const Foundation = preload("res://sim/foundation/foundation.gd")
@@ -24,6 +25,8 @@ static func block(civ: Dictionary, p: Dictionary, tick: int) -> Dictionary:
 	var day := tick / Foundation.DAY
 	var tod := tick % Foundation.DAY
 	var pattern := "day"
+	if inst.rules.has("week"):
+		pattern = inst.rules.week[day % inst.rules.week.size()]
 	var ot = p.get("overtime", null)
 	if ot != null and day >= ot.from and day < ot.to and inst.rules.has("overtime"):
 		pattern = "overtime"

@@ -20,6 +20,8 @@ Status: **0.1.0, foundation milestone.** Implementation and testing are done. Ar
 ~/Applications/godot/Godot_v4.7.2-stable_linux.x86_64 --path godot -- --tick=560
 # Crew life, stage 1: needs, the duty rota and daily life, with overtime and rationing buttons
 ~/Applications/godot/Godot_v4.7.2-stable_linux.x86_64 --path godot -- --month
+# The connected station: supplies, equipment wear and maintenance, resupply ships
+~/Applications/godot/Godot_v4.7.2-stable_linux.x86_64 --path godot -- --station
 ```
 
 Or open `godot/project.godot` in the Godot 4.7.2 editor and press F5.

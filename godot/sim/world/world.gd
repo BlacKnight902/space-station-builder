@@ -17,6 +17,7 @@ const Commands = preload("res://sim/commands/commands.gd")
 const Decisions = preload("res://sim/agency/decisions.gd")
 const Canon = preload("res://sim/foundation/canon.gd")
 const Env = preload("res://sim/environment/environment.gd")
+const Systems = preload("res://sim/environment/systems.gd")
 const Civilization = preload("res://sim/civilization/civilization.gd")
 const Population = preload("res://sim/civilization/population.gd")
 const Scenarios = preload("res://sim/scenarios/scenarios.gd")
@@ -31,6 +32,8 @@ static func create(seed_text: String, founding: Dictionary = {}) -> Dictionary:
 	var env := Env.create(founding.profile)
 	for h in founding.hazards:
 		env.scheduled.append(h.duplicate())
+	if founding.has("station"):
+		Systems.install(env, founding.station)
 	var civ := Civilization.create(f, Env.conditions(env), founding)
 	return {"format": Foundation.FORMAT_VERSION, "foundation": f, "environment": env, "civilization": civ}
 
@@ -62,7 +65,11 @@ static func tick(w: Dictionary) -> Array:
 	var results := []
 	for c in cmds:
 		results.append({"command": c, "result": Commands.execute(w, c)})
-	Env.step(w.environment, Snapshot.frozen(Population.occupancy(civ)), f)
+	var occ := Population.occupancy(civ)
+	if civ.has("life"):
+		occ["labour"] = Population.labour(civ)
+		occ["meals"] = Population.take_meals(civ)
+	Env.step(w.environment, Snapshot.frozen(occ), f)
 	var cond: Dictionary = Snapshot.frozen(Env.conditions(w.environment))
 	Civilization.step(civ, cond, f)
 	Decisions.decide(civ, cond, f, Population.sorted_ids(civ))
