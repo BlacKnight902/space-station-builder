@@ -54,7 +54,6 @@ jobs:
         include:
           - { platform: linux-arm64, os: ubuntu-24.04-arm }
           - { platform: windows, os: windows-latest }
-          - { platform: macos, os: macos-latest }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -74,4 +73,31 @@ jobs:
         if: always()
         with:
           name: godot-results-${{ matrix.platform }}
+          path: godot/tests/out/results.json
+
+  # macOS runners were never assigned to this private repository (two runs
+  # cancelled while queued), so macOS runs only when started by hand:
+  # Actions > CI > Run workflow.
+  determinism-macos:
+    name: Cross-platform determinism (macos, manual)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get Godot
+        run: echo "GODOT=$(tools/ci/get_godot.sh macos "$RUNNER_TEMP/godot" | tail -1)" >> "$GITHUB_ENV"
+      - name: Import project
+        timeout-minutes: 5
+        run: '"$GODOT" --headless --path godot --import || true'
+      - name: Primitives, differential and architecture suites against the JS fixtures
+        timeout-minutes: 25
+        run: '"$GODOT" --headless --path godot -s tests/run_tests.gd -- --suite=primitives,differential,architecture'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: godot-results-macos
           path: godot/tests/out/results.json

@@ -40,7 +40,7 @@ What CI measures: the `determinism` job runs the primitive, differential and arc
 | Linux x86-64 | `ubuntu-latest` | see DIFFERENTIAL_TESTING.md |
 | Linux ARM64 | `ubuntu-24.04-arm` | see DIFFERENTIAL_TESTING.md |
 | Windows x86-64 | `windows-latest` | see DIFFERENTIAL_TESTING.md |
-| macOS (Apple silicon, universal build) | `macos-latest` | see DIFFERENTIAL_TESTING.md |
+| macOS (Apple silicon, universal build) | `macos-latest`, manual only | not yet run (no runner assigned to this private repo) |
 
 Each compares against the same JS fixtures, so passing on a platform means bit-identical state to the reference at every tick of all 9 runs.
 

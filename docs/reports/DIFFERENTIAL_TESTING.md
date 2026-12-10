@@ -51,7 +51,7 @@ Local (Linux x86-64, Godot 4.7.2):
 | Linux x86-64 (`ubuntu-latest`) | pass (full suite) |
 | Linux ARM64 (`ubuntu-24.04-arm`) | pass |
 | Windows x86-64 (`windows-latest`) | pass |
-| macOS (`macos-latest`) | not run yet: cancelled before a runner was assigned |
+| macOS (`macos-latest`) | not run: cancelled twice before a runner was assigned; now a manual job (Actions > CI > Run workflow) |
 
 The JS fixtures were generated in Chromium and regenerated in CI under Node 22: byte-identical (no drift). So the reference is itself reproducible across two JS engines' hosts and two machines.
 
