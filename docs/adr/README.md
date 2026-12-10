@@ -1,0 +1,14 @@
+# Architecture decision records
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](0001-layered-modules-individuals-everywhere.md) | Layered modules with individuals everywhere; multi-scale deferred | **Accepted** (owner, 2026-12-10) |
+| [0002](0002-js-reference-and-differential-equivalence.md) | Keep the JS prototype as an executable reference; bit-exact differential tests | Proposed · Validated |
+| [0003](0003-integer-determinism.md) | Integer-only deterministic simulation; guarantee scope | Proposed · Validated (same build, same machine) |
+| [0004](0004-dictionary-state-shared-save-format.md) | Plain-Dictionary state and a save format shared with JS | Proposed · Validated |
+| [0005](0005-module-boundaries-enforced.md) | One folder per concern; dependency table enforced by lint; World runs agency | Proposed · Validated |
+| [0006](0006-two-perspectives.md) | Mission Control and crew views as separate read-only APIs | Proposed · Validated |
+| [0007](0007-life-support-hazard-event.md) | `air.low`: life-support overload as a recorded cause | Proposed · Validated (inert on reference) |
+| [0008](0008-multi-habitat-format-2.md) | Multiple habitats need save format 2 | Unresolved |
+
+Statuses use the vocabulary in CONTRIBUTING.md. Only the owner sets *Accepted*.

@@ -14,8 +14,8 @@ jobs:
     name: JavaScript reference (10 checks + fixture drift)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Architecture checks (3 seeds)
@@ -23,13 +23,14 @@ jobs:
       - name: Fixtures match the reference implementation
         run: node reference/js/tools/export_fixtures.cjs --check
       - name: Preserved prototype is byte-identical to the published v1
-        run: sha256sum -c reference/js/PRESERVED.sha256
+        working-directory: reference/js
+        run: sha256sum -c PRESERVED.sha256
 
   godot:
     name: Godot 4.7.2 headless suite (linux-x86_64)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Get Godot
         run: echo "GODOT=$(tools/ci/get_godot.sh linux-x86_64 "$RUNNER_TEMP/godot" | tail -1)" >> "$GITHUB_ENV"
       - name: Import project
@@ -38,7 +39,7 @@ jobs:
         run: timeout 120 "$GODOT" --headless --path godot -s tests/compile_all.gd
       - name: All suites
         run: timeout 1500 "$GODOT" --headless --path godot -s tests/run_tests.gd
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: godot-results-linux-x86_64
@@ -59,7 +60,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Get Godot
         run: echo "GODOT=$(tools/ci/get_godot.sh ${{ matrix.platform }} "$RUNNER_TEMP/godot" | tail -1)" >> "$GITHUB_ENV"
       # macOS runners have no `timeout` command; step time limits are used instead.
@@ -69,7 +70,7 @@ jobs:
       - name: Primitives, differential and architecture suites against the JS fixtures
         timeout-minutes: 25
         run: '"$GODOT" --headless --path godot -s tests/run_tests.gd -- --suite=primitives,differential,architecture'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: godot-results-${{ matrix.platform }}
