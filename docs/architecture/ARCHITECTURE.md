@@ -109,3 +109,7 @@ An event record is `{id, tick, type, place, subjects, causes, truth, observers}`
 - `quick_hash` canonicalises the whole state; tests use it every tick, the game does not need to.
 - Behaviours are a fixed priority list, not utility-scored.
 - The JS reference's behaviour is reproduced exactly, including its quirks (see the migration map, section 4).
+
+## 8. Proposed direction for 0.4.0 (Proposed, not implemented)
+
+The presentation boundary, spatial model, 3D approach and save safety proposed for 0.4.0 are in `ASSESSMENT_0.4.0.md`, `PRESENTATION_3D.md` and ADR-0011 to 0014. Until the owner accepts them, sections 1–7 above describe the system as built.

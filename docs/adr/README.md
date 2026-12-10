@@ -12,5 +12,9 @@
 | [0008](0008-multi-habitat-format-2.md) | Multiple habitats need save format 2 | Unresolved |
 | [0009](0009-crew-needs-model.md) | Crew needs model (D1–D4) | **Accepted** (owner, 2026-12-10); stage 1 accepted |
 | [0010](0010-station-systems.md) | Station systems connect work, supplies, equipment and people | **Accepted** (owner, 2026-12-10) |
+| [0011](0011-session-boundary-and-read-models.md) | One session boundary between the simulation and everything that shows it | Proposed (0.4.0 planning) |
+| [0012](0012-spatial-model-places-layouts-geometry.md) | Spatial model: places (simulation), layouts and geometry (presentation) | Proposed (0.4.0 planning) |
+| [0013](0013-3d-approach-and-renderer.md) | Hybrid 3D presentation, room by room, on the Mobile renderer | Proposed (0.4.0 planning; renderer is owner decision O3) |
+| [0014](0014-persistence-safety-and-history-retention.md) | Safe saves, schema versions and history retention | Proposed (0.4.0 planning) |
 
 Statuses use the vocabulary in CONTRIBUTING.md. Only the owner sets *Accepted*.

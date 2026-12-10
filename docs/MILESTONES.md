@@ -44,6 +44,18 @@ Requested by the owner on 2026-12-10 before the move to 3D: everything connected
 
 Stages 2 to 4 (people who differ, every crisis, a thousand people) each need their own authorization.
 
+## The station becomes a place (version 0.4.0): Proposed, not authorized
+
+Commissioned by the owner on 2026-12-10 as an assessment and proposal only ("This assignment does not yet authorize implementation of 0.4.0"). Specification: `docs/milestones/0.4.0_SPEC.md`. Assessment: `docs/architecture/ASSESSMENT_0.4.0.md`. Design: `docs/architecture/PRESENTATION_3D.md`. ADR-0011 to 0014 (Proposed). Reconciliation: `docs/reports/BASELINE_RECONCILIATION_0.4.0.md`.
+
+| Gate | Status | Evidence |
+|---|---|---|
+| Specification | **Proposed** | 0.4.0_SPEC.md, owner decisions O1–O11 |
+| Implementation | **Not authorized** | – |
+| Testing | – | Acceptance criteria AC1–AC16 defined |
+| Architectural validation | – | – |
+| Owner acceptance | – | – |
+
 ## M2: Second vertical slice (not started; needs authorization)
 
 Candidate scope (Proposed, see IMPLEMENTATION_READINESS.md): multi-habitat state (format 2), emergency doctrine for compartments with several doors, a second society-level institution, a population in the low hundreds. Each needs its own owner authorization.
