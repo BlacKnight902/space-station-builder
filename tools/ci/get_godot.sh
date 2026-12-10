@@ -22,6 +22,16 @@ curl -fsSL -o "$DEST/SHA512-SUMS.txt" "$BASE/SHA512-SUMS.txt"
 WANT="$(grep " ${ZIP}\$" "$DEST/SHA512-SUMS.txt" | cut -d' ' -f1)"
 if command -v sha512sum >/dev/null; then GOT="$(sha512sum "$DEST/$ZIP" | cut -d' ' -f1)"; else GOT="$(shasum -a 512 "$DEST/$ZIP" | cut -d' ' -f1)"; fi
 if [ -z "$WANT" ] || [ "$WANT" != "$GOT" ]; then echo "SHA-512 mismatch for $ZIP" >&2; exit 1; fi
-(cd "$DEST" && unzip -q -o "$ZIP")
+# Runner images change: use whichever extractor this one has.
+if command -v unzip >/dev/null 2>&1; then
+  (cd "$DEST" && unzip -q -o "$ZIP")
+elif command -v 7z >/dev/null 2>&1; then
+  (cd "$DEST" && 7z x -y "$ZIP" >/dev/null)
+elif command -v bsdtar >/dev/null 2>&1; then
+  (cd "$DEST" && bsdtar -xf "$ZIP")
+else
+  (cd "$DEST" && python3 -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(".")' "$ZIP" 2>/dev/null || python -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(".")' "$ZIP")
+fi
+if [ ! -f "$DEST/$EXE" ]; then echo "Godot executable missing after extraction: $DEST/$EXE" >&2; exit 1; fi
 chmod +x "$DEST/$EXE" 2>/dev/null || true
 echo "$DEST/$EXE"

@@ -32,7 +32,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Get Godot
-        run: echo "GODOT=$(tools/ci/get_godot.sh linux-x86_64 "$RUNNER_TEMP/godot" | tail -1)" >> "$GITHUB_ENV"
+        run: |
+          path="$(tools/ci/get_godot.sh linux-x86_64 "$RUNNER_TEMP/godot" | tail -1)"
+          test -n "$path"
+          echo "GODOT=$path" >> "$GITHUB_ENV"
       - name: Import project
         run: timeout 300 "$GODOT" --headless --path godot --import || true
       - name: Compile every script
@@ -61,7 +64,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Get Godot
-        run: echo "GODOT=$(tools/ci/get_godot.sh ${{ matrix.platform }} "$RUNNER_TEMP/godot" | tail -1)" >> "$GITHUB_ENV"
+        run: |
+          path="$(tools/ci/get_godot.sh ${{ matrix.platform }} "$RUNNER_TEMP/godot" | tail -1)"
+          test -n "$path"
+          echo "GODOT=$path" >> "$GITHUB_ENV"
       # macOS runners have no `timeout` command; step time limits are used instead.
       - name: Import project
         timeout-minutes: 5
@@ -89,7 +95,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Get Godot
-        run: echo "GODOT=$(tools/ci/get_godot.sh macos "$RUNNER_TEMP/godot" | tail -1)" >> "$GITHUB_ENV"
+        run: |
+          path="$(tools/ci/get_godot.sh macos "$RUNNER_TEMP/godot" | tail -1)"
+          test -n "$path"
+          echo "GODOT=$path" >> "$GITHUB_ENV"
       - name: Import project
         timeout-minutes: 5
         run: '"$GODOT" --headless --path godot --import || true'
