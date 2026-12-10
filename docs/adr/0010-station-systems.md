@@ -1,10 +1,10 @@
 # ADR-0010: Station systems connect work, supplies, equipment and people
 
-**Status:** Proposed · implemented and tested in 0.3.0 · awaiting owner acceptance
+**Status:** **Accepted** (owner, 2026-12-10) · implemented and tested in 0.3.0
 
 Owner request (2026-12-10): "Make sure everything connects to each other logically, setting up additional factors when appropriate. Make sure the station runs like a realistic one, before we switch to 3D next."
 
-## Decision (implemented, pending acceptance)
+## Decision
 Station systems live in the environment (`sim/environment/systems.gd`) because they are physical. They are installed only when the founding data has a `station` block, so the reference scenarios and the stage 1 month are unchanged.
 
 The loop is: **people → work → equipment and stocks → conditions → people.**

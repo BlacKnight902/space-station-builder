@@ -39,8 +39,8 @@ Requested by the owner on 2026-12-10 before the move to 3D: everything connected
 |---|---|---|
 | Implementation | **Done** | `sim/environment/systems.gd`, `data/founding_station.json`, console `--station`; ADR-0010 |
 | Testing | **Done, local** | `station` suite, 40 checks; full suite 504 checks pass (Linux x86-64); the differential checks are unchanged |
-| Architectural validation | **Evidence submitted, not yet validated by the owner** | ADR-0010 (Proposed) |
-| Owner acceptance | **Pending** | |
+| Architectural validation | **Accepted with the milestone** | ADR-0010 (Accepted) |
+| Owner acceptance | **Accepted** (2026-12-10) | Owner: "I accept 0.3.0." |
 
 Stages 2 to 4 (people who differ, every crisis, a thousand people) each need their own authorization.
 

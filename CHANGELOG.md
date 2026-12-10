@@ -5,7 +5,7 @@ its own integer version (`FORMAT_VERSION`); see CONTRIBUTING.md.
 
 ## 0.3.0 (2026-12-10): a connected station
 
-Implementation and tests complete. Owner acceptance pending (ADR-0010, Proposed).
+**Accepted by the owner (2026-12-10)** (ADR-0010).
 
 ### Added
 - Station systems (`sim/environment/systems.gd`): food, water and spares stocks; scrubber, power and water-recycler wear, degradation and failure; engineers' maintenance; greenhouse food growing; water recycling; a supply ship every 30 days.
