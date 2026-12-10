@@ -196,7 +196,7 @@ func _lighting() -> void:
 	e.ambient_light_energy = 0.35
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.glow_enabled = true
-	env.environment = e
+	env.set("environment", e)  # Godot WorldEnvironment property, not simulation state
 	add_child(env)
 
 
