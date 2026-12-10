@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Slice checks</title></head>
+<body><pre id="out">running…</pre>
+<script src="sim.js"></script>
+<script>
+{
+  const out = document.getElementById('out');
+  const lines = [];
+  try {
+    const t0 = performance.now();
+    const { results, world } = SSB.Checks.run('slice-1');
+    const ms = performance.now() - t0;
+    for (const [id, name] of SSB.Checks.list) lines.push((results[id].pass ? 'PASS ' : 'FAIL ') + name + ' — ' + results[id].evidence);
+    lines.push('', 'checks took ' + ms.toFixed(0) + ' ms', '');
+    const counts = {};
+    for (const e of world.foundation.log) counts[e.type] = (counts[e.type] || 0) + 1;
+    lines.push(JSON.stringify(counts));
+    for (const e of world.foundation.log) if (!['person.moved'].includes(e.type)) lines.push(e.tick + ' ' + e.id + ' ' + e.type + ' ' + (e.place || '') + ' ' + e.subjects.join(',') + ' ' + JSON.stringify(e.truth) + ' obs=' + e.observers.length);
+    for (const p of Object.values(world.civilization.persons)) lines.push(p.id + ' ' + p.name + ' ' + p.status + ' hp' + p.health + ' @' + p.location + ' mem' + p.memory.length + ' rel ' + JSON.stringify(p.rel));
+  } catch (e) { lines.push('ERROR ' + e.message + '\n' + e.stack); }
+  out.textContent = lines.join('\n');
+}
+</script></body></html>

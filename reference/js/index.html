@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station slice</title>
+<meta name="claude:search" content="An explorable vertical slice of a space station and society simulation. Watch a three-compartment orbital outpost survive a hull breach as eight named crew panic, flee, seal doors and repair, then save, load, replay or relocate the whole society to a lunar habitat. A dark mission-control console with a lit cutaway of the station, a crew roster with memories and relationships, an event log that explains causes, and a panel of architecture checks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, serious: a working console for a crisis, calm and exact
+   IDEA a mission-control console over a lit cutaway of the station (art treatment B: gold hull edge, magenta grow lights)
+   PICTURE the cutaway, full width: compartments, air level, doors, breach, every crew member as a token
+   COLOUR deep space navy ground, hull steel panels, gold hull edge, ice-blue air, magenta grow light, alarm red
+   TYPE Saira Semi Condensed for readouts and titles + Inter for text
+   LAYOUT bar with title, clock and transport; cutaway; console columns (orders | log); checks band. Phone: stacked */
+:root{color-scheme:dark;--bg:#0a0f1f;--panel:#121a31;--panel2:#18223f;--line:#2a3658;--ink:#e8edf8;--quiet:#9aa6c4;--gold:#e3b04b;--air:#8fd8ff;--grow:#ff4fa3;--alarm:#ff5a4a;--warn:#ffb547;--good:#5fe0a8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Saira Semi Condensed",Inter,system-ui,sans-serif}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;letter-spacing:-.01em}
+h2{font-size:22px;margin:0 0 10px}
+h3{font-size:16px;margin:14px 0 6px;color:var(--quiet);font-weight:600}
+.band{padding:18px max(3vw,16px)}
+.top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between;border-bottom:1px solid var(--line)}
+.sub{color:var(--quiet);margin-top:4px}
+.clock{font-size:34px;line-height:1;font-weight:600;white-space:nowrap}
+.clock small{display:block;font-size:13px;color:var(--quiet);font-family:Inter,sans-serif;font-weight:400;margin-top:4px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;font-size:15px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--gold)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button.primary{background:var(--gold);color:#1a1200;border-color:var(--gold);font-weight:600;min-width:92px}
+button.danger{border-color:var(--alarm)}
+.timeline{display:flex;gap:12px;align-items:center;margin-top:12px}
+.timeline input{flex:1;accent-color:var(--gold);min-height:32px}
+.timeline span{color:var(--quiet);font-size:13px;white-space:nowrap}
+.fig{position:relative;height:clamp(280px,42vw,400px);background:radial-gradient(120% 90% at 50% 120%,#1c3a66 0%,#0d1530 55%,var(--bg) 100%);border-bottom:1px solid var(--line)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.hint{color:var(--quiet);font-size:13px;padding:8px max(3vw,16px) 0}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button[aria-selected=true]{border-color:var(--gold);background:#2a2614}
+.alert{border-left:4px solid var(--alarm);background:#2a1418;padding:8px 10px;border-radius:6px;margin-bottom:6px}
+.alert.warn{border-color:var(--warn);background:#2a2114}.alert.ok{border-color:var(--good);background:#11261f}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.res{font-size:13px;color:var(--quiet);margin:3px 0}.res b{color:var(--good)}.res b.no{color:var(--alarm)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--quiet);font-weight:500;border-bottom:1px solid var(--line);padding:6px 6px}
+td{border-bottom:1px solid #1d2746;padding:7px 6px;vertical-align:top}
+tr.sel td{background:#1f2440}
+tr.click{cursor:pointer}tr.click:hover td{background:#182040}
+.bar{height:8px;border-radius:4px;background:#26304f;overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--good)}
+.st{white-space:nowrap}
+.log{max-height:520px;overflow:auto}
+.ev{padding:8px 4px;border-bottom:1px solid #1d2746;cursor:pointer}
+.ev:hover{background:#182040}
+.ev .t{color:var(--quiet);font-size:12px;white-space:nowrap}
+.ev.major .x{font-weight:600}
+.why{margin:6px 0 2px 12px;padding-left:10px;border-left:2px solid var(--gold);font-size:13px;color:var(--quiet)}
+.mem li{margin:3px 0}
+ul{padding-left:18px;margin:4px 0}
+.verdict{font-size:22px;font-weight:600;margin:4px 0 12px}
+.pass{color:var(--good);font-weight:600}.fail{color:var(--alarm);font-weight:600}
+.scroll{overflow-x:auto}
+.foot{color:var(--quiet);font-size:13px}
+code{overflow-wrap:anywhere;color:var(--air)}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.clock{font-size:28px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--quiet)}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none!important}}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:.9}}
+.pulse{animation:pulse 1.2s ease-in-out infinite}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div>
+    <h1>Station slice</h1>
+    <div class="sub" id="sub">Orbital outpost, low Earth orbit</div>
+  </div>
+  <div class="clock num" id="clock">Day 1 · 07:50<small>tick 470</small></div>
+  <div style="flex:1 1 360px">
+    <div class="ctrl">
+      <button class="primary" id="play">Play</button>
+      <button id="step1">+1 min</button>
+      <button id="step60">+1 hour</button>
+      <label for="speed" class="foot">Speed</label>
+      <select id="speed"><option value="4">1×</option><option value="16" selected>4×</option><option value="64">16×</option><option value="240">60×</option></select>
+    </div>
+    <div class="timeline"><span>Day 1 00:00</span><input type="range" id="scrub" min="0" max="2400" value="470" aria-label="Jump to time (replays from the seed)"><span id="scrubLbl">Day 2 16:00</span></div>
+  </div>
+</header>
+
+<section class="fig" id="fig" aria-label="Station cutaway"><svg id="cut" role="img" aria-label="Cutaway of the station"></svg></section>
+<div class="hint" id="hint"></div>
+
+<main class="band cols">
+  <section class="card">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabMC" aria-selected="true">Mission Control</button>
+      <button role="tab" id="tabCrew" aria-selected="false">Crew</button>
+    </div>
+    <div id="panel"></div>
+  </section>
+  <section class="card">
+    <h2>Event log</h2>
+    <div class="row"><label class="foot"><input type="checkbox" id="showMoves"> Show routine movements</label><span class="foot">Click an event to see why it happened.</span></div>
+    <div class="log" id="log"></div>
+  </section>
+</main>
+
+<section class="band">
+  <div class="card">
+    <h2>Ready to import into Godot?</h2>
+    <div class="verdict" id="verdict">Running architecture checks…</div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Check</th><th>Procedure</th><th>Result</th><th>Evidence</th></tr></thead><tbody id="checks"></tbody></table></div>
+    <h3>Not covered by this slice</h3>
+    <ul class="foot">
+      <li>Station regression against the old bot findings: needs the full station game (stage 3).</li>
+      <li>Dormancy tolerance and the performance budget: stage 8, once populations grow.</li>
+      <li>Determinism across platforms: this build promises replay on the same build and machine only.</li>
+    </ul>
+    <h3>Port map to Godot 4.7.2</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>Here (sim.js)</th><th>Godot (GDScript, outside the scene tree)</th><th>Notes</th></tr></thead><tbody>
+      <tr><td data-l="Here">Foundation</td><td data-l="Godot"><code>sim/foundation.gd</code></td><td data-l="Notes">Integer ticks, named RNG streams, id registry, event log, state hash</td></tr>
+      <tr><td data-l="Here">Env + PROFILES</td><td data-l="Godot"><code>sim/environment.gd</code>, <code>data/profiles/*.json</code></td><td data-l="Notes">Profiles become data files the sim reads</td></tr>
+      <tr><td data-l="Here">Civ</td><td data-l="Godot"><code>sim/civilization.gd</code></td><td data-l="Notes">Persons, households, duty rota, offstage pool</td></tr>
+      <tr><td data-l="Here">World</td><td data-l="Godot"><code>sim/world.gd</code></td><td data-l="Notes">Tick phases and command routing</td></tr>
+      <tr><td data-l="Here">Checks</td><td data-l="Godot"><code>tests/run_tests.gd</code></td><td data-l="Notes">Run headless: <code>godot --headless -s tests/run_tests.gd</code></td></tr>
+      <tr><td data-l="Here">This page</td><td data-l="Godot"><code>scenes/console.tscn</code></td><td data-l="Notes">Reads views, emits commands; never writes sim state</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<script src="sim.js"></script>
+<script>
+{
+const { World, Foundation, PROFILES, Checks, DAY } = SSB;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const PLACE = {}; for (const p of Object.values(PROFILES)) for (const pl of p.places) PLACE[pl.id] = pl.name;
+const BREACH_TICK = 500;
+let seed = 'slice-1', w, playing = false, acc = 0, last = 0, tab = 'mc', selected = null, open = {}, feedback = [], saveSlot = null, pausedForBreach = false;
+
+const clock = (t) => { const d = Math.floor(t / DAY) + 1, m = t % DAY; return `Day ${d} · ${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+const name = (id) => id === 'player' ? 'Mission Control' : (w.civilization.persons[id] ? w.civilization.persons[id].name : id);
+const first = (id) => name(id).split(' ')[0];
+const pn = (id) => PLACE[id] || id;
+const initials = (n) => n.split(' ').map((s) => s[0]).join('').slice(0, 2);
+
+function describe(e) {
+  const t = e.truth, s = e.subjects;
+  switch (e.type) {
+    case 'hull.breach': return `Hull breach in ${pn(e.place)}: ${t.cause}.`;
+    case 'person.froze': return `${name(s[0])} froze in panic.`;
+    case 'door.closed': return `${name(t.by)} closed ${t.door}${t.occupants.length ? `, sealing ${t.occupants.map(first).join(', ')} inside ${pn(t.sealedPlace)}` : ''}.`;
+    case 'door.opened': return `${name(t.by)} opened ${t.door}.`;
+    case 'repair.started': return `${name(t.by)} began an outside patch on ${pn(e.place)} (10 hours).`;
+    case 'pressure.low': return `${pn(e.place)} pressure fell below 80%.`;
+    case 'breach.repaired': return `${pn(e.place)} hull repaired by ${name(t.by)}.`;
+    case 'person.exposed': return `${name(s[0])} is struggling to breathe in ${pn(e.place)}.`;
+    case 'person.died': return `${name(s[0])} died of ${t.cause} in ${pn(e.place)}.`;
+    case 'person.carried': return `${name(s[0])} carried ${name(s[1])} out of ${pn(t.from)}.`;
+    case 'person.moved': return `${name(s[0])} moved to ${pn(t.to)}${t.orderedBy === 'player' ? ' on your order' : ''}.`;
+    case 'crew.arrived': return `${s.length} arrived from the Earth applicant pool: ${s.map(name).join(', ')}.`;
+    case 'society.relocated': return `The society relocated to the ${PROFILES[t.to].name.toLowerCase()}.`;
+    case 'office.assigned': return `${name(t.holder)} now holds the door warden post.`;
+    case 'command.rejected': return `Order refused (${t.reason.replace(/-/g, ' ')}): ${t.command}${t.args && t.args.door ? ' ' + t.args.door : ''}${t.args && t.args.to ? ' to ' + pn(t.args.to) : ''}.`;
+    default: return e.type;
+  }
+}
+const MAJOR = { 'hull.breach': 1, 'person.died': 1, 'door.closed': 1, 'breach.repaired': 1, 'society.relocated': 1, 'crew.arrived': 1, 'person.exposed': 1, 'person.carried': 1 };
+
+/* ---------- cutaway ---------- */
+const svg = $('cut');
+function drawCut() {
+  const W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const cond = World.conditions(w), places = PROFILES[cond.profile].places.map((p) => cond.places[p.id]);
+  const n = places.length, gap = W < 560 ? 18 : 30, mx = Math.max(14, W * 0.03);
+  const cw = (W - 2 * mx - gap * (n - 1)) / n, y0 = 46, ch = H - y0 - 40;
+  const persons = Object.values(w.civilization.persons);
+  let out = `<defs><linearGradient id="hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26325a"/><stop offset="1" stop-color="#141c36"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ff4fa3" stop-opacity=".55"/><stop offset="1" stop-color="#ff4fa3" stop-opacity="0"/></radialGradient></defs>`;
+  for (let i = 0; i < 60; i++) { const sx = (i * 9301 + 49297) % 233280 / 233280 * W, sy = (i * 4993 + 1237) % 1000 / 1000 * y0 * 0.9; out += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${i % 7 ? 0.7 : 1.3}" fill="#cfd8ff" opacity=".55"/>`; }
+  const pos = {};
+  places.forEach((p, i) => {
+    const x = mx + i * (cw + gap); pos[p.id] = { x, cw };
+    const pr = p.pressure / 1000, aq = p.air / 10000, eff = pr * aq;
+    const airCol = eff > 0.8 ? '#8fd8ff' : eff > 0.6 ? '#ffb547' : '#ff5a4a';
+    const level = Math.max(0, Math.min(1, pr)) * (ch - 16);
+    out += `<g><rect x="${x + 4}" y="${y0 + 6}" width="${cw}" height="${ch}" rx="18" fill="#000" opacity=".35"/>`;
+    out += `<rect x="${x}" y="${y0}" width="${cw}" height="${ch}" rx="18" fill="url(#hull)" stroke="#e3b04b" stroke-width="2"/>`;
+    out += `<rect x="${x + 8}" y="${y0 + ch - 8 - level}" width="${cw - 16}" height="${level}" rx="12" fill="${airCol}" opacity="${0.08 + 0.12 * aq}"/>`;
+    out += `<line x1="${x + 10}" x2="${x + cw - 10}" y1="${y0 + ch - 8 - level}" y2="${y0 + ch - 8 - level}" stroke="${airCol}" stroke-opacity=".6" stroke-dasharray="4 5"/>`;
+    if (p.kind === 'work-bio') {
+      for (let k = 0; k < 3; k++) { const lx = x + cw * (0.2 + 0.3 * k); out += `<ellipse cx="${lx}" cy="${y0 + 34}" rx="${cw * 0.16}" ry="28" fill="url(#glow)"/><rect x="${lx - cw * 0.1}" y="${y0 + 18}" width="${cw * 0.2}" height="4" rx="2" fill="#ff4fa3"/>`; }
+      for (let k = 0; k < 7; k++) { const px = x + 18 + k * (cw - 36) / 6, py = y0 + ch - 20; out += `<path d="M${px} ${py} q-6 -14 0 -22 q6 8 0 22" fill="#4fc28a" opacity=".85"/>`; }
+    }
+    if (p.kind === 'home') for (let k = 0; k < 3; k++) out += `<rect x="${x + cw - 54}" y="${y0 + 40 + k * 22}" width="40" height="8" rx="3" fill="#33406b"/>`;
+    if (p.kind === 'work-eng' || p.kind === 'hub') out += `<rect x="${x + 14}" y="${y0 + 38}" width="${Math.min(70, cw * 0.3)}" height="26" rx="4" fill="#1d2a4d" stroke="#3d4c7a"/><rect x="${x + 20}" y="${y0 + 44}" width="${Math.min(40, cw * 0.17)}" height="5" rx="2" fill="#8fd8ff" opacity=".7"/>`;
+    if (p.breach) {
+      out += `<circle cx="${x + cw * 0.5}" cy="${y0 + 26}" r="24" fill="#ff5a4a" class="pulse" opacity=".5"/><path d="M${x + cw * 0.5 - 16} ${y0 + 20} l8 12 l6 -9 l6 13 l7 -10" stroke="#ffd0cc" stroke-width="3" fill="none"/>`;
+      if (p.repairing) out += `<text x="${x + cw * 0.5}" y="${y0 + 66}" text-anchor="middle" font-size="12" fill="#ffb547">Patch in progress</text>`;
+    }
+    out += `<text x="${x + 14}" y="${y0 - 22}" font-size="${W < 560 ? 12 : 15}" font-weight="600" fill="#e8edf8" font-family="Saira Semi Condensed,Inter,sans-serif">${esc(p.name)}</text>`;
+    out += `<text x="${x + 14}" y="${y0 - 6}" font-size="12" fill="${airCol === '#8fd8ff' ? '#9aa6c4' : airCol}">Pressure ${Math.round(pr * 100)}% · Air ${Math.round(aq * 100)}%</text></g>`;
+  });
+  for (const d of Object.values(cond.doors)) {
+    const A = pos[d.a], B = pos[d.b];
+    if (!A || !B) continue;
+    const adj = Math.abs(places.findIndex((p) => p.id === d.a) - places.findIndex((p) => p.id === d.b)) === 1;
+    const dx = adj ? Math.min(A.x, B.x) + (A.x < B.x ? A.cw : B.cw) : (A.x + B.x + A.cw) / 2, dy = y0 + ch - 70;
+    const gw = adj ? gap : 14;
+    out += `<g data-door="${d.id}" style="cursor:pointer"><rect x="${dx - 2}" y="${dy}" width="${gw + 4}" height="56" fill="#141c36" stroke="#e3b04b" stroke-width="1.5"/>`;
+    out += d.open ? `<rect x="${dx + 1}" y="${dy + 3}" width="3" height="50" fill="#e3b04b"/>` : `<rect x="${dx}" y="${dy + 2}" width="${gw}" height="52" fill="#e3b04b"/>`;
+    out += `<text x="${dx + gw / 2}" y="${dy + 72}" text-anchor="middle" font-size="12" fill="#9aa6c4">${d.id} ${d.open ? 'open' : 'shut'}</text></g>`;
+  }
+  const byPlace = {};
+  for (const p of persons) (byPlace[p.location] = byPlace[p.location] || []).push(p);
+  for (const [pl, list] of Object.entries(byPlace)) {
+    const P = pos[pl]; if (!P) continue;
+    const r = W < 560 ? 11 : 14, per = Math.max(1, Math.floor((P.cw - 24) / (2 * r + 6)));
+    list.forEach((p, k) => {
+      const cx = P.x + 12 + r + (k % per) * (2 * r + 6), cy = y0 + ch - 30 - r - Math.floor(k / per) * (2 * r + 6);
+      const col = p.status === 'dead' ? '#5b6380' : p.health < 30 ? '#ff5a4a' : p.health < 60 ? '#ffb547' : '#cfeaff';
+      const frozen = p.freezeUntil > w.foundation.tick && p.status === 'active';
+      out += `<g data-person="${p.id}" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" stroke="${selected === p.id ? '#e3b04b' : '#0a0f1f'}" stroke-width="${selected === p.id ? 3 : 1.5}" ${frozen ? 'stroke-dasharray="3 3"' : ''}/>`;
+      out += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="${r - 2}" font-weight="600" fill="#0a0f1f">${p.status === 'dead' ? '×' : esc(initials(p.name))}</text></g>`;
+    });
+  }
+  svg.innerHTML = out;
+}
+const ro = new ResizeObserver(drawCut); ro.observe($('fig'));
+svg.addEventListener('click', (e) => {
+  const pg = e.target.closest('[data-person]'), dg = e.target.closest('[data-door]');
+  if (pg) { selected = pg.dataset.person; tab = 'crew'; render(); }
+  else if (dg) { const d = w.environment.doors[dg.dataset.door]; if (d) order('door', { door: d.id, open: !d.open }); }
+});
+
+/* ---------- commands ---------- */
+function order(type, args) {
+  World.issue(w, type, args);
+  const res = World.tick(w);
+  for (const r of res) if (r.command.issuer === 'player') feedback.unshift({ t: w.foundation.tick, text: label(r.command), ok: r.result.ok, reason: r.result.reason });
+  feedback = feedback.slice(0, 6);
+  $('scrub').value = w.foundation.tick;
+  render();
+}
+function label(c) {
+  const a = c.args;
+  if (c.type === 'door') return `${a.open ? 'Open' : 'Close'} ${a.door}`;
+  if (c.type === 'move') return `Send ${first(a.person)} to ${pn(a.to)}`;
+  if (c.type === 'arrival') return `Bring ${a.count} from the Earth pool`;
+  if (c.type === 'relocate') return `Relocate to the ${PROFILES[a.profile].name.toLowerCase()}`;
+  if (c.type === 'assign-office') return `Make ${first(a.holder)} door warden`;
+  return c.type;
+}
+
+/* ---------- panels ---------- */
+function mcPanel() {
+  const cond = World.conditions(w), civ = w.civilization;
+  const alerts = [];
+  for (const p of Object.values(cond.places)) {
+    if (p.breach) alerts.push(['', `${p.name}: hull breach. Pressure ${Math.round(p.pressure / 10)}%.${p.repairing ? ' Patch in progress.' : ' Seal the door, then patch from outside.'}`]);
+    else if (p.pressure < 900) alerts.push(['warn', `${p.name}: pressure ${Math.round(p.pressure / 10)}%${cond.alarm && Object.values(cond.doors).some((d) => d.open && (d.a === p.id || d.b === p.id) && (cond.places[d.a].breach || cond.places[d.b].breach)) ? ', venting through an open door to the breach' : cond.alarm ? '' : ', recovering'}.`]);
+  }
+  const hurt = Object.values(civ.persons).filter((p) => p.status === 'active' && p.health < 60);
+  if (hurt.length) alerts.push(['', `${hurt.length} injured: ${hurt.map((p) => p.name.split(' ')[0]).join(', ')}. Medbay is in the habitat.`]);
+  const dead = Object.values(civ.persons).filter((p) => p.status === 'dead').length;
+  if (dead) alerts.push(['', `${dead} dead.`]);
+  if (!alerts.length) alerts.push(['ok', w.foundation.tick < BREACH_TICK ? `Debris forecast: strike expected on hydroponics at ${clock(BREACH_TICK).split(' · ')[1]}.` : 'All compartments nominal.']);
+  const inst = Object.values(civ.institutions)[0], office = inst.offices['warden-D1'];
+  const able = Object.values(civ.persons).filter((p) => p.status === 'active' && p.health >= 30);
+  let h = `<h3>Alerts</h3>${alerts.map(([k, t]) => `<div class="alert ${k}">${esc(t)}</div>`).join('')}`;
+  h += `<h3>Doors (remote)</h3><div class="row">${Object.values(cond.doors).map((d) => `<button data-door="${d.id}">${d.open ? 'Close' : 'Open'} ${d.id} <span class="foot">${esc(cond.places[d.a].name)} / ${esc(cond.places[d.b].name)}</span></button>`).join('')}</div>`;
+  h += `<h3>Duty rota: ${esc(office.title)}</h3><div class="row"><select id="warden" aria-label="Door warden">${able.map((p) => `<option value="${p.id}" ${p.id === office.holder ? 'selected' : ''}>${esc(p.name)}, ${p.role}</option>`).join('')}${able.some((p) => p.id === office.holder) ? '' : `<option selected>${esc(name(office.holder))} (unavailable)</option>`}</select><button id="assign">Assign</button></div>`;
+  h += `<p class="foot">Rule: close D1 when hydroponics is empty, below ${inst.rules.closeBelowPressure / 10}% pressure, or ${inst.rules.maxWaitTicks} minutes after the warden learns of a breach. The warden can't close it from the wrong side of the door.</p>`;
+  h += `<h3>Dock and society</h3><div class="row"><button id="arrive">Bring 2 from the Earth pool</button><select id="prof" aria-label="Profile">${Object.entries(PROFILES).map(([k, p]) => `<option value="${k}" ${k === cond.profile ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select><button id="reloc">Relocate society</button></div>`;
+  h += `<p class="foot">Earth pool: ${Object.entries(civ.offstage.earth.roles).map(([r, n]) => `${n} ${r}s`).join(', ')}. ${civ.offstage.earth.drawn} drawn so far.</p>`;
+  h += `<h3>Save and load</h3><div class="row"><button id="save">Save</button><button id="load" ${saveSlot ? '' : 'disabled'}>Load</button><button id="copy">Copy save</button></div><p class="foot">${saveSlot ? `Slot: ${clock(saveSlot.tick)}, state hash <code>${saveSlot.hash}</code>. ${saveSlot.check || ''}` : 'Saves everything: every module, all RNG streams, the event log and your orders.'}</p>`;
+  h += `<h3>Your orders</h3>${feedback.length ? feedback.map((f) => `<div class="res">${clock(f.t)} · ${esc(f.text)}: ${f.ok ? '<b>accepted</b>' : `<b class="no">refused</b>, ${esc(String(f.reason).replace(/-/g, ' '))}`}</div>`).join('') : '<p class="foot">Orders go through the same validation as the crew\'s own decisions.</p>'}`;
+  return h;
+}
+function crewPanel() {
+  const civ = w.civilization, cond = World.conditions(w);
+  const ps = Object.values(civ.persons);
+  if (!selected || !civ.persons[selected]) selected = ps[0].id;
+  const office = Object.values(civ.institutions)[0].offices['warden-D1'];
+  const status = (p) => p.status === 'dead' ? 'Dead' : p.freezeUntil > w.foundation.tick ? 'Frozen in panic' : p.health < 30 ? 'Incapacitated' : p.health < 60 ? 'Injured' : 'Well';
+  let h = `<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Where</th><th>Health</th><th>State</th></tr></thead><tbody>`;
+  for (const p of ps) h += `<tr class="click ${p.id === selected ? 'sel' : ''}" data-pick="${p.id}"><td data-l="Name">${esc(p.name)}</td><td data-l="Role">${p.role}${office.holder === p.id ? ', warden' : ''}</td><td data-l="Where">${esc(pn(p.location))}</td><td data-l="Health"><div class="bar"><i style="width:${p.health}%;background:${p.health < 30 ? 'var(--alarm)' : p.health < 60 ? 'var(--warn)' : 'var(--good)'}"></i></div></td><td data-l="State" class="st">${status(p)}</td></tr>`;
+  h += `</tbody></table></div>`;
+  const p = civ.persons[selected];
+  h += `<h3>${esc(p.name)} · ${p.id}</h3><p class="foot">${p.role}, ${esc(civ.households[p.household].name)}. ${status(p)}, health ${p.health}. ${esc(pn(p.location))}.</p>`;
+  if (p.status === 'active') {
+    const near = Object.values(cond.doors).filter((d) => d.a === p.location || d.b === p.location).map((d) => (d.a === p.location ? d.b : d.a));
+    h += `<div class="row">${near.map((pl) => `<button data-move="${pl}">Send to ${esc(pn(pl))}</button>`).join('')}</div>`;
+  }
+  const rel = Object.entries(p.rel).filter(([k]) => civ.persons[k] || k === 'player');
+  h += `<h3>Relationships (trust, −100 to 100)</h3>${rel.length ? rel.map(([k, v]) => `<div class="row" style="margin:2px 0"><span style="width:150px">${esc(name(k))}</span><div class="bar" style="flex:1;position:relative"><i style="margin-left:${v < 0 ? 50 + v / 2 : 50}%;width:${Math.abs(v) / 2}%;background:${v < 0 ? 'var(--alarm)' : 'var(--good)'}"></i></div><span class="num" style="width:36px;text-align:right">${v}</span></div>`).join('') : '<p class="foot">No strong feelings yet.</p>'}`;
+  const mem = p.memory.slice().reverse().slice(0, 12);
+  h += `<h3>Memories (${p.memory.length})</h3>${mem.length ? `<ul class="mem foot">${mem.map((m) => { const e = Foundation.find(w.foundation, m.event); return `<li>${clock(m.at)}: ${esc(describe(e))} <span>(${m.confidence === 100 ? 'saw it' : m.confidence === 80 ? 'heard it next door' : 'heard on comms'}${m.at > e.tick ? `, ${m.at - e.tick} min later` : ''})</span></li>`; }).join('')}</ul>` : '<p class="foot">Nothing notable yet.</p>'}`;
+  return h;
+}
+function logPanel() {
+  const f = w.foundation, moves = $('showMoves').checked;
+  const evs = f.log.filter((e) => moves || e.type !== 'person.moved').slice(-120).reverse();
+  if (!evs.length) return '<p class="foot">Quiet so far.</p>';
+  return evs.map((e) => {
+    let why = '';
+    if (open[e.id]) {
+      const chain = []; let cur = e;
+      while (cur && cur.causes.length && chain.length < 10) { cur = Foundation.find(f, cur.causes[0]); if (cur) chain.push(cur); }
+      why = `<div class="why">${chain.length ? 'Because: ' + chain.map((c) => `${clock(c.tick).split(' · ')[1]} ${esc(describe(c))}`).join(' ← ') : 'Root event: nothing earlier caused it.'}<br>Known to ${e.observers.length} ${e.observers.length === 1 ? 'person' : 'people'}${e.observers.length ? ': ' + e.observers.map((o) => `${esc(first(o.person))}${o.delay ? ` (+${o.delay} min)` : ''}`).join(', ') : ''}. Event ${e.id}.</div>`;
+    }
+    return `<div class="ev ${MAJOR[e.type] ? 'major' : ''}" data-ev="${e.id}"><span class="t">${clock(e.tick)}</span> <span class="x">${esc(describe(e))}</span>${why}</div>`;
+  }).join('');
+}
+
+function render() {
+  const t = w.foundation.tick, cond = World.conditions(w);
+  $('clock').innerHTML = `${clock(t)}<small>tick ${t} · state ${World.quickHash(w)}</small>`;
+  $('sub').textContent = `${cond.profileName} · gravity ${(cond.gravity / 1000).toFixed(3)} g · seed ${seed}`;
+  $('play').textContent = playing ? 'Pause' : 'Play';
+  $('tabMC').setAttribute('aria-selected', tab === 'mc'); $('tabCrew').setAttribute('aria-selected', tab === 'crew');
+  $('panel').innerHTML = tab === 'mc' ? mcPanel() : crewPanel();
+  $('log').innerHTML = logPanel();
+  if (document.activeElement !== $('scrub')) $('scrub').value = Math.min(t, 2400);
+  $('hint').textContent = t < BREACH_TICK ? 'Press Play. Click a crew member to follow them, or a door to toggle it.' : 'Dashed ring: frozen in panic. Amber: injured. Red: incapacitated.';
+  drawCut();
+}
+
+/* ---------- events ---------- */
+$('panel').addEventListener('click', (e) => {
+  const b = e.target.closest('button,[data-pick]'); if (!b) return;
+  if (b.dataset.door) order('door', { door: b.dataset.door, open: !w.environment.doors[b.dataset.door].open });
+  else if (b.dataset.pick) { selected = b.dataset.pick; render(); }
+  else if (b.dataset.move) order('move', { person: selected, to: b.dataset.move });
+  else if (b.id === 'assign') order('assign-office', { office: 'warden-D1', holder: $('warden').value });
+  else if (b.id === 'arrive') order('arrival', { pool: 'earth', count: 2 });
+  else if (b.id === 'reloc') order('relocate', { profile: $('prof').value });
+  else if (b.id === 'save') { const json = World.save(w); saveSlot = { json, tick: w.foundation.tick, hash: World.fullHash(w) }; render(); }
+  else if (b.id === 'load' && saveSlot) { w = World.load(saveSlot.json); const ok = World.fullHash(w) === saveSlot.hash; saveSlot.check = ok ? 'Loaded: hash matches the save.' : 'Loaded, but the hash differs.'; feedback = []; render(); }
+  else if (b.id === 'copy') { const json = World.save(w); navigator.clipboard && navigator.clipboard.writeText(json).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Copy blocked'; }); }
+});
+$('log').addEventListener('click', (e) => { const d = e.target.closest('[data-ev]'); if (d) { open[d.dataset.ev] = !open[d.dataset.ev]; $('log').innerHTML = logPanel(); } });
+$('showMoves').addEventListener('change', () => { $('log').innerHTML = logPanel(); });
+$('tabMC').addEventListener('click', () => { tab = 'mc'; render(); });
+$('tabCrew').addEventListener('click', () => { tab = 'crew'; render(); });
+$('play').addEventListener('click', () => { playing = !playing; last = performance.now(); acc = 0; render(); if (playing) requestAnimationFrame(loop); });
+$('step1').addEventListener('click', () => { World.tick(w); render(); });
+$('step60').addEventListener('click', () => { for (let i = 0; i < 60; i++) World.tick(w); render(); });
+$('scrub').addEventListener('change', () => {
+  const to = Number($('scrub').value);
+  w = World.replayTo(seed, w.foundation.commandLog, to);
+  pausedForBreach = to >= BREACH_TICK; render();
+});
+
+function loop(now) {
+  if (!playing) return;
+  acc += ((now - last) / 1000) * Number($('speed').value); last = now;
+  let steps = Math.floor(acc); acc -= steps;
+  let changed = false;
+  while (steps-- > 0) {
+    World.tick(w); changed = true;
+    if (!pausedForBreach && w.foundation.tick === BREACH_TICK) { pausedForBreach = true; playing = false; break; }
+  }
+  if (changed) render();
+  if (playing) requestAnimationFrame(loop);
+}
+
+/* ---------- checks ---------- */
+function runChecks() {
+  const t0 = performance.now();
+  let out;
+  try { out = Checks.run(seed); } catch (err) { $('verdict').textContent = 'Checks crashed: ' + err.message; return; }
+  const ms = performance.now() - t0;
+  const rows = Checks.list.map(([id, nm, proc]) => { const r = out.results[id]; return `<tr><td data-l="Check">${esc(nm)}</td><td data-l="Procedure" class="foot">${esc(proc)}</td><td data-l="Result" class="${r.pass ? 'pass' : 'fail'}">${r.pass ? 'Pass' : 'Fail'}</td><td data-l="Evidence" class="foot">${esc(r.evidence)}</td></tr>`; });
+  const passed = Checks.list.filter(([id]) => out.results[id].pass).length;
+  $('checks').innerHTML = rows.join('');
+  $('verdict').innerHTML = passed === Checks.list.length
+    ? `<span class="pass">Ready to port: ${passed} of ${passed} architecture checks pass</span> <span class="foot">(seed ${esc(seed)}, ${Math.round(ms)} ms in this browser)</span>`
+    : `<span class="fail">Not ready: ${passed} of ${Checks.list.length} checks pass</span>`;
+}
+
+function start(data) {
+  seed = (data && data.seed) || 'slice-1';
+  w = World.replayTo(seed, (data && data.commandLog) || [], (data && data.tick) || 470);
+  pausedForBreach = w.foundation.tick >= BREACH_TICK;
+  render();
+  setTimeout(runChecks, 60);
+}
+if (window.claude && window.claude.hot) window.claude.hot.snapshot(() => ({ seed, tick: w.foundation.tick, commandLog: w.foundation.commandLog }));
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start); else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
+}
+</script>
+</body>
+</html>
