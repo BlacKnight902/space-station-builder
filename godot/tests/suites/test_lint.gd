@@ -7,6 +7,7 @@ extends RefCounted
 const H = preload("res://tests/harness.gd")
 
 var fast := false
+var completed := false
 
 ## The dependency rules. This table is the module dependency diagram in code;
 ## docs/architecture/ARCHITECTURE.md draws the same graph.
@@ -75,7 +76,7 @@ func run(t) -> void:
 			n += 1
 			t.check(hit == null, "%s: no %s" % [path.trim_prefix("res://"), rule[0]], hit.get_string() if hit else "")
 	t.check(n > 50, "lint actually scanned the simulation sources", str(n))
-
+	completed = true
 
 func _module_of(path: String) -> String:
 	if path.begins_with("res://presentation/"):

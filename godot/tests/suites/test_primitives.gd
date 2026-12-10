@@ -9,6 +9,7 @@ const Rng = preload("res://sim/foundation/rng.gd")
 const JsonData = preload("res://sim/persistence/json_data.gd")
 
 var fast := false
+var completed := false
 
 
 func run(t) -> void:
@@ -39,3 +40,4 @@ func run(t) -> void:
 	t.eq(typeof(d.a), TYPE_INT, "whole numbers parse as int")
 	t.eq(d.a, 4294967295, "uint32 max survives")
 	t.eq(typeof(d.c[1]), TYPE_INT, "2.0 normalised to int")
+	completed = true

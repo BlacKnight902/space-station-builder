@@ -10,13 +10,14 @@ const Causality = preload("res://sim/history/causality.gd")
 const Persistence = preload("res://sim/persistence/persistence.gd")
 
 var fast := false
+var completed := false
 
 
 func run(t) -> void:
 	_large_crew(t)
 	_lunar_founding(t)
 	_other_warden(t)
-
+	completed = true
 
 ## 60 founders, 6 households' worth of relationships, and a determinism re-run.
 func _large_crew(t) -> void:

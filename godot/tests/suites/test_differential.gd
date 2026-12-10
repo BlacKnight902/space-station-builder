@@ -12,6 +12,7 @@ const Scenarios = preload("res://sim/scenarios/scenarios.gd")
 const JsonData = preload("res://sim/persistence/json_data.gd")
 
 var fast := false
+var completed := false
 var report := []
 
 
@@ -31,7 +32,7 @@ func run(t) -> void:
 	_cross_save(t, shared, fx)
 	_final_state(t)
 	_checks_agree(t)
-
+	completed = true
 
 ## Runs one scenario and compares every tick's hash with the JavaScript trace.
 func _trace(t, tr: Dictionary, s: Dictionary) -> void:

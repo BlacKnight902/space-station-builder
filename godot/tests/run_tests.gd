@@ -10,10 +10,11 @@ const SUITES := {
 	"architecture": "res://tests/suites/test_architecture.gd",
 	"differential": "res://tests/suites/test_differential.gd",
 	"extensibility": "res://tests/suites/test_extensibility.gd",
+	"presentation": "res://tests/suites/test_presentation.gd",
 }
 
 
-func _init() -> void:
+func _initialize() -> void:
 	var only := []
 	var fast := false
 	for a in OS.get_cmdline_user_args():
@@ -35,7 +36,13 @@ func _init() -> void:
 		else:
 			var s = script.new()
 			s.fast = fast
+			if "tree" in s:
+				s.tree = self
 			s.run(h)
+			# A script error aborts run() silently; only a suite that reached its
+			# last line sets completed, so an aborted suite counts as a failure.
+			h.begin("suite")
+			h.check(s.completed == true, "%s ran to completion" % name)
 		var n_fail := h.failures()
 		failed += n_fail
 		all.append_array(h.results)

@@ -22,6 +22,7 @@ const SCRIPT := [
 ]
 
 var fast := false
+var completed := false
 var outcomes := {}
 
 
@@ -54,7 +55,7 @@ func _ok(t, id: String, pass_: bool, evidence: String) -> void:
 func run(t) -> void:
 	for seed_text in (["slice-1"] if fast else ["slice-1", "slice-3"]):
 		run_seed(t, seed_text)
-
+	completed = true
 
 func run_seed(t, seed_text: String) -> void:
 	# 1. replay
