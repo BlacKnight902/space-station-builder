@@ -73,6 +73,11 @@ static func execute(w: Dictionary, c: Dictionary) -> Dictionary:
 			roles.append(o.role)
 		EventLog.emit(f, {"type": "crew.arrived", "place": w.environment.dock, "subjects": ids, "truth": {"pool": pool_id, "roles": roles}})
 		return {"ok": true}
+	if c.type == "overtime" or c.type == "ration":
+		if c.issuer != "player":
+			return _reject(w, c, "player-only", [c.issuer])
+		var r := Civilization.order_overtime(civ, f, a) if c.type == "overtime" else Civilization.order_ration(civ, f, a)
+		return r if r.ok else _reject(w, c, r.reason, [])
 	var cv := Civilization.validate(civ, c, f.tick)
 	if not cv.ok:
 		var subj := []
@@ -120,6 +125,13 @@ static func execute(w: Dictionary, c: Dictionary) -> Dictionary:
 		"carry":
 			Civilization.apply(civ, c, actor, f.tick)
 			EventLog.emit(f, {"type": "person.carried", "place": actor.location, "subjects": [actor.id, a.target], "truth": {"from": cv.targetAt, "to": actor.location}})
+			return {"ok": true}
+		"activity":
+			if actor.kind != "person":
+				return _reject(w, c, "needs-a-person", [])
+			if not w.environment.places.has(a.get("place", "")):
+				return _reject(w, c, "unknown-place", actor_subj)
+			Civilization.apply(civ, c, actor, f.tick)
 			return {"ok": true}
 		"assign-office":
 			Civilization.apply(civ, c, actor, f.tick)

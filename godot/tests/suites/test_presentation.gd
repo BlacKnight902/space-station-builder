@@ -38,5 +38,12 @@ func run(t) -> void:
 	var m := Views.mission(console.world)
 	m.people.clear()
 	t.eq(World.full_hash(console.world), before, "editing a view changes nothing")
+	t.begin("console with daily life")
+	console.world = World.create("month", load("res://sim/scenarios/scenarios.gd").founding("res://data/founding_ordinary_month.json"))
+	console._advance(600)
+	console._issue("overtime", {"role": "engineer", "days": 3})
+	t.check(console._status_label.text.contains("morale"), "status shows station morale", console._status_label.text)
+	t.check(console._person_text.text.contains("mood"), "crew tab shows mood and needs")
+	t.eq(console.world.foundation.log.filter(func(e): return e.type == "order.overtime").size(), 1, "overtime ordered from the console")
 	console.queue_free()
 	completed = true

@@ -20,6 +20,19 @@ Scope: preserve the prototype; Godot foundation equivalent to it; headless tests
 | Architectural validation | **Evidence submitted, not yet validated by the owner** | docs/reports/*.md, ADR-0002 to ADR-0007 (Proposed) |
 | Owner acceptance | **Pending** | Owner decisions Q1 to Q7 in IMPLEMENTATION_READINESS.md |
 
+## Crew life, stage 1: an ordinary month (version 0.2.0)
+
+Authorized by the owner on 2026-12-10 ("Yes, start stage 1") after accepting D1–D4 (ADR-0009). Scope: needs, the duty rota, daily activities (sleep, meals, work, company, exercise, time alone), derived mood and morale, overtime and rationing orders, cause chains for strained needs. Design: Claude Doc "Space Station Builder: Crew Life and Needs Design".
+
+| Gate | Status | Evidence |
+|---|---|---|
+| Implementation | **Done** | `sim/individual/needs.gd`, `sim/civilization/rota.gd`, daily-life layers in `sim/agency/decisions.gd`, `data/founding_ordinary_month.json`, console `--month` |
+| Testing | **Done, local** | `life` suite, 39 checks; full suite 451 checks pass (Linux x86-64); the 109 differential checks are unchanged |
+| Architectural validation | **Evidence submitted, not yet validated by the owner** | ADR-0009; deviations from the design listed in CHANGELOG 0.2.0 |
+| Owner acceptance | **Pending** | |
+
+Stages 2 to 4 (people who differ, every crisis, a thousand people) each need their own authorization.
+
 ## M2: Second vertical slice (not started; needs authorization)
 
 Candidate scope (Proposed, see IMPLEMENTATION_READINESS.md): multi-habitat state (format 2), emergency doctrine for compartments with several doors, a second society-level institution, a population in the low hundreds. Each needs its own owner authorization.

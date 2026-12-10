@@ -1,0 +1,231 @@
+{
+  "note": "Stage 1, an ordinary month: the breach slice's crew with daily life switched on and no scripted hazards. Rota blocks are [start, end, kind] in minutes of the day. Meals, company and exercise share the commons (the hub, or the habitat when there is none), so free time is spent together.",
+  "profile": "orbital-outpost",
+  "hazards": [],
+  "household": {
+    "name": "Bunk group A"
+  },
+  "crew": [
+    {
+      "name": "Amara Okafor",
+      "role": "commander",
+      "work": "work-eng"
+    },
+    {
+      "name": "Tomasz Wierzbicki",
+      "role": "engineer",
+      "work": "work-eng"
+    },
+    {
+      "name": "Lin Yue",
+      "role": "engineer",
+      "work": "work-eng"
+    },
+    {
+      "name": "Rafael Duarte",
+      "role": "medic",
+      "work": "home"
+    },
+    {
+      "name": "Saanvi Rao",
+      "role": "botanist",
+      "work": "work-bio"
+    },
+    {
+      "name": "Jonah Whitfield",
+      "role": "scientist",
+      "work": "work-bio"
+    },
+    {
+      "name": "Mireille Fontaine",
+      "role": "technician",
+      "work": "work-bio"
+    },
+    {
+      "name": "Kofi Mensah",
+      "role": "scientist",
+      "work": "work-eng"
+    }
+  ],
+  "relationships": [
+    [
+      4,
+      5,
+      30
+    ],
+    [
+      5,
+      4,
+      30
+    ],
+    [
+      1,
+      6,
+      10
+    ],
+    [
+      6,
+      1,
+      10
+    ]
+  ],
+  "institutions": [
+    {
+      "name": "Duty rota",
+      "kind": "duty-rota",
+      "offices": [
+        {
+          "id": "warden-D1",
+          "title": "Door warden, D1",
+          "door": "D1",
+          "guards": "C1",
+          "holder": 1
+        }
+      ],
+      "rules": {
+        "closeBelowPressure": 750,
+        "maxWaitTicks": 45,
+        "reopenAbovePressure": 950
+      }
+    },
+    {
+      "name": "Day shift",
+      "kind": "rota",
+      "offices": [],
+      "rules": {
+        "day": [
+          [
+            0,
+            390,
+            "sleep"
+          ],
+          [
+            390,
+            420,
+            "free"
+          ],
+          [
+            420,
+            450,
+            "meal"
+          ],
+          [
+            450,
+            720,
+            "work"
+          ],
+          [
+            720,
+            765,
+            "meal"
+          ],
+          [
+            765,
+            975,
+            "work"
+          ],
+          [
+            975,
+            1110,
+            "free"
+          ],
+          [
+            1110,
+            1155,
+            "meal"
+          ],
+          [
+            1155,
+            1350,
+            "free"
+          ],
+          [
+            1350,
+            1440,
+            "sleep"
+          ]
+        ],
+        "overtime": [
+          [
+            0,
+            390,
+            "sleep"
+          ],
+          [
+            390,
+            420,
+            "free"
+          ],
+          [
+            420,
+            435,
+            "meal"
+          ],
+          [
+            435,
+            720,
+            "work"
+          ],
+          [
+            720,
+            735,
+            "meal"
+          ],
+          [
+            735,
+            1140,
+            "work"
+          ],
+          [
+            1140,
+            1155,
+            "meal"
+          ],
+          [
+            1155,
+            1410,
+            "work"
+          ],
+          [
+            1410,
+            1440,
+            "sleep"
+          ]
+        ]
+      }
+    }
+  ],
+  "offstage": {
+    "earth": {
+      "name": "Earth applicant pool",
+      "roles": {
+        "engineer": 300,
+        "technician": 200,
+        "botanist": 150,
+        "scientist": 250,
+        "medic": 100
+      }
+    }
+  },
+  "life": {
+    "meals": 3,
+    "capacity": 8,
+    "places": {
+      "meal": [
+        "hub",
+        "home"
+      ],
+      "social": [
+        "hub",
+        "home"
+      ],
+      "exercise": [
+        "hub",
+        "home"
+      ],
+      "private": [
+        "home"
+      ]
+    }
+  }
+}

@@ -7,6 +7,7 @@ extends RefCounted
 const Env = preload("res://sim/environment/environment.gd")
 const EventLog = preload("res://sim/history/event_log.gd")
 const Causality = preload("res://sim/history/causality.gd")
+const Needs = preload("res://sim/individual/needs.gd")
 
 
 static func mission(w: Dictionary) -> Dictionary:
@@ -16,7 +17,9 @@ static func mission(w: Dictionary) -> Dictionary:
 	var people := []
 	for id in ids:
 		var p: Dictionary = w.civilization.persons[id]
-		people.append({"id": id, "name": p.name, "role": p.role, "location": p.location, "status": p.status, "health": p.health, "frozen": p.freezeUntil > w.foundation.tick})
+		var row := {"id": id, "name": p.name, "role": p.role, "location": p.location, "status": p.status, "health": p.health, "frozen": p.freezeUntil > w.foundation.tick}
+		_life_fields(w, p, row)
+		people.append(row)
 	var offices := []
 	var iids: Array = w.civilization.institutions.keys()
 	iids.sort()
@@ -24,7 +27,38 @@ static func mission(w: Dictionary) -> Dictionary:
 		var inst: Dictionary = w.civilization.institutions[iid]
 		for oid in inst.offices:
 			offices.append({"institution": inst.name, "office": oid, "title": inst.offices[oid].title, "holder": inst.offices[oid].holder})
-	return {"tick": w.foundation.tick, "conditions": cond, "layout": Env.layout(w.environment), "people": people, "offices": offices}
+	var out := {"tick": w.foundation.tick, "conditions": cond, "layout": Env.layout(w.environment), "people": people, "offices": offices}
+	if w.civilization.has("life"):
+		var total := 0
+		var n := 0
+		for row in people:
+			if row.status == "active" and row.has("mood"):
+				total += int(row.mood)
+				n += 1
+		out["morale"] = total / n if n > 0 else 0
+	return out
+
+
+## Needs, mood, activity and the one-line reason, for people with daily life.
+static func _life_fields(w: Dictionary, p: Dictionary, row: Dictionary) -> void:
+	if not p.has("needs"):
+		return
+	row["needs"] = p.needs.duplicate()
+	row["mood"] = Needs.mood(p)
+	row["activity"] = p.activity.kind if p.location == p.activity.place else "travelling to " + str(p.activity.kind)
+	row["reason"] = reason(w, p)
+
+
+## One line of why: the lowest need, its band, and the root of its cause chain.
+static func reason(w: Dictionary, p: Dictionary) -> String:
+	var k := Needs.lowest(p)
+	var b := Needs.band(int(p.needs[k]))
+	var line := "%s %s" % [k.capitalize(), Needs.BAND_NAMES[b]]
+	if b <= 1 and p.needEvent.has(k):
+		var root = Causality.trace(w.foundation, p.needEvent[k]).root
+		if root != null and root.id != p.needEvent[k]:
+			line += ": because of %s on day %d" % [root.type, root.tick / 1440 + 1]
+	return line
 
 
 ## The most recent `limit` events (person.moved excluded), newest first.
@@ -64,4 +98,6 @@ static func crew_member(w: Dictionary, person_id: String) -> Dictionary:
 	for k in keys:
 		var other = w.civilization.persons.get(k, null)
 		rel.append({"id": k, "name": other.name if other != null else k, "value": p.rel[k]})
-	return {"id": person_id, "name": p.name, "role": p.role, "location": p.location, "status": p.status, "health": p.health, "memories": mems, "relationships": rel}
+	var out := {"id": person_id, "name": p.name, "role": p.role, "location": p.location, "status": p.status, "health": p.health, "memories": mems, "relationships": rel}
+	_life_fields(w, p, out)
+	return out

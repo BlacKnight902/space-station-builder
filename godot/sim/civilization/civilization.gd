@@ -8,6 +8,8 @@ const Individual = preload("res://sim/individual/individual.gd")
 const Population = preload("res://sim/civilization/population.gd")
 const Institutions = preload("res://sim/civilization/institutions.gd")
 const Physiology = preload("res://sim/individual/physiology.gd")
+const Needs = preload("res://sim/individual/needs.gd")
+const Foundation = preload("res://sim/foundation/foundation.gd")
 
 
 ## founding: see data/founding_breach_slice.json
@@ -33,6 +35,11 @@ static func create(f: Dictionary, cond: Dictionary, founding: Dictionary) -> Dic
 	for pool_id in founding.offstage:
 		var spec: Dictionary = founding.offstage[pool_id]
 		civ.offstage[pool_id] = {"name": spec.name, "roles": spec.roles.duplicate(), "drawn": 0}
+	if founding.has("life"):
+		var life: Dictionary = founding.life
+		civ["life"] = {"meals": int(life.get("meals", 3)), "rationEvent": null, "places": life.get("places", {}).duplicate(true), "capacity": int(life.get("capacity", 8))}
+		for id in pids:
+			Needs.attach(civ.persons[id], "sleep", home, f.tick)
 	return civ
 
 
@@ -67,6 +74,11 @@ static func validate(civ: Dictionary, cmd: Dictionary, tick: int) -> Dictionary:
 	if p.freezeUntil > tick:
 		return _no("actor-frozen-in-panic")
 	var actor := {"kind": "person", "id": pid, "location": p.location}
+	if cmd.type == "activity":
+		if not civ.has("life") or not p.has("needs"):
+			return _no("no-daily-life")
+		if not Needs.KINDS.has(a.get("kind")):
+			return _no("unknown-activity")
 	if cmd.type == "carry":
 		var tg = civ.persons.get(a.get("target"), null)
 		if tg == null or tg.status != "active" or tg.health >= 30:
@@ -88,6 +100,45 @@ static func apply(civ: Dictionary, cmd: Dictionary, actor: Dictionary, tick: int
 			p.nextMove = tick + 8
 		"assign-office":
 			Institutions.find_office(civ, a.office).office.holder = a.holder
+		"activity":
+			var p: Dictionary = civ.persons[actor.id]
+			p.activity = {"kind": a.kind, "place": a.place, "since": tick}
+			p.decideAt = tick + 60
+
+
+## Player order: everyone in `role` (or one `person`) works the overtime pattern
+## for `days` days, starting today if before 07:00, else tomorrow.
+static func order_overtime(civ: Dictionary, f: Dictionary, a: Dictionary) -> Dictionary:
+	if not civ.has("life"):
+		return _no("no-daily-life")
+	var days := int(a.get("days", 0)) if typeof(a.get("days")) in [TYPE_INT, TYPE_FLOAT] else 0
+	if days < 1 or days > 14:
+		return _no("bad-days")
+	var targets := []
+	for id in Population.sorted_ids(civ):
+		var p: Dictionary = civ.persons[id]
+		if p.status == "active" and p.has("needs") and (p.role == a.get("role") or id == a.get("person")):
+			targets.append(id)
+	if targets.is_empty():
+		return _no("nobody-to-order")
+	var start: int = f.tick / Foundation.DAY + (0 if f.tick % Foundation.DAY < 420 else 1)
+	var ev := EventLog.emit(f, {"type": "order.overtime", "subjects": targets, "truth": {"from": start, "to": start + days, "role": a.get("role"), "person": a.get("person")}})
+	for id in targets:
+		civ.persons[id].overtime = {"from": start, "to": start + days, "event": ev}
+	return {"ok": true}
+
+
+## Player order: meals per person per day (1 to 3). Three lifts rationing.
+static func order_ration(civ: Dictionary, f: Dictionary, a: Dictionary) -> Dictionary:
+	if not civ.has("life"):
+		return _no("no-daily-life")
+	var meals := int(a.get("meals", 0)) if typeof(a.get("meals")) in [TYPE_INT, TYPE_FLOAT] else 0
+	if meals < 1 or meals > 3:
+		return _no("bad-meals")
+	var ev := EventLog.emit(f, {"type": "order.ration", "truth": {"meals": meals}})
+	civ.life.meals = meals
+	civ.life.rationEvent = ev if meals < 3 else null
+	return {"ok": true}
 
 
 ## One step of society: knowledge arrives and bodies respond. Decisions are
@@ -109,6 +160,8 @@ static func step(civ: Dictionary, cond: Dictionary, f: Dictionary) -> void:
 		if p != null and ev != null and p.status == "active":
 			Individual.remember(p, item, ev, f, tick)
 	Physiology.step(civ, cond, f, ids)
+	if civ.has("life"):
+		Needs.step(civ, cond, f, ids)
 
 
 static func perceive(civ: Dictionary, ev: Dictionary, cond: Dictionary, f: Dictionary) -> void:

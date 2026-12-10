@@ -10,6 +10,8 @@ const EventLog = preload("res://sim/history/event_log.gd")
 const Individual = preload("res://sim/individual/individual.gd")
 const Institutions = preload("res://sim/civilization/institutions.gd")
 const Navigation = preload("res://sim/contracts/navigation.gd")
+const Needs = preload("res://sim/individual/needs.gd")
+const Rota = preload("res://sim/civilization/rota.gd")
 
 const DONE := true
 const NEXT := false
@@ -38,7 +40,10 @@ static func decide(civ: Dictionary, cond: Dictionary, f: Dictionary, ids: Array)
 		if _flee_low_pressure(ctx): continue
 		if _repair(ctx): continue
 		if _rescue(ctx): continue
-		_routine(ctx)
+		if p.has("needs"):
+			_daily_life(ctx)
+		else:
+			_routine(ctx)
 
 
 static func _known(p: Dictionary) -> Array:
@@ -210,3 +215,63 @@ static func _first_of_kind(cond: Dictionary, kind: String) -> Variant:
 		if cond.places[pid].kind == kind:
 			return cond.places[pid]
 	return null
+
+
+# 6 with daily life on (ADR-0009): critical needs, then the rota, then free time.
+# The person settles on an activity first, then walks to where it happens.
+static func _daily_life(ctx: Dictionary) -> void:
+	if ctx.cond.alarm and not ctx.known.is_empty():
+		return
+	var p: Dictionary = ctx.p
+	var want := _life_choice(ctx)
+	if want.kind != p.activity.kind or want.place != p.activity.place:
+		propose(ctx.civ, ctx.id, "activity", want)
+		return
+	if p.location != want.place and ctx.canMove:
+		var hop = Navigation.next_hop(ctx.cond, p.location, want.place, true)
+		if hop != null:
+			propose(ctx.civ, ctx.id, "move", {"to": hop})
+
+
+static func _life_choice(ctx: Dictionary) -> Dictionary:
+	var p: Dictionary = ctx.p
+	var n: Dictionary = p.needs
+	var tick: int = ctx.tick
+	# 3. A critical need overrides the rota.
+	if n.rest < Needs.STRAINED:
+		return _at(ctx, "sleep")
+	var fed_today: bool = p.mealDay == tick / Foundation.DAY and p.meals >= ctx.civ.life.meals
+	if n.food < Needs.STRAINED and not fed_today:
+		return _at(ctx, "meal")
+	# 4. The rota block.
+	var b := Rota.block(ctx.civ, p, tick)
+	if b.kind != "free":
+		return _at(ctx, b.kind)
+	# 5. Free time: keep the current choice for its hold, else serve the lowest need.
+	if Needs.FREE.has(p.activity.kind) and tick < p.decideAt:
+		return {"kind": p.activity.kind, "place": p.activity.place}
+	var choice := "social"
+	var lo: int = n.belonging
+	var here = ctx.cond.places.get(p.location, null)
+	if here != null and here.gravity < Needs.LOW_G and n.fitness < lo:
+		choice = "exercise"
+		lo = n.fitness
+	if n.privacy < lo:
+		choice = "private"
+	return _at(ctx, choice)
+
+
+## Where an activity happens: work at the person's workplace, sleep at home,
+## the rest at the first place whose kind the founding data lists for it.
+static func _at(ctx: Dictionary, kind: String) -> Dictionary:
+	var dest = null
+	if kind == "work":
+		dest = _first_of_kind(ctx.cond, ctx.p.work)
+	elif kind != "sleep":
+		for k in ctx.civ.life.places.get(kind, []):
+			dest = _first_of_kind(ctx.cond, k)
+			if dest != null:
+				break
+	if dest == null:
+		dest = _first_of_kind(ctx.cond, ctx.p.home)
+	return {"kind": kind, "place": dest.id}

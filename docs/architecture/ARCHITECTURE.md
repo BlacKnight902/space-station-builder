@@ -28,8 +28,8 @@ One folder per concern, matching the concerns in the M1 brief:
 | Persistence and restoration | `persistence/` | save/load, format check, JSON number normalisation | `persistence.gd`, `json_data.gd` |
 | (shared contracts) | `contracts/` | snapshot freezing; spatial queries over the conditions snapshot | `snapshot.gd`, `navigation.gd` |
 | Environmental simulation | `environment/` | places, doors, pressure, air, power, scrubbers, breaches, repairs, profiles | `environment.gd`, `profiles.gd` |
-| Individual identity, memory, relationships | `individual/` | the person record, perception, memory, trust, body exposure | `individual.gd`, `physiology.gd` |
-| Civilization and population | `civilization/` | persons collection, households, institutions and offices, offstage pools, arrivals, relocation | `civilization.gd`, `population.gd`, `institutions.gd` |
+| Individual identity, memory, relationships | `individual/` | the person record, perception, memory, trust, body exposure, needs and mood | `individual.gd`, `physiology.gd`, `needs.gd` |
+| Civilization and population | `civilization/` | persons collection, households, institutions and offices, the duty rota, orders, offstage pools, arrivals, relocation | `civilization.gd`, `population.gd`, `institutions.gd`, `rota.gd` |
 | Autonomous decision-making | `agency/` | per-person behaviours in priority order, proposals | `decisions.gd` |
 | Command validation and execution | `commands/` | issue, validate (actor via Civilization, action via Environment), execute, reject | `commands.gd` |
 | Scenarios | `scenarios/` | founding data, shared scripts | `scenarios.gd` |

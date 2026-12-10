@@ -66,6 +66,8 @@ static func remember(p: Dictionary, item: Dictionary, ev: Dictionary, f: Diction
 	match ev.type:
 		"hull.breach":
 			p.aware[ev.id] = tick
+			if p.has("needs"):
+				p.needs.safety = maxi(0, int(p.needs.safety) - 4 * int(item.confidence))
 			if item.confidence == 100 and Rng.next(f, "civ.panic", 100) < 30:
 				p.freezeUntil = tick + 15 + Rng.next(f, "civ.panic", 46)
 				EventLog.emit(f, {"type": "person.froze", "place": p.location, "subjects": [p.id], "causes": [ev.id], "truth": {"until": p.freezeUntil}})
@@ -87,6 +89,9 @@ static func remember(p: Dictionary, item: Dictionary, ev: Dictionary, f: Diction
 					bump(p, by, 8)
 				else:
 					bump(p, by, -3)
+		"person.died":
+			if p.has("needs") and int(p.rel.get(ev.subjects[0], 0)) >= 20:
+				p.needs.safety = maxi(0, int(p.needs.safety) - 300)
 		"person.carried":
 			var carrier: String = ev.subjects[0]
 			var target: String = ev.subjects[1]

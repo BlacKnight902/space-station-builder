@@ -6,6 +6,7 @@ const Ids = preload("res://sim/foundation/ids.gd")
 const Rng = preload("res://sim/foundation/rng.gd")
 const Individual = preload("res://sim/individual/individual.gd")
 const JsonData = preload("res://sim/persistence/json_data.gd")
+const Needs = preload("res://sim/individual/needs.gd")
 
 static var _names: Dictionary = {}
 
@@ -42,6 +43,8 @@ static func relocate(civ: Dictionary, mapping: Dictionary) -> void:
 		var p: Dictionary = civ.persons[id]
 		if mapping.has(p.location):
 			p.location = mapping[p.location]
+		if p.has("activity") and mapping.has(p.activity.place):
+			p.activity.place = mapping[p.activity.place]
 
 
 ## Draws `count` people from an offstage pool without replacement.
@@ -72,5 +75,7 @@ static func arrive(civ: Dictionary, f: Dictionary, pool_id: String, count: int, 
 		var hh: String = hh_keys[0]
 		civ.persons[id] = Individual.new_person(id, first + " " + last, role, nm.roleWork[role], hh, dock)
 		civ.households[hh].members.append(id)
+		if civ.has("life"):
+			Needs.attach(civ.persons[id], "private", dock, f.tick)
 		out.append({"id": id, "role": role})
 	return out

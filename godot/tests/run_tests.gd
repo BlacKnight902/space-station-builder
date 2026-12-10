@@ -11,6 +11,7 @@ const SUITES := {
 	"differential": "res://tests/suites/test_differential.gd",
 	"extensibility": "res://tests/suites/test_extensibility.gd",
 	"presentation": "res://tests/suites/test_presentation.gd",
+	"life": "res://tests/suites/test_life.gd",
 }
 
 

@@ -7,6 +7,7 @@ const World = preload("res://sim/world/world.gd")
 const Views = preload("res://sim/world/views.gd")
 const Persistence = preload("res://sim/persistence/persistence.gd")
 const Foundation = preload("res://sim/foundation/foundation.gd")
+const Scenarios = preload("res://sim/scenarios/scenarios.gd")
 
 const SAVE_PATH := "user://station.json"
 const SPEEDS := [["1×", 1], ["4×", 4], ["16×", 16], ["60×", 60]]
@@ -37,7 +38,12 @@ var _person_text: RichTextLabel
 
 func _ready() -> void:
 	world = World.create("slice-1")
-	# Optional: godot --path godot -- --tick=560  (start the view at a given tick)
+	# Optional: godot --path godot -- --month --tick=560
+	#   --month   the stage 1 founding: daily life, needs and the duty rota
+	#   --tick=N  start the view at a given tick
+	for a in OS.get_cmdline_user_args():
+		if a == "--month":
+			world = World.create("month", Scenarios.founding("res://data/founding_ordinary_month.json"))
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--tick="):
 			World.run(world, int(a.substr(7)))
@@ -176,7 +182,7 @@ func _refresh() -> void:
 		var pl: Dictionary = cond.places[id]
 		if pl.breach:
 			alerts.append("%s breached (%s), pressure %d" % [pl.name, "repairing" if pl.repairing else "venting", pl.pressure])
-	_status_label.text = "%s · gravity 0.%03d g" % [cond.profileName, cond.gravity] + ("   ⚠ " + "; ".join(alerts) if not alerts.is_empty() else "   All compartments nominal")
+	_status_label.text = "%s · gravity 0.%03d g" % [cond.profileName, cond.gravity] + (" · morale %d" % v.morale if v.has("morale") else "") + ("   ⚠ " + "; ".join(alerts) if not alerts.is_empty() else "   All compartments nominal")
 	_status_label.add_theme_color_override("font_color", DANGER if not alerts.is_empty() else SAFE)
 	_cutaway.view = v
 	_cutaway.queue_redraw()
@@ -192,6 +198,10 @@ func _refresh() -> void:
 	var other := "lunar-habitat" if cond.profile == "orbital-outpost" else "orbital-outpost"
 	_button(_doors_box, "Relocate to %s" % other, func(): _issue("relocate", {"profile": other}))
 	_button(_doors_box, "Request 2 arrivals", func(): _issue("arrival", {"pool": "earth", "count": 2}))
+	if v.has("morale"):
+		_button(_doors_box, "Engineers: 3 double shifts", func(): _issue("overtime", {"role": "engineer", "days": 3}))
+		_button(_doors_box, "Ration to 2 meals", func(): _issue("ration", {"meals": 2}))
+		_button(_doors_box, "Lift rationing", func(): _issue("ration", {"meals": 3}))
 
 	_record = Views.record(world, 200)
 	_log.clear()
@@ -222,7 +232,14 @@ func _refresh_person() -> void:
 		return
 	var id := "P-%04d" % _person_pick.get_selected_id()
 	var p := Views.crew_member(world, id)
-	var lines := ["[b]%s[/b], %s · %s · health %d · in %s" % [p.name, p.role, p.status, p.health, p.location], "", "[b]What they know[/b] (crew view: only what reached them)"]
+	var lines := ["[b]%s[/b], %s · %s · health %d · in %s" % [p.name, p.role, p.status, p.health, p.location]]
+	if p.has("needs"):
+		lines.append("%s · mood %d · %s" % [p.activity, p.mood, p.reason])
+		var bars := []
+		for k in ["rest", "food", "safety", "belonging", "purpose", "privacy", "fitness"]:
+			bars.append("%s %d" % [k, p.needs[k]])
+		lines.append("  " + " · ".join(bars))
+	lines.append_array(["", "[b]What they know[/b] (crew view: only what reached them)"])
 	var mems: Array = p.memories
 	for m in mems.slice(maxi(0, mems.size() - 25)):
 		lines.append("  learned %d (happened %d, +%d) · %s %s · %d%% sure" % [m.learned, m.happened, m.learned - m.happened, m.type, m.place if m.place != null else "", m.confidence])
