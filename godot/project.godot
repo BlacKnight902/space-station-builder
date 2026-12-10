@@ -1,0 +1,24 @@
+; Engine configuration file.
+; Space Station Builder: Godot 4.7.2 foundation.
+
+config_version=5
+
+[application]
+
+config/name="Space Station Builder"
+config/description="A civilization simulation whose first home is a space station."
+run/main_scene="res://presentation/console.tscn"
+config/features=PackedStringArray("4.7")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=800
+
+[debug]
+
+gdscript/warnings/untyped_declaration=0
+gdscript/warnings/unsafe_property_access=0
+gdscript/warnings/unsafe_method_access=0
+gdscript/warnings/unsafe_call_argument=0
+gdscript/warnings/integer_division=0

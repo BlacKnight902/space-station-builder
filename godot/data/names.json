@@ -1,0 +1,5 @@
+{
+  "first": ["Ada", "Bram", "Chiamaka", "Dmitri", "Elif", "Farah", "Goran", "Hana", "Ilse", "Jun", "Kaveh", "Leila", "Mateo", "Noor", "Oskar", "Priya", "Quinn", "Rosa", "Sefa", "Tariq"],
+  "last": ["Abara", "Berg", "Castillo", "Dahl", "Eze", "Fujita", "Gallo", "Haddad", "Ivanova", "Jensen", "Kim", "Lund", "Moreau", "Nakamura", "Osei", "Petrov", "Quist", "Reyes", "Sato", "Tan"],
+  "roleWork": { "engineer": "work-eng", "technician": "work-bio", "botanist": "work-bio", "scientist": "work-eng", "medic": "home", "commander": "work-eng" }
+}

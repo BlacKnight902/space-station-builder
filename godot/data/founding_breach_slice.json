@@ -1,0 +1,25 @@
+{
+  "note": "Founding conditions of the breach vertical slice. Order matters: ids are minted in this order.",
+  "profile": "orbital-outpost",
+  "hazards": [ { "tick": 500, "type": "breach", "place": "C1", "rate": 150 } ],
+  "household": { "name": "Bunk group A" },
+  "crew": [
+    { "name": "Amara Okafor", "role": "commander", "work": "work-eng" },
+    { "name": "Tomasz Wierzbicki", "role": "engineer", "work": "work-eng" },
+    { "name": "Lin Yue", "role": "engineer", "work": "work-eng" },
+    { "name": "Rafael Duarte", "role": "medic", "work": "home" },
+    { "name": "Saanvi Rao", "role": "botanist", "work": "work-bio" },
+    { "name": "Jonah Whitfield", "role": "scientist", "work": "work-bio" },
+    { "name": "Mireille Fontaine", "role": "technician", "work": "work-bio" },
+    { "name": "Kofi Mensah", "role": "scientist", "work": "work-eng" }
+  ],
+  "relationships": [ [4, 5, 30], [5, 4, 30], [1, 6, 10], [6, 1, 10] ],
+  "institutions": [
+    { "name": "Duty rota", "kind": "duty-rota",
+      "offices": [ { "id": "warden-D1", "title": "Door warden, D1", "door": "D1", "guards": "C1", "holder": 1 } ],
+      "rules": { "closeBelowPressure": 750, "maxWaitTicks": 45, "reopenAbovePressure": 950 } }
+  ],
+  "offstage": {
+    "earth": { "name": "Earth applicant pool", "roles": { "engineer": 300, "technician": 200, "botanist": 150, "scientist": 250, "medic": 100 } }
+  }
+}

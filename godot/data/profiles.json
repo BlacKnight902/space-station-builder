@@ -1,0 +1,21 @@
+{
+  "orbital-outpost": {
+    "name": "Orbital outpost, low Earth orbit", "gravity": 0, "scrubber": "C3", "power": "C3", "dock": "C2",
+    "places": [
+      { "id": "C1", "name": "Hydroponics", "kind": "work-bio" },
+      { "id": "C2", "name": "Corridor hub", "kind": "work-eng" },
+      { "id": "C3", "name": "Habitat and life support", "kind": "home" }
+    ],
+    "doors": [ { "id": "D1", "a": "C1", "b": "C2" }, { "id": "D2", "a": "C2", "b": "C3" } ]
+  },
+  "lunar-habitat": {
+    "name": "Lunar surface habitat", "gravity": 165, "scrubber": "L4", "power": "L2", "dock": "L2",
+    "places": [
+      { "id": "L2", "name": "Workshop and suit room", "kind": "work-eng" },
+      { "id": "L1", "name": "Greenhouse", "kind": "work-bio" },
+      { "id": "L3", "name": "Commons", "kind": "hub" },
+      { "id": "L4", "name": "Bunks and medbay", "kind": "home" }
+    ],
+    "doors": [ { "id": "LD1", "a": "L2", "b": "L1" }, { "id": "LD2", "a": "L1", "b": "L3" }, { "id": "LD3", "a": "L3", "b": "L4" } ]
+  }
+}

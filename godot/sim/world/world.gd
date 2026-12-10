@@ -1,0 +1,105 @@
+## World: the composition root. It owns the tick order and is the only module
+## that talks to both Environment and Civilization, passing each a snapshot of
+## the other. Commands from the player and from agents share one pipeline.
+
+## Tick order (must match the JavaScript reference exactly):
+##   1. due player commands + last tick's agent proposals, player first
+##   2. Environment.step with a frozen occupancy snapshot
+##   3. frozen conditions snapshot
+##   4. Civilization.step: knowledge arrives, bodies respond
+##   5. agency: each able person proposes at most one command (for next tick)
+##   6. perception of this tick's events, then commit to history
+extends RefCounted
+
+const Foundation = preload("res://sim/foundation/foundation.gd")
+const EventLog = preload("res://sim/history/event_log.gd")
+const Commands = preload("res://sim/commands/commands.gd")
+const Decisions = preload("res://sim/agency/decisions.gd")
+const Canon = preload("res://sim/foundation/canon.gd")
+const Env = preload("res://sim/environment/environment.gd")
+const Civilization = preload("res://sim/civilization/civilization.gd")
+const Population = preload("res://sim/civilization/population.gd")
+const Scenarios = preload("res://sim/scenarios/scenarios.gd")
+const Snapshot = preload("res://sim/contracts/snapshot.gd")
+
+
+
+static func create(seed_text: String, founding: Dictionary = {}) -> Dictionary:
+	if founding.is_empty():
+		founding = Scenarios.founding()
+	var f := Foundation.create(seed_text)
+	var env := Env.create(founding.profile)
+	for h in founding.hazards:
+		env.scheduled.append(h.duplicate())
+	var civ := Civilization.create(f, Env.conditions(env), founding)
+	return {"format": Foundation.FORMAT_VERSION, "foundation": f, "environment": env, "civilization": civ}
+
+
+static func _cmd_order(x: Dictionary, y: Dictionary) -> bool:
+	var px := 0 if x.issuer == "player" else 1
+	var py := 0 if y.issuer == "player" else 1
+	if px != py:
+		return px < py
+	if x.issuer != y.issuer:
+		return x.issuer < y.issuer
+	return x.seq < y.seq
+
+
+## One tick: commands, environment, conditions, society, perception, commit.
+static func tick(w: Dictionary) -> Array:
+	var f: Dictionary = w.foundation
+	var civ: Dictionary = w.civilization
+	f.tick += 1
+	var t: int = f.tick
+	var cmds := []
+	for c in f.commandLog:
+		if c.tick == t:
+			cmds.append(c.duplicate())
+	for p in civ.proposals:
+		cmds.append({"tick": t, "issuer": p.issuer, "type": p.type, "args": p.args, "seq": p.seq})
+	civ.proposals = []
+	cmds.sort_custom(_cmd_order)
+	var results := []
+	for c in cmds:
+		results.append({"command": c, "result": Commands.execute(w, c)})
+	Env.step(w.environment, Snapshot.frozen(Population.occupancy(civ)), f)
+	var cond: Dictionary = Snapshot.frozen(Env.conditions(w.environment))
+	Civilization.step(civ, cond, f)
+	Decisions.decide(civ, cond, f, Population.sorted_ids(civ))
+	for ev in f.pending:
+		Civilization.perceive(civ, ev, cond, f)
+	EventLog.commit(f)
+	return results
+
+
+static func run(w: Dictionary, to_tick: int) -> Dictionary:
+	while w.foundation.tick < to_tick:
+		tick(w)
+	return w
+
+
+static func conditions(w: Dictionary) -> Dictionary:
+	return Env.conditions(w.environment)
+
+
+static func quick_hash(w: Dictionary) -> String:
+	var f: Dictionary = w.foundation
+	return Canon.hash_of({"t": f.tick, "rng": f.rng, "ids": f.ids, "n": f.log.size(), "last": f.log.back() if not f.log.is_empty() else null, "env": w.environment, "civ": w.civilization})
+
+
+static func full_hash(w: Dictionary) -> String:
+	return Canon.hash_of(state_of(w))
+
+
+static func state_of(w: Dictionary) -> Dictionary:
+	return {"format": w.format, "foundation": w.foundation, "environment": w.environment, "civilization": w.civilization}
+
+
+static func issue(w: Dictionary, type: String, args: Dictionary) -> Dictionary:
+	return Commands.issue(w, type, args)
+
+
+static func replay_to(seed_text: String, command_log: Array, to_tick: int) -> Dictionary:
+	var w := create(seed_text)
+	w.foundation.commandLog = command_log.duplicate(true)
+	return run(w, to_tick)

@@ -1,0 +1,48 @@
+## Headless test runner. No rendering, no scenes, no UI.
+##   godot --headless --path godot -s tests/run_tests.gd [-- --suite=name[,name]] [--fast]
+## Writes tests/out/results.json and exits 1 if any check fails.
+extends SceneTree
+
+const Harness = preload("res://tests/harness.gd")
+const SUITES := {
+	"primitives": "res://tests/suites/test_primitives.gd",
+	"lint": "res://tests/suites/test_lint.gd",
+	"architecture": "res://tests/suites/test_architecture.gd",
+	"differential": "res://tests/suites/test_differential.gd",
+	"extensibility": "res://tests/suites/test_extensibility.gd",
+}
+
+
+func _init() -> void:
+	var only := []
+	var fast := false
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--suite="):
+			only = a.substr(8).split(",")
+		if a == "--fast":
+			fast = true
+	var all := []
+	var failed := 0
+	for name in SUITES:
+		if not only.is_empty() and not only.has(name):
+			continue
+		var t0 := Time.get_ticks_msec()
+		var h := Harness.new()
+		h.suite = name
+		var script = load(SUITES[name])
+		if script == null or not script.can_instantiate():
+			h.check(false, "suite compiles", SUITES[name])
+		else:
+			var s = script.new()
+			s.fast = fast
+			s.run(h)
+		var n_fail := h.failures()
+		failed += n_fail
+		all.append_array(h.results)
+		print("%-14s %4d checks, %d failed  (%d ms)" % [name, h.results.size(), n_fail, Time.get_ticks_msec() - t0])
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://tests/out"))
+	var fa := FileAccess.open("res://tests/out/results.json", FileAccess.WRITE)
+	fa.store_string(JSON.stringify({"engine": Engine.get_version_info().string, "failed": failed, "results": all}, " "))
+	fa.close()
+	print("ALL PASSED" if failed == 0 and not all.is_empty() else "%d FAILED" % failed)
+	quit(1 if failed or all.is_empty() else 0)
