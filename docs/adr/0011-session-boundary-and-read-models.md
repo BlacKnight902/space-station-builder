@@ -1,6 +1,6 @@
 # ADR-0011: One session boundary between the simulation and everything that shows it
 
-**Status:** Proposed (0.4.0 planning, 2026-12-10) · not implemented
+**Status:** **Accepted** (owner, 2026-12-10, decision O6) · not yet implemented.
 
 ## Context
 - `presentation/console.gd` holds the world dictionary itself (`var world: Dictionary`), advances it with `World.tick`, and reads `world.foundation.tick` directly.
@@ -8,7 +8,7 @@
 - `world/views.gd` builds deep copies on every call, and `mission(w)` copies everyone. That is fine for 8 people on a 2D console; a 3D view refreshing at frame rate, or 1,000 people, makes it the wrong shape.
 - 3D adds several consumers at once: a cutaway, room scenes, character views, inspectors, audio and notifications. Each would otherwise reach into the world in its own way.
 
-## Decision (proposed)
+## Decision
 1. **`world/session.gd`, a plain `RefCounted`.** It is the only object presentation holds. It owns the world, and is the only way to:
    - advance time: `advance(ticks)`;
    - issue commands: `issue(type, args)`;

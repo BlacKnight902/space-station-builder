@@ -1,6 +1,6 @@
 # ADR-0014: Safe saves, schema versions and history retention
 
-**Status:** Proposed (0.4.0 planning, 2026-12-10) · not implemented
+**Status:** Points 1–3 (atomic writes, save header, migration chain) **Accepted** (owner, 2026-12-10, decision O6); point 4 (history retention) Proposed, to be decided in 0.6.0 · not yet implemented
 
 ## Context
 - `Persistence.save(w)` returns canonical JSON text. `Persistence.load_text` accepts only `format == 1`. There is no schema check beyond that, and no upgrader.
@@ -8,7 +8,7 @@
 - The causal event log is append-only and saved whole. In daily-life worlds most events are `person.moved` (see `docs/architecture/ASSESSMENT_0.4.0.md` §7 for measured growth).
 - ADR-0008 (multiple habitats, format 2) is Unresolved. Its option A already assumes an upgrader from format 1.
 
-## Decision (proposed)
+## Decision (points 1–3 accepted; point 4 proposed)
 1. **Atomic writes.**
    - Save to `<name>.tmp`, flush and close.
    - Rename the existing file to `<name>.bak`.

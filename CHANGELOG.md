@@ -3,6 +3,20 @@
 Versions follow [Semantic Versioning](https://semver.org/). The save format has
 its own integer version (`FORMAT_VERSION`); see CONTRIBUTING.md.
 
+## Unreleased: 0.4.0 "the station becomes a place", in progress
+
+Specification accepted and implementation authorized by the owner (2026-12-10); see `docs/milestones/0.4.0_SPEC.md`.
+
+### Step 1: the session boundary (ADR-0011), awaiting owner review
+- `sim/world/session.gd`: the only object presentation holds. It advances time in whole ticks, issues commands through the existing pipeline, saves and loads, returns read models, and offers a committed-event feed (`events_since(cursor)`, `latest_cursor()`).
+- `sim/world/read_models.gd`: `station()`, `room(place)`, `equipment(id)`, sized to what a view shows; places, people and equipment keyed by simulation id.
+- The console holds a Session instead of the world dictionary. Behaviour unchanged.
+- Lint: presentation may preload only `world/session.gd` and foundation constants; no `.foundation`, `.civilization`, `.environment` or `World`/`Views`/`Persistence`/`Commands` calls in presentation; no engine objects (`Node`, `RenderingServer`, `Thread`, …) in `sim/`.
+- `session` test suite: four clock patterns give identical worlds; every read model is a copy; each event is delivered once and none replay after load; read models agree with the simulation.
+
+### Unchanged
+- No simulation behaviour, hash or save format changed. The JS reference is untouched.
+
 ## 0.3.0 (2026-12-10): a connected station
 
 **Accepted by the owner (2026-12-10)** (ADR-0010).

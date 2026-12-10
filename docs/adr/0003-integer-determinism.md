@@ -1,6 +1,6 @@
 # ADR-0003: Integer-only deterministic simulation; guarantee scope
 
-**Status:** Proposed · Validated for same build and same machine; cross-platform evidence in DETERMINISM.md
+**Status:** **Accepted** (owner, 2026-12-10, with M1; decision O1) · Validated for same build and same machine; cross-platform evidence in DETERMINISM.md
 
 ## Decision
 - All simulation state and arithmetic are integers. Fractions are fixed-point: gravity in thousandths of g, pressure in 0.1% units, air in 0.01% units, health in points.

@@ -1,13 +1,10 @@
-## Minimal operator console. Presentation only: it reads views and issues commands
-## through World.issue, exactly as the player's other future interfaces will.
-## It never writes simulation state.
+## Minimal operator console. Presentation only: it holds a Session (ADR-0011), never
+## the world itself. It reads read models and issues commands through the session,
+## exactly as the player's other interfaces will. It never writes simulation state.
 extends Control
 
-const World = preload("res://sim/world/world.gd")
-const Views = preload("res://sim/world/views.gd")
-const Persistence = preload("res://sim/persistence/persistence.gd")
+const Session = preload("res://sim/world/session.gd")
 const Foundation = preload("res://sim/foundation/foundation.gd")
-const Scenarios = preload("res://sim/scenarios/scenarios.gd")
 
 const SAVE_PATH := "user://station.json"
 const SPEEDS := [["1×", 1], ["4×", 4], ["16×", 16], ["60×", 60]]
@@ -19,7 +16,7 @@ const DIM := Color("8b949e")
 const SAFE := Color("2ea39a")
 const DANGER := Color("e5534b")
 
-var world: Dictionary
+var session: RefCounted
 var running := false
 var ticks_per_second := 4
 var _acc := 0.0
@@ -37,19 +34,19 @@ var _person_text: RichTextLabel
 
 
 func _ready() -> void:
-	world = World.create("slice-1")
+	session = Session.create("slice-1")
 	# Optional: godot --path godot -- --month --tick=560
 	#   --month   the stage 1 founding: daily life, needs and the duty rota
 	#   --station the connected station: stage 1 plus supplies, equipment, resupply
 	#   --tick=N  start the view at a given tick
 	for a in OS.get_cmdline_user_args():
 		if a == "--month":
-			world = World.create("month", Scenarios.founding("res://data/founding_ordinary_month.json"))
+			session = Session.create("month", "res://data/founding_ordinary_month.json")
 		if a == "--station":
-			world = World.create("station", Scenarios.founding("res://data/founding_station.json"))
+			session = Session.create("station", "res://data/founding_station.json")
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--tick="):
-			World.run(world, int(a.substr(7)))
+			session.run_to(int(a.substr(7)))
 	_build()
 	_refresh()
 
@@ -60,20 +57,18 @@ func _process(delta: float) -> void:
 	_acc += delta * ticks_per_second
 	var steps := int(_acc)
 	_acc -= steps
-	for i in mini(steps, 240):
-		World.tick(world)
+	session.advance(mini(steps, 240))
 	if steps > 0:
 		_refresh()
 
 
 func _advance(n: int) -> void:
-	for i in n:
-		World.tick(world)
+	session.advance(n)
 	_refresh()
 
 
 func _issue(type: String, args: Dictionary) -> void:
-	World.issue(world, type, args)
+	session.issue(type, args)
 	_advance(1)
 
 
@@ -175,9 +170,9 @@ func _button(parent: Node, text: String, cb: Callable) -> Button:
 # ---------------------------------------------------------------- refreshing
 
 func _refresh() -> void:
-	var v := Views.mission(world)
+	var v: Dictionary = session.mission()
 	var t: int = v.tick
-	_time_label.text = "Day %d · %02d:%02d · tick %d · state %s" % [t / Foundation.DAY + 1, (t % Foundation.DAY) / 60, t % 60, t, World.quick_hash(world)]
+	_time_label.text = "Day %d · %02d:%02d · tick %d · state %s" % [t / Foundation.DAY + 1, (t % Foundation.DAY) / 60, t % 60, t, session.quick_hash()]
 	_play.text = "Pause" if running else "Play"
 	var cond: Dictionary = v.conditions
 	var alerts := []
@@ -206,7 +201,7 @@ func _refresh() -> void:
 		_button(_doors_box, "Ration to 2 meals", func(): _issue("ration", {"meals": 2}))
 		_button(_doors_box, "Lift rationing", func(): _issue("ration", {"meals": 3}))
 
-	_record = Views.record(world, 200)
+	_record = session.record(200)
 	_log.clear()
 	for e in _record:
 		var line := "%5d  %-18s %-4s %s" % [e.tick, e.type, e.place if e.place != null else "", ", ".join(e.subjects)]
@@ -238,7 +233,7 @@ func _systems_text(cond: Dictionary) -> String:
 
 func _on_event_selected(i: int) -> void:
 	var lines := ["[b]Because[/b]"]
-	for c in Views.because(world, _record[i].id):
+	for c in session.because(_record[i].id):
 		lines.append("  %d · %s %s (%s)" % [c.tick, c.type, c.place if c.place != null else "", c.id])
 	_because.text = "\n".join(lines)
 
@@ -247,7 +242,7 @@ func _refresh_person() -> void:
 	if _person_pick.item_count == 0:
 		return
 	var id := "P-%04d" % _person_pick.get_selected_id()
-	var p := Views.crew_member(world, id)
+	var p: Dictionary = session.person(id)
 	var lines := ["[b]%s[/b], %s · %s · health %d · in %s" % [p.name, p.role, p.status, p.health, p.location]]
 	if p.has("needs"):
 		lines.append("%s · mood %d · %s" % [p.activity, p.mood, p.reason])
@@ -270,20 +265,19 @@ func _refresh_person() -> void:
 
 func _save() -> void:
 	var fa := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	fa.store_string(Persistence.save(world))
+	fa.store_string(session.save_text())
 	fa.close()
-	_status_label.text = "Saved at tick %d to %s" % [world.foundation.tick, ProjectSettings.globalize_path(SAVE_PATH)]
+	_status_label.text = "Saved at tick %d to %s" % [session.tick(), ProjectSettings.globalize_path(SAVE_PATH)]
 
 
 func _load() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
 		_status_label.text = "No save yet."
 		return
-	var r := Persistence.load_text(FileAccess.get_file_as_string(SAVE_PATH))
+	var r: Dictionary = session.load_text(FileAccess.get_file_as_string(SAVE_PATH))
 	if not r.ok:
 		_status_label.text = r.error
 		return
-	world = r.world
 	_refresh()
 
 

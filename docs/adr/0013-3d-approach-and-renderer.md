@@ -1,6 +1,6 @@
 # ADR-0013: Hybrid 3D presentation, room by room, on the Mobile renderer
 
-**Status:** Proposed (0.4.0 planning, 2026-12-10) · not implemented. The renderer and minimum hardware need an owner decision (O3 in `docs/milestones/0.4.0_SPEC.md`).
+**Status:** **Accepted** (owner, 2026-12-10, decision O6) · not yet implemented. Renderer: Mobile with Compatibility fallback; minimum spec: the N100 class at 1280×720, 60 fps (O3).
 
 ## Context
 - **Room Visual Bible** (Claude Doc, 2026): hybrid. 3D interiors on a slow rail camera; the exterior cutaway stays 2D and data-driven; 3D only reads simulation values.
@@ -26,7 +26,7 @@ Values are averages over 5 seconds; the 5th-percentile frame rate was within 4 f
 
 **What this shows:** Forward+ cannot hold 60 fps on this hardware even with one room and 8 people. Mobile and Compatibility can, with budget lighting, up to about 50 visible figures. Real-time shadows cost about half the frame rate. Character count matters more than room geometry.
 
-## Decision (proposed)
+## Decision
 1. **Hybrid presentation.**
    - Exterior and station overview: a 2D cutaway (`Control`/`Node2D`), drawn from read models. It is the default, Mission Control's home.
    - Interiors: one 3D room scene at a time (plus, optionally, its neighbours seen through open hatches), loaded on selection.

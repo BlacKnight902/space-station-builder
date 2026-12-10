@@ -1,6 +1,6 @@
 # ADR-0002: Keep the JS prototype as an executable reference; bit-exact differential tests
 
-**Status:** Proposed · Validated by `test_differential.gd` and CI `js-reference`
+**Status:** **Accepted** (owner, 2026-12-10, with M1; decision O1) · Validated by `test_differential.gd` and CI `js-reference`
 
 ## Context
 The prototype embodies decisions that were tested interactively. The original Godot work was lost, so the prototype is the only executable statement of intended behaviour.

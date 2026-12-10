@@ -1,6 +1,6 @@
 # ADR-0007: `air.low`, life-support overload as a recorded cause
 
-**Status:** Proposed · Validated as inert on every reference scenario · awaiting owner decision (readiness Q1)
+**Status:** **Accepted** (owner, 2026-12-10, with M1; decision O1) · Validated as inert on every reference scenario
 
 ## Context
 The extensibility suite put 60 founders in the 3-compartment outpost. Breathing outpaced the single scrubber, people were harmed, and their exposure events had no cause: the reference only records breaches as hazards. The same happened on the lunar profile when sealing a door cut the workshop off from the scrubber. Principle 5 (every consequence has a recorded cause) failed outside the reference's comfort zone.

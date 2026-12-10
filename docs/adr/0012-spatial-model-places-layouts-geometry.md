@@ -1,6 +1,6 @@
 # ADR-0012: Spatial model, with places, layouts and geometry kept apart
 
-**Status:** Proposed (0.4.0 planning, 2026-12-10) · not implemented
+**Status:** **Accepted** (owner, 2026-12-10, decision O6) · not yet implemented.
 
 ## Context
 The simulation's space is a graph:
@@ -12,7 +12,7 @@ The simulation's space is a graph:
 
 There are no distances, positions, beds, workstations or room types. The Room Visual Bible describes 13 room types for the lost earlier game; the current simulation has 3 to 4 places per profile.
 
-## Decision (proposed)
+## Decision
 Three concepts, three owners:
 
 | Concept | Owner | Holds | Never holds |

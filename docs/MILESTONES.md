@@ -17,8 +17,8 @@ Scope: preserve the prototype; Godot foundation equivalent to it; headless tests
 |---|---|---|
 | Implementation | **Done** | `godot/sim`, `godot/presentation`, `reference/js/tools`, CI workflow |
 | Testing | **Done, local**; CI on four platforms reported in DIFFERENTIAL_TESTING.md | `tools/test.sh`: 385 checks pass locally (Linux x86-64) |
-| Architectural validation | **Evidence submitted, not yet validated by the owner** | docs/reports/*.md, ADR-0002 to ADR-0007 (Proposed) |
-| Owner acceptance | **Pending** | Owner decisions Q1 to Q7 in IMPLEMENTATION_READINESS.md |
+| Architectural validation | **Accepted with the milestone** (2026-12-10) | docs/reports/*.md, ADR-0002 to ADR-0007 (Accepted) |
+| Owner acceptance | **Accepted** (2026-12-10, decision O1) | Owner, 2026-12-10: "I accept and acknowledge your changes, and agree we can proceed as recommended." Q1 answered by accepting ADR-0007; Q2–Q7 remain open |
 
 ## Crew life, stage 1: an ordinary month (version 0.2.0)
 
@@ -44,15 +44,15 @@ Requested by the owner on 2026-12-10 before the move to 3D: everything connected
 
 Stages 2 to 4 (people who differ, every crisis, a thousand people) each need their own authorization.
 
-## The station becomes a place (version 0.4.0): Proposed, not authorized
+## The station becomes a place (version 0.4.0): authorized, in progress
 
 Commissioned by the owner on 2026-12-10 as an assessment and proposal only ("This assignment does not yet authorize implementation of 0.4.0"). Specification: `docs/milestones/0.4.0_SPEC.md`. Assessment: `docs/architecture/ASSESSMENT_0.4.0.md`. Design: `docs/architecture/PRESENTATION_3D.md`. ADR-0011 to 0014 (Proposed). Reconciliation: `docs/reports/BASELINE_RECONCILIATION_0.4.0.md`.
 
 | Gate | Status | Evidence |
 |---|---|---|
-| Specification | **Proposed** | 0.4.0_SPEC.md, owner decisions O1–O11 |
-| Implementation | **Not authorized** | – |
-| Testing | – | Acceptance criteria AC1–AC16 defined |
+| Specification | **Accepted** (2026-12-10) | 0.4.0_SPEC.md; owner decisions O1–O11 taken as recommended. Owner, 2026-12-10: "I accept and acknowledge your changes, and agree we can proceed as recommended." |
+| Implementation | **Authorized** (O10): all steps in sequence, with a stop for owner review after step 1 | Step 1 (session boundary): **done, awaiting owner review**. Steps 2–9 wait for that review |
+| Testing | **Step 1, local:** AC2–AC7 covered by the `session`, `presentation` and `lint` suites | Acceptance criteria AC1–AC16 defined |
 | Architectural validation | – | – |
 | Owner acceptance | – | – |
 

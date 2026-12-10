@@ -1,6 +1,6 @@
 # ADR-0004: Plain-Dictionary state and a save format shared with JS
 
-**Status:** Proposed · Validated (Godot loads the JS save at tick 520 and continues identically to tick 2,000)
+**Status:** **Accepted** (owner, 2026-12-10, with M1; decision O1) · Validated (Godot loads the JS save at tick 520 and continues identically to tick 2,000)
 
 ## Decision
 World state is plain Dictionaries and Arrays with string keys, int, bool, null and String values, in the same shape as the JS reference. A save is `{format, savedAtTick, state}`; Godot writes it as canonical JSON (sorted keys), so the bytes are stable. Modules are scripts of static functions; state is never hidden in objects.

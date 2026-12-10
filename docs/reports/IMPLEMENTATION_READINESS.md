@@ -33,7 +33,7 @@ The brief asked to challenge assumptions and to fix root causes, not symptoms. F
 
 | # | Decision | Options | Recommendation |
 |---|---|---|---|
-| Q1 | Accept `air.low` (ADR-0007)? | accept / revise / remove | Accept: it closes a principle-level gap at no cost to equivalence |
+| Q1 | Accept `air.low` (ADR-0007)? **Answered 2026-12-10: Accepted with M1.** | accept / revise / remove | Accept: it closes a principle-level gap at no cost to equivalence |
 | Q2 | Multi-habitat state | A: `environments{}` + `{habitat, place}` locations, format 2 · B: global place ids · C: defer | A, in M2, with a format-1 upgrader |
 | Q3 | Emergency doctrine for compartments with several doors | (a) one warden per door, set in data (works today) · (b) anyone may seal a door to a known breach when no able person is left inside · (c) institutions assign emergency roles dynamically | (a) now; design (c) in M2 so the civilization, not a script, decides |
 | Q4 | Repairs without the repairer | keep (abstracted crew effort) / require presence (pause when absent) | Require presence, in M2, as a deliberate divergence from the reference |

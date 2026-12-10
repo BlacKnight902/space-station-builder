@@ -4,7 +4,7 @@ Version 0.1.0 · status of each statement uses the vocabulary in CONTRIBUTING.md
 The direction (layered modules, individuals everywhere, multi-scale deferred,
 offstage aggregates only) is **Accepted** (owner, 2026-12-10). The concrete
 module design below is **Implemented and Validated by tests**, but still
-**Proposed** until the owner accepts M1.
+**Accepted** with M1 (owner, 2026-12-10).
 
 ## 1. Principles
 
@@ -33,10 +33,10 @@ One folder per concern, matching the concerns in the M1 brief:
 | Autonomous decision-making | `agency/` | per-person behaviours in priority order, proposals | `decisions.gd` |
 | Command validation and execution | `commands/` | issue, validate (actor via Civilization, action via Environment), execute, reject | `commands.gd` |
 | Scenarios | `scenarios/` | founding data, shared scripts | `scenarios.gd` |
-| World state (composition root) | `world/` | tick order, hashing, replay; read-only views | `world.gd`, `views.gd` |
+| World state (composition root) | `world/` | tick order, hashing, replay; read-only views; the Session, the only object presentation holds (ADR-0011), and its read models and event feed | `world.gd`, `views.gd`, `session.gd`, `read_models.gd` |
 | Presentation and user interaction | `godot/presentation/` | console scene | `console.gd`, `console.tscn` |
 
-World state is one Dictionary: `{format, foundation, environment, civilization}`. Each top-level part is owned by exactly one module (single owner).
+World state is one Dictionary: `{format, foundation, environment, civilization}`. Each top-level part is owned by exactly one module (single owner). Since 0.4.0 step 1, presentation never receives it: it holds a `Session` that advances time, issues commands, saves and loads, and returns read models and committed events as copies.
 
 ## 3. Module dependency diagram
 
@@ -44,8 +44,7 @@ Arrows mean "may preload". The same table is enforced in code (`ALLOWED` in `god
 
 ```mermaid
 flowchart TD
-  presentation[presentation<br/>console scene] --> world
-  presentation --> persistence
+  presentation[presentation<br/>console scene] -->|"session.gd only"| world
   world[world<br/>composition root, views] --> commands
   world --> agency
   world --> civilization
@@ -73,7 +72,7 @@ flowchart TD
   environment -. "no edge, ever" .- civilization
 ```
 
-Forbidden edges with tests: Environment to Civilization (and back); Civilization to Agency (the World calls agency); anything in `sim/` to `presentation/`; presentation to Environment or Civilization directly.
+Forbidden edges with tests: Environment to Civilization (and back); Civilization to Agency (the World calls agency); anything in `sim/` to `presentation/`; presentation to anything but `world/session.gd` and foundation constants; presentation access to `.foundation`, `.civilization`, `.environment` or calls to `World`, `Views`, `Persistence` or `Commands` (lint, ADR-0011); engine objects (`Node`, `RenderingServer`, `Thread`, …) in `sim/`.
 
 ## 4. The tick
 
@@ -110,6 +109,8 @@ An event record is `{id, tick, type, place, subjects, causes, truth, observers}`
 - Behaviours are a fixed priority list, not utility-scored.
 - The JS reference's behaviour is reproduced exactly, including its quirks (see the migration map, section 4).
 
-## 8. Proposed direction for 0.4.0 (Proposed, not implemented)
+## 8. Direction for 0.4.0 (Accepted, being implemented)
 
-The presentation boundary, spatial model, 3D approach and save safety proposed for 0.4.0 are in `ASSESSMENT_0.4.0.md`, `PRESENTATION_3D.md` and ADR-0011 to 0014. Until the owner accepts them, sections 1–7 above describe the system as built.
+The presentation boundary, spatial model, 3D approach and save safety proposed for 0.4.0 are in `ASSESSMENT_0.4.0.md`, `PRESENTATION_3D.md` and ADR-0011 to 0014. The owner accepted them on 2026-12-10. Sections 1–7 above describe the system as built; they are updated as each 0.4.0 step lands.
+
+- **Step 1 (session boundary): implemented.** `sim/world/session.gd`, `sim/world/read_models.gd`, the console moved onto the session, lint extended, `session` test suite (clock independence, copies, event feed, read models).

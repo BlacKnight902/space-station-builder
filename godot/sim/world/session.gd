@@ -1,0 +1,144 @@
+## The session: the only object presentation holds (ADR-0011).
+## It owns the world and is the only way for anything outside the simulation to
+## advance time, issue commands, save and load, read state, or follow events.
+## Presentation never receives the world dictionary; every read is a fresh copy.
+extends RefCounted
+
+const World = preload("res://sim/world/world.gd")
+const Views = preload("res://sim/world/views.gd")
+const ReadModels = preload("res://sim/world/read_models.gd")
+const Scenarios = preload("res://sim/scenarios/scenarios.gd")
+const Persistence = preload("res://sim/persistence/persistence.gd")
+
+const SessionScript = preload("res://sim/world/session.gd")
+
+var _world: Dictionary
+
+
+## A new world. founding_path "" uses the default founding (the breach slice).
+static func create(seed_text: String, founding_path: String = "") -> RefCounted:
+	var s = SessionScript.new()
+	s._world = World.create(seed_text, Scenarios.founding(founding_path) if founding_path != "" else {})
+	return s
+
+
+## A session from save text. Returns {ok, session} or {ok: false, error}.
+static func from_save(text: String) -> Dictionary:
+	var r := Persistence.load_text(text)
+	if not r.ok:
+		return r
+	var s = SessionScript.new()
+	s._world = r.world
+	return {"ok": true, "session": s}
+
+
+# ---------------------------------------------------------------- time
+
+func tick() -> int:
+	return _world.foundation.tick
+
+
+## Advances n whole ticks. The only way time moves.
+func advance(n: int) -> void:
+	for i in n:
+		World.tick(_world)
+
+
+## Advances to an absolute tick (no-op if already there or past it).
+func run_to(to_tick: int) -> void:
+	World.run(_world, to_tick)
+
+
+# ---------------------------------------------------------------- commands
+
+## A player command for the next tick, through the one command pipeline.
+## Returns a copy of the queued command.
+func issue(type: String, args: Dictionary) -> Dictionary:
+	return World.issue(_world, type, args).duplicate(true)
+
+
+# ---------------------------------------------------------------- saving
+
+func save_text() -> String:
+	return Persistence.save(_world)
+
+
+## Replaces this session's world from save text. Returns {ok} or {ok: false, error}.
+## Callers following events should reset their cursor to latest_cursor() afterwards.
+func load_text(text: String) -> Dictionary:
+	var r := Persistence.load_text(text)
+	if not r.ok:
+		return r
+	_world = r.world
+	return {"ok": true}
+
+
+# ---------------------------------------------------------------- identity of state
+
+## Full canonical hash of the world (tests, diagnostics).
+func state_hash() -> String:
+	return World.full_hash(_world)
+
+
+## Cheaper hash shown in the console.
+func quick_hash() -> String:
+	return World.quick_hash(_world)
+
+
+# ---------------------------------------------------------------- read models
+
+## Station overview: places, doors, equipment, stocks, headcounts, alerts.
+func station() -> Dictionary:
+	return ReadModels.station(_world)
+
+
+## One place: its conditions, occupants with activity, equipment and doors.
+func room(place: String) -> Dictionary:
+	return ReadModels.room(_world, place)
+
+
+## One piece of equipment.
+func equipment(id: String) -> Dictionary:
+	return ReadModels.equipment(_world, id)
+
+
+## Mission Control's view of everyone. All Mission Control reads pass through
+## here, so a later knowledge filter (owner decision O4) has one place to go.
+func mission() -> Dictionary:
+	return Views.mission(_world)
+
+
+## What one person knows, plus their needs and relationships.
+func person(id: String) -> Dictionary:
+	return Views.crew_member(_world, id)
+
+
+## The most recent events (person.moved excluded), newest first.
+func record(limit: int) -> Array:
+	return Views.record(_world, limit)
+
+
+## The chain of causes behind an event.
+func because(event_id: String) -> Array:
+	return Views.because(_world, event_id)
+
+
+# ---------------------------------------------------------------- event feed
+
+## The cursor after the newest committed event. A view that starts (or a game
+## that was just loaded) begins here, so old events are not replayed as cues.
+func latest_cursor() -> int:
+	return _world.foundation.log.size()
+
+
+## Committed events after `cursor`, oldest first, as copies.
+## Returns {events, cursor}; pass the returned cursor next time.
+## Events are committed in id order and never change, so each is delivered once.
+func events_since(cursor: int, limit: int = 1000) -> Dictionary:
+	var log: Array = _world.foundation.log
+	var start := clampi(cursor, 0, log.size())
+	var stop := mini(log.size(), start + maxi(limit, 0))
+	var out := []
+	for i in range(start, stop):
+		out.append(log[i].duplicate(true))
+	return {"events": out, "cursor": stop}
