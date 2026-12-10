@@ -166,6 +166,22 @@ func run(t) -> void:
 	t.eq(plain.station().equipment.size(), 0, "a world without station systems lists no equipment")
 	t.eq(plain.station().stocks, {}, "and no stocks")
 
+	t.begin("several orders in one paused minute all happen")
+	var o = Session.create("orders", MONTH)
+	o.advance(600)
+	o.issue("overtime", {"role": "engineer", "days": 1})
+	o.issue("ration", {"meals": 2})
+	o.issue("door", {"door": "D2", "open": false})
+	var c0: int = o.latest_cursor()
+	o.advance(1)
+	var types := []
+	for e in o.events_since(c0).events:
+		if e.type in ["order.overtime", "order.ration", "door.changed", "door.closed", "command.rejected"]:
+			types.append(e.type)
+	t.check(types.has("order.overtime") and types.has("order.ration"), "both orders given in the same minute took effect (the first is no longer replaced)", str(types))
+	t.check(not types.has("command.rejected"), "none was rejected", str(types))
+	t.eq(types.find("order.overtime") < types.find("order.ration"), true, "and they ran in the order given")
+
 	t.begin("alerts come from simulation events")
 	var a = Session.create("alerts")  # the breach slice: hull breach at tick 520
 	a.run_to(560)

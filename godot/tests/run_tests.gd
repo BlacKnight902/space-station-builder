@@ -12,6 +12,9 @@ const SUITES := {
 	"extensibility": "res://tests/suites/test_extensibility.gd",
 	"presentation": "res://tests/suites/test_presentation.gd",
 	"session": "res://tests/suites/test_session.gd",
+	"files": "res://tests/suites/test_files.gd",
+	"layouts": "res://tests/suites/test_layouts.gd",
+	"scenes": "res://tests/suites/test_scenes.gd",
 	"life": "res://tests/suites/test_life.gd",
 	"station": "res://tests/suites/test_station.gd",
 }

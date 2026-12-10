@@ -1,0 +1,114 @@
+{
+ "note": "Presentation cues for committed simulation events (ADR-0011 point 3). Each event type maps to cues: notice (HUD message, with severity), sound (a one-shot), flash (the room's lamp). Cues never create events. person.moved has no cue: figures already move.",
+ "types": {
+  "hull.breach": {
+   "notice": "danger",
+   "sound": "alarm",
+   "flash": "red"
+  },
+  "pressure.low": {
+   "notice": "danger",
+   "sound": "alarm"
+  },
+  "air.low": {
+   "notice": "warning",
+   "sound": "warn"
+  },
+  "air.restored": {
+   "notice": "info"
+  },
+  "breach.repaired": {
+   "notice": "good",
+   "sound": "chime"
+  },
+  "repair.started": {
+   "notice": "info",
+   "sound": "tool"
+  },
+  "person.died": {
+   "notice": "danger",
+   "sound": "toll"
+  },
+  "person.exposed": {
+   "notice": "warning"
+  },
+  "person.froze": {
+   "notice": "warning"
+  },
+  "person.carried": {
+   "notice": "info"
+  },
+  "door.opened": {
+   "sound": "door"
+  },
+  "door.closed": {
+   "notice": "info",
+   "sound": "door"
+  },
+  "equipment.degraded": {
+   "notice": "warning",
+   "sound": "warn",
+   "flash": "amber"
+  },
+  "equipment.failed": {
+   "notice": "danger",
+   "sound": "alarm",
+   "flash": "red"
+  },
+  "equipment.repaired": {
+   "notice": "good",
+   "sound": "chime"
+  },
+  "equipment.restored": {
+   "notice": "good",
+   "sound": "chime"
+  },
+  "stock.low": {
+   "notice": "warning",
+   "sound": "warn"
+  },
+  "stock.empty": {
+   "notice": "danger",
+   "sound": "alarm"
+  },
+  "stock.restored": {
+   "notice": "good"
+  },
+  "supply.arrived": {
+   "notice": "good",
+   "sound": "chime"
+  },
+  "meal.missed": {
+   "notice": "info"
+  },
+  "need.critical": {
+   "notice": "warning"
+  },
+  "need.recovered": {
+   "notice": "info"
+  },
+  "order.overtime": {
+   "notice": "info",
+   "sound": "click"
+  },
+  "order.ration": {
+   "notice": "info",
+   "sound": "click"
+  },
+  "office.assigned": {
+   "notice": "info"
+  },
+  "crew.arrived": {
+   "notice": "good",
+   "sound": "chime"
+  },
+  "society.relocated": {
+   "notice": "info"
+  },
+  "command.rejected": {
+   "notice": "warning",
+   "sound": "warn"
+  },
+  "person.moved": {}
+ }
+}

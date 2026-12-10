@@ -9,17 +9,29 @@ const Views = preload("res://sim/world/views.gd")
 const ReadModels = preload("res://sim/world/read_models.gd")
 const Scenarios = preload("res://sim/scenarios/scenarios.gd")
 const Persistence = preload("res://sim/persistence/persistence.gd")
+const Profiles = preload("res://sim/environment/profiles.gd")
+const Canon = preload("res://sim/foundation/canon.gd")
 
 const SessionScript = preload("res://sim/world/session.gd")
 
 var _world: Dictionary
+var _scenario := ""  # the founding data path this world was made from ("" = default)
+var _header := {}  # the header of the save this session was loaded from, if any
 
 
 ## A new world. founding_path "" uses the default founding (the breach slice).
 static func create(seed_text: String, founding_path: String = "") -> RefCounted:
 	var s = SessionScript.new()
 	s._world = World.create(seed_text, Scenarios.founding(founding_path) if founding_path != "" else {})
+	s._scenario = founding_path
 	return s
+
+
+## A hash of the data a world is made from: its founding file and the station profiles.
+## A save made with different data still loads, but the mismatch is reported.
+static func content_hash(founding_path: String) -> String:
+	var path := founding_path if founding_path != "" else Scenarios.DEFAULT_FOUNDING
+	return Canon.hash_of({"founding": Scenarios.founding(path), "profiles": Profiles.all()})
 
 
 ## A session from save text. Returns {ok, session} or {ok: false, error}.
@@ -29,7 +41,9 @@ static func from_save(text: String) -> Dictionary:
 		return r
 	var s = SessionScript.new()
 	s._world = r.world
-	return {"ok": true, "session": s}
+	s._header = r.header
+	s._scenario = str(r.header.get("scenario", ""))
+	return {"ok": true, "session": s, "header": r.header.duplicate(true), "content_matches": s.content_matches()}
 
 
 # ---------------------------------------------------------------- time
@@ -59,8 +73,29 @@ func issue(type: String, args: Dictionary) -> Dictionary:
 
 # ---------------------------------------------------------------- saving
 
-func save_text() -> String:
-	return Persistence.save(_world)
+## Save text with a header. game_version is supplied by the application.
+func save_text(game_version: String = "") -> String:
+	return Persistence.save_with_header(_world, {
+		"format": _world.format,
+		"gameVersion": game_version,
+		"savedAtTick": _world.foundation.tick,
+		"seed": _world.foundation.seed,
+		"scenario": _scenario,
+		"contentHash": content_hash(_scenario),
+	})
+
+
+## The header of the save this session came from ({} for a new world).
+func header() -> Dictionary:
+	return _header.duplicate(true)
+
+
+## False when this world was saved from different founding or profile data than
+## the build now has. True for new worlds and for saves without a header.
+func content_matches() -> bool:
+	if not _header.has("contentHash"):
+		return true
+	return _header.contentHash == content_hash(_scenario)
 
 
 ## Replaces this session's world from save text. Returns {ok} or {ok: false, error}.
@@ -70,7 +105,9 @@ func load_text(text: String) -> Dictionary:
 	if not r.ok:
 		return r
 	_world = r.world
-	return {"ok": true}
+	_header = r.header
+	_scenario = str(r.header.get("scenario", ""))
+	return {"ok": true, "content_matches": content_matches()}
 
 
 # ---------------------------------------------------------------- identity of state

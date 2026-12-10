@@ -5,6 +5,8 @@ extends Control
 
 const Session = preload("res://sim/world/session.gd")
 const Foundation = preload("res://sim/foundation/foundation.gd")
+const SaveStore = preload("res://presentation/app/save_store.gd")
+const Version = preload("res://presentation/app/version.gd")
 
 const SAVE_PATH := "user://station.json"
 const SPEEDS := [["1×", 1], ["4×", 4], ["16×", 16], ["60×", 60]]
@@ -264,21 +266,26 @@ func _refresh_person() -> void:
 
 
 func _save() -> void:
-	var fa := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	fa.store_string(session.save_text())
-	fa.close()
-	_status_label.text = "Saved at tick %d to %s" % [session.tick(), ProjectSettings.globalize_path(SAVE_PATH)]
+	var r := SaveStore.write(SAVE_PATH, session.save_text(_version()))
+	_status_label.text = ("Saved at tick %d to %s" % [session.tick(), ProjectSettings.globalize_path(SAVE_PATH)]) if r.ok else r.error
 
 
 func _load() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not SaveStore.exists(SAVE_PATH):
 		_status_label.text = "No save yet."
 		return
-	var r: Dictionary = session.load_text(FileAccess.get_file_as_string(SAVE_PATH))
+	var r := SaveStore.load_session(SAVE_PATH)
 	if not r.ok:
 		_status_label.text = r.error
 		return
+	session = r.session
 	_refresh()
+	if r.note != "":
+		_status_label.text = r.note
+
+
+static func _version() -> String:
+	return Version.GAME
 
 
 ## Cutaway: compartments in layout order, coloured by pressure, people as dots.

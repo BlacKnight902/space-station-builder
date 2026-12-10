@@ -1,0 +1,323 @@
+{
+  "note": "0.4.0 slice: the connected station (stage 1 crew, daily life, station systems, weekly rota) on the lunar surface habitat: four rooms joined by three doors, 0.165 g. Same crew and rules as founding_station.json; only the profile and the door warden's door differ.",
+  "profile": "lunar-habitat",
+  "hazards": [],
+  "household": {
+    "name": "Bunk group A"
+  },
+  "crew": [
+    {
+      "name": "Amara Okafor",
+      "role": "commander",
+      "work": "work-eng"
+    },
+    {
+      "name": "Tomasz Wierzbicki",
+      "role": "engineer",
+      "work": "work-eng"
+    },
+    {
+      "name": "Lin Yue",
+      "role": "engineer",
+      "work": "work-eng"
+    },
+    {
+      "name": "Rafael Duarte",
+      "role": "medic",
+      "work": "home"
+    },
+    {
+      "name": "Saanvi Rao",
+      "role": "botanist",
+      "work": "work-bio"
+    },
+    {
+      "name": "Jonah Whitfield",
+      "role": "scientist",
+      "work": "work-bio"
+    },
+    {
+      "name": "Mireille Fontaine",
+      "role": "technician",
+      "work": "work-bio"
+    },
+    {
+      "name": "Kofi Mensah",
+      "role": "scientist",
+      "work": "work-eng"
+    }
+  ],
+  "relationships": [
+    [
+      4,
+      5,
+      30
+    ],
+    [
+      5,
+      4,
+      30
+    ],
+    [
+      1,
+      6,
+      10
+    ],
+    [
+      6,
+      1,
+      10
+    ]
+  ],
+  "institutions": [
+    {
+      "name": "Duty rota",
+      "kind": "duty-rota",
+      "offices": [
+        {
+          "id": "warden-LD1",
+          "title": "Door warden, LD1",
+          "door": "LD1",
+          "guards": "L1",
+          "holder": 1
+        }
+      ],
+      "rules": {
+        "closeBelowPressure": 750,
+        "maxWaitTicks": 45,
+        "reopenAbovePressure": 950
+      }
+    },
+    {
+      "name": "Day shift",
+      "kind": "rota",
+      "offices": [],
+      "rules": {
+        "day": [
+          [
+            0,
+            390,
+            "sleep"
+          ],
+          [
+            390,
+            420,
+            "free"
+          ],
+          [
+            420,
+            450,
+            "meal"
+          ],
+          [
+            450,
+            720,
+            "work"
+          ],
+          [
+            720,
+            765,
+            "meal"
+          ],
+          [
+            765,
+            975,
+            "work"
+          ],
+          [
+            975,
+            1110,
+            "free"
+          ],
+          [
+            1110,
+            1155,
+            "meal"
+          ],
+          [
+            1155,
+            1350,
+            "free"
+          ],
+          [
+            1350,
+            1440,
+            "sleep"
+          ]
+        ],
+        "overtime": [
+          [
+            0,
+            390,
+            "sleep"
+          ],
+          [
+            390,
+            420,
+            "free"
+          ],
+          [
+            420,
+            435,
+            "meal"
+          ],
+          [
+            435,
+            720,
+            "work"
+          ],
+          [
+            720,
+            735,
+            "meal"
+          ],
+          [
+            735,
+            1140,
+            "work"
+          ],
+          [
+            1140,
+            1155,
+            "meal"
+          ],
+          [
+            1155,
+            1410,
+            "work"
+          ],
+          [
+            1410,
+            1440,
+            "sleep"
+          ]
+        ],
+        "rest": [
+          [
+            0,
+            450,
+            "sleep"
+          ],
+          [
+            450,
+            480,
+            "free"
+          ],
+          [
+            480,
+            510,
+            "meal"
+          ],
+          [
+            510,
+            720,
+            "free"
+          ],
+          [
+            720,
+            765,
+            "meal"
+          ],
+          [
+            765,
+            1110,
+            "free"
+          ],
+          [
+            1110,
+            1155,
+            "meal"
+          ],
+          [
+            1155,
+            1350,
+            "free"
+          ],
+          [
+            1350,
+            1440,
+            "sleep"
+          ]
+        ],
+        "week": [
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "rest"
+        ]
+      }
+    }
+  ],
+  "offstage": {
+    "earth": {
+      "name": "Earth applicant pool",
+      "roles": {
+        "engineer": 300,
+        "technician": 200,
+        "botanist": 150,
+        "scientist": 250,
+        "medic": 100
+      }
+    }
+  },
+  "life": {
+    "meals": 3,
+    "capacity": 8,
+    "places": {
+      "meal": [
+        "hub",
+        "home"
+      ],
+      "social": [
+        "hub",
+        "home"
+      ],
+      "exercise": [
+        "hub",
+        "home"
+      ],
+      "private": [
+        "home"
+      ]
+    }
+  },
+  "station": {
+    "stocks": {
+      "food": 900,
+      "water": 1500,
+      "spares": 4
+    },
+    "equipment": [
+      {
+        "id": "power",
+        "name": "Solar arrays and batteries",
+        "kind": "power",
+        "wearEvery": 36
+      },
+      {
+        "id": "recycler",
+        "name": "Water recycler",
+        "kind": "recycler",
+        "placeKind": "home",
+        "wearEvery": 24
+      },
+      {
+        "id": "scrubber",
+        "name": "Carbon dioxide scrubber",
+        "kind": "scrubber",
+        "wearEvery": 24
+      }
+    ],
+    "resupply": {
+      "everyDays": 30,
+      "at": 720,
+      "food": 600,
+      "water": 150,
+      "spares": 3
+    },
+    "lowDays": 7
+  }
+}

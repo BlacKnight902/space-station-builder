@@ -14,11 +14,18 @@ const ENV_CMDS := ["door", "move", "carry", "repair"]
 
 
 ## Records a player command for the next tick, discarding any recorded future.
+## Queues a player command for the next tick. Commands already queued for the next
+## tick are kept, so several orders given in one paused minute all happen, in the
+## order given. Commands further in the future (a replayed log) are dropped: issuing
+## a new command starts a new branch of history.
+## Deliberate divergence from the JS reference (sim.js line 503), which kept only
+## ticks <= now, so a second order in the same minute replaced the first.
+## Owner decision, 2026-12-10 ("Yes, fix and continue").
 static func issue(w: Dictionary, type: String, args: Dictionary) -> Dictionary:
 	var f: Dictionary = w.foundation
 	var kept := []
 	for c in f.commandLog:
-		if c.tick <= f.tick:
+		if c.tick <= f.tick + 1:
 			kept.append(c)
 	f.commandLog = kept
 	var c := {"tick": f.tick + 1, "issuer": "player", "type": type, "args": args.duplicate(true), "seq": kept.size()}
