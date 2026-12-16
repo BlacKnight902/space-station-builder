@@ -1,6 +1,6 @@
 # Space Station Builder
 
-Civilization simulation set on a space station. Private repo, owner-governed (see CONTRIBUTING.md).
+Civilization simulation set on a space station. Public repository, owner-governed (see CONTRIBUTING.md).
 Engine: Godot 4.7.2 (GDScript, "mobile" renderer). Version in `VERSION` (0.3.0 accepted; 0.4.0 in progress).
 
 ## Layout
