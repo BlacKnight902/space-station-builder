@@ -42,6 +42,7 @@ python3 tools/devserver.py          # then open http://127.0.0.1:8765/reference/
 - [Current architecture specification and module dependency diagram](docs/architecture/ARCHITECTURE.md)
 - [Base-game systems architecture (accepted product direction; proposed technical design)](docs/architecture/BASE_GAME_SYSTEMS_ARCHITECTURE.md)
 - [First-tranche subsystem contracts (proposed)](docs/architecture/SUBSYSTEM_CONTRACTS_BASE_GAME.md)
+- [Claude development handoff (self-contained project context and current governance)](docs/CLAUDE_HANDOFF.md)
 - [JavaScript-to-GDScript migration map](docs/architecture/MIGRATION_MAP.md)
 - [Architecture decision records](docs/adr/)
 - Reports: [source preservation](docs/reports/SOURCE_PRESERVATION.md), [differential testing](docs/reports/DIFFERENTIAL_TESTING.md), [determinism](docs/reports/DETERMINISM.md), [implementation readiness](docs/reports/IMPLEMENTATION_READINESS.md)
