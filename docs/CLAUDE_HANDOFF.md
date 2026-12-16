@@ -1,0 +1,212 @@
+# Space Station Builder — Claude Development Handoff
+
+**Last consolidated:** 2026-12-16  
+**Canonical repository:** https://github.com/BlacKnight902/space-station-builder  
+**Engine:** Godot 4.7.2  
+**Living Notion record:** https://app.notion.com/p/438bbafc88eb81f0a6dbe395877b02d1  
+**Related specifications:** [Base-game systems architecture](architecture/BASE_GAME_SYSTEMS_ARCHITECTURE.md) · [First-tranche subsystem contracts](architecture/SUBSYSTEM_CONTRACTS_BASE_GAME.md) · [Mission Control specification in Notion](https://app.notion.com/p/438bbafc88eb811a9309ea72b548249d)
+
+This file is the repository-local context brief for Claude and other agents. It is intentionally self-contained for core decisions and working state. The Notion handoff is the richer living record; consult it when connected, but do not assume Notion access. Repository source, ADRs, milestone records and reproducible test artifacts are authoritative for actual implementation state.
+
+## 1. How to work on this project
+
+1. Read this file, `CLAUDE.md`, the architecture and subsystem-contract documents, relevant ADRs, and milestone specifications before substantive work.
+2. Inspect the live branch, commit, working tree, source, tests and CI. This handoff is a dated summary, not proof that every reported feature remains in the current checkout.
+3. Distinguish: **proposed**, **owner-approved**, **implementation-authorized**, **implemented**, **verified**, **validated**, and **owner-accepted**. These are different states.
+4. Owner-approved design is a requirement for future design/implementation, not blanket authorization to cross milestone gates. A passing test is not owner acceptance.
+5. Before implementing a new subsystem, produce a source-reconciliation map: current implementation, reusable types/interfaces, gaps, proposed changes, exact data contracts, tick placement, events, persistence impact, compatibility risk and tests.
+6. Preserve the established layered architecture, deterministic headless simulation, stable IDs, causal append-only event history, save/load continuity, frozen JavaScript reference and ADR boundaries.
+7. Prefer narrow, end-to-end vertical slices with explicit acceptance criteria. Report exact files changed, commands actually run, results, benchmark conditions, failures and remaining risks. Never claim unrun tests.
+8. Do not create parallel simulation engines, put simulation truth in presentation, invent units/capacities/yields, or silently change accepted decisions.
+9. Keep this file synchronized after material decisions and verified implementation changes. Update the existing handoff, do not create competing versions. Preserve dates and source/evidence links.
+
+## 2. Product vision
+
+The player builds the conditions for a civilization to exist, develop and sustain itself. The station is the foundation, not the ultimate achievement. The player should be constructing from the first minute, rather than merely decorating or extending an already complete habitat. The civilization is the protagonist.
+
+The base game must be complete in itself: initial construction, infrastructure, life support, resource security, crew survival, relationships, institutions, knowledge and long-term development. It should support meaningful agency, difficult but fair trade-offs, causal and explainable systems, scientific defensibility, self-created objectives and a world that can continue operating without becoming infallible or omniscient.
+
+Future orbits, travel, multiple habitats and larger settlement networks are expansion seams, not base-game dependencies. Dyson-swarm habitats are a research/expansion possibility, not an accepted base-game requirement.
+
+## 3. Accepted base-game pillars and priorities
+
+The owner accepted eight pillars:
+1. Station construction and architectural progression.
+2. Integrated engineering and infrastructure.
+3. Environmental safety and emergencies.
+4. Resource economy and industrial development.
+5. Crew society and civilization.
+6. Mission Control and operations.
+7. Scientific development and research.
+8. Station identity and customization.
+
+The six-stage developmental framework is establishment, habitation, stability, development, independence and civilization. These are non-linear developmental milestones, not mandatory technology gates.
+
+Accepted priority order:
+1. Integrated infrastructure.
+2. Resource economy.
+3. Construction progression.
+4. Safety and reliability.
+5. Crew society.
+6. Mission Control.
+7. Research and industrial development.
+8. Customization and identity.
+
+Success does not require complete independence from Earth. A productive, socially successful, operationally stable station that remains partly dependent on resupply is valid.
+
+## 4. Accepted scientific and engineering baselines
+
+Six foundational baselines have been accepted:
+
+- **EVD-001 — Scientific Evidence and Uncertainty Register.** E1 established science; E2 demonstrated engineering; E3 plausible extrapolation; E4 unresolved research; E5 speculation. Evidence class is distinct from implementation status. Consequential claims require provenance, conditions, limitations, uncertainty, units and applicability.
+- **SPI-001 — Spatial and Infrastructure Engineering.** Distinguish placement, structure, compartments, access/movement, service networks, functional equipment and exposure/protection. Grid placement is an interface, not a claim that every module is physically identical. Adjacency does not imply structural, pressure or service connection. Model load paths, capacity, compartment integrity, access and service links at decision-relevant scale.
+- **CRA-001 — Conservation and Resource Accounting.** Track quantity, quality, location, capacity, accessibility, transfer, conversion, degradation, recovery and loss. Distinguish mass from energy, inventory from availability, production from recovery, and power from energy. Transfers conserve totals; conversions account for outputs and residuals; losses need causes. Do not simulate molecules.
+- **RSA-001 — Reliability and Safety Engineering.** Distinguish component condition from system capability. Model degradation, restricted operation, failure, isolation, diagnosis, maintenance, testing, restoration, redundancy and common-cause failure. Organize hazard control around detection, protection, containment, response and recovery. Maintenance consumes labour, time, access, skills, tools and parts.
+- **HIC-001 — Human and Institutional Capability.** Model individuals, households/social groups, teams, institutions and civilization. Preserve multidimensional needs, relationships, skills, qualifications, experience and knowledge. Knowledge is not skill; skill is not qualification. Training and mentorship consume time. Institutions derive capability from actual people, facilities, equipment, resources and procedures; do not prescribe a political model or collapse society into one cohesion score.
+- **VCS-001 — Validation and Calibration Suite.** Distinguish verification, validation, calibration and owner acceptance. Test invariants, components, integration, whole-station scenarios, long-duration behaviour, scaling and gameplay. Preserve deterministic replay, independent random streams, save/load continuation, resource conservation, causal history and frozen-reference compatibility. Retain reproducible evidence and explicit pass/fail/inconclusive/blocked outcomes.
+
+## 5. Adopted first-tranche subsystem contracts
+
+These are accepted planning defaults, not verified code interfaces and not implementation authorization by themselves.
+
+### Structure, places and connections
+- Keep structural module, place/compartment, equipment/facility and presentation geometry separate.
+- A module may contain multiple places; a place may exist without being habitable; installed equipment may be non-operational; visual completion does not mean commissioning.
+- Structural, access/door and service connections are distinct.
+- Preserve stable place identity, occupants and inventory through modification/removal.
+- Use grid-based planning with authoritative footprints and explicit relationships. Click-and-place must not imply instant construction.
+
+### Networks and resources
+- Reuse nodes, edges, supply, demand, capacity, allocation, delivery, shortfall and isolation where appropriate, while preserving service-specific physics.
+- Initial service domains: electrical, atmosphere, water, thermal, waste and data.
+- Start at equipment/compartment scale, not wires, pipes or molecules.
+- Allocation uses explicit criticality/reserve policies and deterministic stable-ID tie-breaking. Partial allocation only where physically appropriate.
+- Distinguish stock from usable/accessible stock; account for production, consumption, transfer, conversion, recovery, loss and import/export. Transfers change location, not total quantity. Recovery consumes capacity, energy and maintenance and has yield constraints.
+- Use atomic resource operations by default. Preserve established units; define canonical units before adding resource types. Never invent capacities or yields.
+
+### Construction and commissioning
+Lifecycle: **Plan → Prepare → Assemble → Connect → Test → Commission → Operate/Maintain → Modify/Decommission.** Construction requires materials, labour, tools, safe access, suitable conditions, structural support and compatible connections. Completion is not operational readiness. Commissioning checks are facility-specific. Mission Control should expose blockers and viable remedies.
+
+### Ownership and simulation boundaries
+- Environment: physical structure, compartments, networks, equipment, inventories, flows, construction and physical consequences.
+- Individual: body, needs, skills, knowledge, memory and activity.
+- Civilization: duties, qualifications, labour availability, teams, institutions and governance.
+- Commands/Mission Control: authorization and validation.
+- World: deterministic tick orchestration and frozen snapshots.
+- Session: presentation-facing access, commands, saves and read models.
+
+Civilization remains authoritative for people and available work. Environment receives immutable snapshots and labour offers, not direct access to needs, mood or social decisions. Fit new behaviour into existing World/Environment phases unless source inspection proves otherwise. Proposed event names and internal ordering are not code contracts until reconciled with source.
+
+### Recommended first integrated vertical slice
+A constructed, commissioned and occupied habitat module with structural support, compartment/place identity, access, pressure boundary/isolation, electrical supply/demand, atmosphere support, water storage/quality/delivery, simple thermal balance, crew occupancy, equipment condition and maintenance. Waste and data should be architecturally accommodated but may be deferred from this first slice.
+
+## 6. Mission Control — approved design direction
+
+The owner approved the detailed Mission Control subsystem design specification on 2026-12-16. Five settled requirements:
+
+1. **Configurable interaction:** centralized command, distributed departmental workstations, and hybrid central oversight with distributed execution.
+2. **Variable departmental autonomy:** autonomy depends on leadership, experience and institutional maturity, not one global unlock.
+3. **Configurable automation:** automation capabilities, authority, scope and safeguards are configurable.
+4. **Context-sensitive consequence previews:** detail scales with consequence, uncertainty and reversibility.
+5. **Hybrid unattended operation:** individual agency, institutional agency and technical autonomy jointly determine outcomes when the player does not intervene.
+
+Mission Control is command, delegation and oversight, not a second simulation. It issues validated commands through the same pipeline as player/agent actions. Workstation location does not grant simulation authority. Small stations must work without fully formal departments; institutional complexity should emerge as the settlement grows.
+
+The approved Notion specification covers data structures, command variants/lifecycle, execution contracts, authority domains/inheritance, leadership/succession, institutional maturity/memory, automation profiles/rules, emergency overrides, previews, information provenance, forecasts, interface layouts, metrics, reporting, persistence, determinism, acceptance criteria and sequencing.
+
+**Important:** the design specification is approved; source reconciliation, implementation authorization, verification, validation and milestone acceptance are separate. Recommendations or deferred questions labelled as such inside the specification are not automatically accepted. Read the [full Mission Control specification](https://app.notion.com/p/438bbafc88eb811a9309ea72b548249d) if Notion access is available.
+
+## 7. Crew vocalization — adopted design direction
+
+One unified, simulation-aware system with three cooperating layers:
+1. **Ambient vocalization:** restrained reusable speech-like murmurs and brief nonverbal vocalizations to establish an inhabited station.
+2. **Contextual dialogue:** short intelligible exchanges selected from actual activities, events, knowledge and circumstances.
+3. **Dynamic conversations:** longer or recurring interactions shaped by personality, relationships, shared experiences and memories.
+
+These are layers of one system, not alternatives. Dialogue respects presence, knowledge, activity and context; conversations can begin, develop, pause, end or be interrupted. Emergencies and relevant instructions take precedence. Silence is valid. Do not fill every interval with chatter. Dialogue cannot create or modify simulation truth.
+
+The presentation/audio layer consumes authoritative state, events and read models. Start with a small reusable ambient asset library and positional playback; add contextual dialogue when event/knowledge signals support it; add dynamic conversations progressively. Generative AI is later research, not a prerequisite or authority source. Include independent audio/accessibility controls, repetition/overlap safeguards and performance limits suitable for the Intel N100 tier.
+
+Design direction is adopted; implementation is not thereby authorized.
+
+## 8. Reported existing mechanics and development findings
+
+Reconcile all of this with current source and test artifacts before treating it as present-day code truth.
+
+- Godot 4.7.2; layered simulation/presentation; deterministic simulation; frozen JavaScript reference.
+- 2D station overview and 3D room presentation; camera/follow/navigation; save/load; eight-crew baseline.
+- Crew needs: Rest (physical/mental/emotional), Food (energy/protein/freshness), Safety (physical/environmental/psychological), Belonging (friendship/team/home), Purpose (duty/mastery/meaning), Privacy (solitude/space/quiet), Fitness (strength/endurance/mobility).
+- Personality/traits influence recovery and free-time behaviour. Exhaustion, hunger and injury override preferences. Reported thresholds: a need component below 450 changes free-time behaviour; below 350 slows/slumps.
+- Earlier Mission Control orders include doors, double shifts and rations.
+- Grower workflow reported: harvest two meals, carry them to the galley and unload over 15 minutes.
+- Grid construction reported for gym, science lab and solar array, with hub/branch/loop trade-offs, power limits, Mission Control goals and rewards.
+- Lunar-night design: life support reserved first; player ranks crops/research/exercise; 48-hour warning/forecast. Exact schedules remain balance/evidence-dependent.
+- Historical 90-day no-Earth-after-founding run reportedly exhausted food around day 77; water declined 1,500→1,230; parts unused; materials around 710. A 96-night harness reportedly matched exact power-minute and eating outcomes. These are historical regression evidence, not balance targets.
+
+### Claude duty-allocation experiment (reported)
+A 42-day test excluding resupply reportedly found:
+- No assignment: net food/day about -11; research 137.
+- Commander crops: about -8.3 food/day.
+- Commander research: about -11 food/day; research 215.
+- Engineers crops: about -9 food/day; two units degraded.
+- Growers research: about -24 food/day; harvest stranded.
+- Best tested mix: about -6.5 food/day.
+
+A proposed engineer-callout behaviour has a reassigned engineer return to repair degraded equipment, then resume the new duty. Claude reported survival preserved and recommended keeping this behaviour, with a broader emergency override system later. Confirm against source/tests before treating as verified. Core lesson: food, maintenance and research compete for finite labour; do not grant free labour/output to solve shortages.
+
+### Hardware and performance context
+- Main Windows PC: Intel i7-10700, 16 GB RAM, Radeon RX 640 plus Intel UHD 630.
+- Lightweight laptop: HP 15-fd series, Intel N100, 4 GB RAM, Lubuntu.
+- Reported N100 results: 8 crew 102 FPS with shadows / 194 without; 50 crew 75 / 134. Earlier Vulkan benchmark without custom model reported 116/90. Later in-game reading was 48 FPS before glow disabled and window maximized.
+- These are different conditions, not directly comparable headline figures. Record build, scene, crew count, renderer, resolution, shadows, glow and measurement method.
+- Visual direction: functional, inhabited, engineered station; visible life-support/engineering infrastructure, grow lights and purposeful workspaces. Avoid generic NASA branding and streamlined aircraft/fuselage styling. Tactile modular low-poly look is desired; recent crew models were judged too Lego/Minecraft-like. Improve proportions/silhouettes without sacrificing performance.
+
+## 9. Repository and milestone governance
+
+- Canonical repository: https://github.com/BlacKnight902/space-station-builder
+- Default branch: `main`; last known baseline was `981c5f3` (verify live state).
+- 0.3.0 accepted.
+- 0.4.0 is the lunar-station presentation/session slice. Step 1 (Session boundary) was implemented and awaiting owner review. Steps 2–9 remain held behind that review. The 0.4.0 specification excludes construction, research, multiple habitats and simulation changes from that milestone.
+- ADR-0011/0012/0013 were previously confirmed Accepted despite index/spec inconsistencies; inspect live documents before modifying.
+- Frozen `reference/js/` is an executable compatibility reference protected by SHA/CI. Shared-behaviour divergence requires an ADR and regression strategy.
+- Claude's historical local `/home/claude/ssb` working copy was separate/older than canonical repository and lacked some ADR/CI/SaveStore material. A prior handoff bundle used `baseline-98eeceb` as a pre-priority-fix baseline. Do not assume local checkout equals GitHub main.
+- Documentation PR #2 adds `docs/architecture/BASE_GAME_SYSTEMS_ARCHITECTURE.md`, `docs/architecture/SUBSYSTEM_CONTRACTS_BASE_GAME.md` and README links. It was opened as a draft; verify its current status and head before proceeding.
+
+**Hard gate:** preserve the 0.4.0 step-1 owner-review stop. Do not implement held work or reinterpret the gate. Documentation/specification work is not authorization for simulation implementation.
+
+## 10. Open work and unresolved records
+
+1. Complete the required 0.4.0 step-1 owner review before held implementation steps.
+2. Reconcile accepted first-tranche contracts against Environment, Systems, Commands, World, Civilization, persistence, frozen JS, events and tests. Mark each requirement implemented, partial, absent, contradicted or uninspected.
+3. After reconciliation and authorization, define the smallest end-to-end habitat construction/commissioning/operation slice and tests.
+4. Reconcile Mission Control command, authority, department, automation, preview and reporting contracts with current code before implementation.
+5. Investigate food deficit, maintenance degradation and duty-allocation trade-offs with reproducible long-run scenarios. Confirm engineer repair-callout semantics.
+6. Recover the exact accepted difficulty-balancing rules from the source discussion/docs; details are not fully captured in this handoff. Do not invent values.
+7. Recover exact accepted starting-location alternatives/criteria; not fully captured here.
+8. Room placement: grid-based planning, explicit physical connections and staged construction/commissioning. Any UI alternative must preserve the physical lifecycle.
+9. Review the user's ecological infrastructure video request: https://youtube.com/shorts/tbIbgoyMjQo?si=KE4rIEeoNVamNLn2. Extract actual mechanisms, classify evidence and map gameplay value before adoption; concepts are not yet captured here.
+10. Consolidate previously discussed free development tools/assets/workflows when original recommendations are available; do not assume they are installed or approved.
+11. Recover the exact subtle causal relationship the owner approved; summary does not preserve its content.
+12. Crew vocalization implementation and asset sourcing remain future work.
+13. Continue science/research development: domains, observed metrics, interdependencies, causal effects, technology/industrial prerequisites. Preserve E1–E5 and distinguish discovery, validated capability and industrial production.
+14. Preserve future orbit/habitat expansion seams without prematurely expanding base-game scope.
+
+## 11. Immediate recommended Claude task
+
+Begin with a read-only synchronization pass:
+1. Report repository, branch, commit, working-tree state and divergence from main.
+2. Verify PR #2 and 0.4.0 milestone gate.
+3. Read this file, root `CLAUDE.md`, architecture/contract docs, relevant ADRs and milestone documents.
+4. Map every accepted first-tranche contract to code/tests; mark implemented, partial, absent, contradicted or uninspected.
+5. Identify the smallest safe next vertical slice, exact tests, dependencies and compatibility risks.
+6. Stop before crossing the 0.4.0 owner-review gate or any other authorization boundary. Return findings and a recommendation for owner review.
+
+## 12. Change log and update discipline
+
+- **2026-12-16:** accepted scientific/engineering baselines and adopted first-tranche planning contracts consolidated.
+- **2026-12-16:** Mission Control detailed design approved; implementation/source reconciliation remain separate.
+- **2026-12-16:** three-layer crew vocalization design adopted.
+- **2026-12-16:** documentation PR #2 reported opened for architecture and subsystem contracts.
+- **Prior reports:** crew needs, builder, lunar-night, long-duration economy, 96-night harness and 42-day duty-allocation findings summarized above; verify raw artifacts before claiming current test status.
+
+For every future update, record date, source (owner decision, Notion spec, commit/PR or test artifact), status and evidence. Do not erase a previous decision when implementation differs; document supersession and its authority.
