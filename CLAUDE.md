@@ -28,3 +28,14 @@ Binary: `~/Applications/godot/Godot_v4.7.2-stable_linux.x86_64` (override with `
 - Only the owner accepts ADRs or milestones. Finishing code or tests is not acceptance.
 - `main` must stay green. Update `CHANGELOG.md` with behaviour changes.
 - Low-RAM machine: run one Godot process at a time; prefer a single suite over the full run.
+
+
+## Claude context and project handoff
+
+Before substantive work, read [docs/CLAUDE_HANDOFF.md](docs/CLAUDE_HANDOFF.md). It is the repository-local, self-contained summary of owner-approved direction, scientific baselines, subsystem contracts, Mission Control, crew vocalization, reported implementation/test state, hardware constraints, open questions and authorization gates.
+
+Also read the linked architecture/contract documents, relevant ADRs and milestone specifications. The handoff is dated context, not a substitute for source inspection. Verify current code, branch, tests, CI and milestone status before making claims.
+
+The richer living record is maintained in Notion: https://app.notion.com/p/438bbafc88eb81f0a6dbe395877b02d1. Notion access is optional and must never be assumed. All essential project context needed for repository work is copied into `docs/CLAUDE_HANDOFF.md`.
+
+When a material owner decision or verified implementation/test result changes, update `docs/CLAUDE_HANDOFF.md` in the same documentation change where practical. Preserve dated evidence and status distinctions. Do not claim that a design approval authorizes implementation or overrides the 0.4.0 owner-review gate.
