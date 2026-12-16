@@ -9,7 +9,7 @@ This repository holds two implementations of the same simulation:
 | **Godot 4.7.2** | [`godot/`](godot/) | The game. Simulation (`godot/sim`) runs and is tested with no rendering or UI. |
 | **JavaScript reference** | [`reference/js/`](reference/js/) | The original browser prototype ("Station slice v1"), preserved unchanged. It is the behavioural oracle for differential tests. |
 
-Status: **0.1.0, foundation milestone.** Implementation and testing are done. Architectural validation and owner acceptance are still pending (see [docs/MILESTONES.md](docs/MILESTONES.md)).
+**Current status:** 0.3.0 is accepted. 0.4.0 ("the station becomes a place") is authorized and in progress; step 1 (Session boundary) is implemented and awaiting owner review. Steps 2–9 remain held behind that review. See [docs/MILESTONES.md](docs/MILESTONES.md) and [docs/milestones/0.4.0_SPEC.md](docs/milestones/0.4.0_SPEC.md). The 0.4.0 work does not implement the later base-game systems described in the architecture roadmap.
 
 ## Run it
 
@@ -35,11 +35,13 @@ node reference/js/tools/run_checks.cjs slice-1   # the JS reference's 10 checks
 python3 tools/devserver.py          # then open http://127.0.0.1:8765/reference/js/index.html
 ```
 
-`GODOT=/path/to/godot tools/test.sh` selects another Godot binary. CI runs everything on every push, plus the determinism suites on Linux ARM64, Windows and macOS.
+`GODOT=/path/to/godot tools/test.sh` selects another Godot binary. CI runs everything on every push and PR, plus the determinism suites on Linux ARM64, Windows and macOS.
 
 ## Documentation
 
-- [Architecture specification and module dependency diagram](docs/architecture/ARCHITECTURE.md)
+- [Current architecture specification and module dependency diagram](docs/architecture/ARCHITECTURE.md)
+- [Base-game systems architecture (accepted product direction; proposed technical design)](docs/architecture/BASE_GAME_SYSTEMS_ARCHITECTURE.md)
+- [First-tranche subsystem contracts (proposed)](docs/architecture/SUBSYSTEM_CONTRACTS_BASE_GAME.md)
 - [JavaScript-to-GDScript migration map](docs/architecture/MIGRATION_MAP.md)
 - [Architecture decision records](docs/adr/)
 - Reports: [source preservation](docs/reports/SOURCE_PRESERVATION.md), [differential testing](docs/reports/DIFFERENTIAL_TESTING.md), [determinism](docs/reports/DETERMINISM.md), [implementation readiness](docs/reports/IMPLEMENTATION_READINESS.md)
