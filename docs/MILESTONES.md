@@ -66,7 +66,7 @@ Specification: docs/milestones/0.4.0_SPEC.md. Scope: Session boundary, read mode
 
 ### 0.4.0 immediate completion tasks
 
-1. Reconciliation completed 2026-12-17: main is `981c5f3`; PR #2 is an 18-commit documentation-only draft at `b3d1b1a`, 0 behind main. Prior CI run 50104256814 passed on the same simulation source; CI run 50107716006 is pending for the latest documentation head. ADR-0011–0014 are present; the execution pack's ADR-0015 reference does not match the current repository tree and remains unresolved.
+1. Reconciliation completed 2026-12-17: main is `981c5f3`; PR #2 is an open, documentation-only draft and was 0 behind main at the last comparison. Prior CI run 50104256814 passed on the same simulation source. ADR-0011–0014 are present; the execution pack's ADR-0015 reference does not match the current repository tree and remains unresolved. Consult the live PR for current branch and CI status.
 2. Re-run the complete Godot suite and JavaScript reference checks on the verified base.
 3. Implement a trustworthy benchmark workflow for simulation scaling, save/load and rendering. Per-phase timing must not introduce wall-clock calls or nondeterminism into simulation state; document the instrumentation design and test it.
 4. Produce docs/reports/PERFORMANCE.md with raw measurements, CPU/GPU, RAM, OS, Godot version, renderer, resolution, crew count, simulation speed, warm-up, sample count and method.
