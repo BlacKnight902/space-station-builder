@@ -1,6 +1,6 @@
 # ADR-0011: One session boundary between the simulation and everything that shows it
 
-**Status:** **Accepted** (owner, 2026-12-10, decision O6) · not yet implemented.
+**Status:** **Accepted** (owner, 2026-12-10, decision O6). Implementation is present at main commit `981c5f3` (Session, read models and session-backed presentation); the relevant headless regression suites passed in CI run `50104256814` on a documentation-only branch with the same simulation source. Final architectural validation and 0.4.0 milestone acceptance remain pending.
 
 ## Context
 - `presentation/console.gd` holds the world dictionary itself (`var world: Dictionary`), advances it with `World.tick`, and reads `world.foundation.tick` directly.
