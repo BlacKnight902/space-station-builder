@@ -210,3 +210,44 @@ Begin with a read-only synchronization pass:
 - **Prior reports:** crew needs, builder, lunar-night, long-duration economy, 96-night harness and 42-day duty-allocation findings summarized above; verify raw artifacts before claiming current test status.
 
 For every future update, record date, source (owner decision, Notion spec, commit/PR or test artifact), status and evidence. Do not erase a previous decision when implementation differs; document supersession and its authority.
+
+## 13. Owner approval and complete-milestone mandate — 17 December 2026
+
+The owner explicitly approved all defined SSB milestones and instructed agents to implement all future milestones so each can be demonstrated as complete for final review. This supersedes earlier statements in this file that 0.4.0 steps 2–9 or M2 are held solely pending owner authorization. Do not reopen routine scope approval for the defined roadmap.
+
+The authorized programme includes remaining 0.4.0 work, 0.5.0 playable station, 0.6.0 growth, 0.7.0 second habitat and later staged systems already described in the governing Notion architecture and Mission Control specification. Sequence them as integrated playable slices. Multi-habitat and other expansion work must not become a hidden prerequisite for a complete single-habitat base game. Do not add unrelated scope or silently alter accepted architecture, scientific foundations, repository settings or product identity.
+
+### Demonstrable milestone completion
+
+Before presenting a milestone for final owner review, provide:
+- Requirement-to-code traceability, exact paths, branch and commit.
+- Runnable build and reproducible demonstration steps.
+- Automated unit, integration, regression, determinism and persistence tests as appropriate.
+- Exact test commands, runtime/engine version, OS/hardware, seed/scenario, duration, pass/fail/inconclusive results and raw logs/artifacts.
+- Architectural validation against accepted ADRs and scientific/engineering baselines.
+- Integrated normal, edge, failure and recovery scenarios with causal explanations.
+- Hardware-specific performance and memory evidence, separating headless simulation from GPU rendering.
+- Known defects, deferred work, uncertainty, compatibility risks and explicit non-claims.
+- Concise owner walkthrough and expected observations.
+- Separate states for implemented, verified, validated, ready for owner review, owner-accepted and released.
+
+### Live repository reconciliation — 17 December 2026
+
+Read-only inspection of main established:
+- HEAD: 981c5f3fa23eb614c960b48b7df63855bb413faa.
+- CI run 48737091261 (2026-12-11) succeeded for Linux x86-64 full Godot suite and JS reference checks; Windows and Linux ARM64 configured determinism jobs succeeded; macOS was skipped. Historical evidence only.
+- 0.4.0 Session, read models, SaveStore, lunar founding data, layouts, app shell, room/crew presentation and headless suites are present in inspected source, suggesting most steps 1–7 exist but require fresh verification.
+- tools/bench.sh and docs/reports/PERFORMANCE.md were not found on main; AC14/AC15 benchmark work remains outstanding. AC16 owner walkthrough remains outstanding.
+- VERSION and presentation/app/version.gd remain 0.3.0; CHANGELOG describes 0.4.0 as unreleased/in progress.
+- docs/MILESTONES.md still contained the superseded owner-review hold and M2 authorization language at inspection.
+- PR #2 (docs/base-game-systems-architecture) was open, seven commits ahead and zero behind main before the latest documentation synchronization.
+
+### Immediate execution order
+
+1. Reconcile main, PR #2, ADR index/files, milestone records, source and exact CI evidence.
+2. Complete 0.4.0 benchmark/report requirements and obtain fresh automated CI.
+3. Prepare the actual N100/GPU benchmark and AC16 owner walkthrough; do not invent local results.
+4. Present 0.4.0 only when all acceptance criteria and architectural validation are evidenced.
+5. Continue the approved 0.5.0, 0.6.0, 0.7.0 and later roadmap without reopening settled design decisions.
+
+The ChatGPT session that recorded this update had GitHub API access but no checked-out source tree or executable Godot runtime; cloning failed because outbound DNS was unavailable. It did not run Godot or complete source implementation. Claude's local development environment must perform code changes, local tests and hardware benchmarks, and must report only evidence actually produced. This environment limitation does not reduce the owner's authorization.
