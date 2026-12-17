@@ -1,6 +1,6 @@
 # Space Station Builder — Claude Development Handoff
 
-**Last consolidated:** 2026-12-16  
+**Last consolidated:** 2026-12-17  
 **Canonical repository:** https://github.com/BlacKnight902/space-station-builder  
 **Engine:** Godot 4.7.2  
 **Living Notion record:** https://app.notion.com/p/438bbafc88eb81f0a6dbe395877b02d1  
@@ -13,7 +13,7 @@ This file is the repository-local context brief for Claude and other agents. It 
 1. Read this file, `CLAUDE.md`, the architecture and subsystem-contract documents, relevant ADRs, and milestone specifications before substantive work.
 2. Inspect the live branch, commit, working tree, source, tests and CI. This handoff is a dated summary, not proof that every reported feature remains in the current checkout.
 3. Distinguish: **proposed**, **owner-approved**, **implementation-authorized**, **implemented**, **verified**, **validated**, and **owner-accepted**. These are different states.
-4. Owner-approved design is a requirement for future design/implementation, not blanket authorization to cross milestone gates. A passing test is not owner acceptance.
+4. Design approval alone is not implementation authorization. The owner separately authorized the defined SSB milestone programme on 2026-12-17 and cleared the former 0.4.0 step-1 review hold. This does not waive technical acceptance criteria, architectural validation, the AC16 owner walkthrough, final milestone acceptance or release authorization. A passing test is not owner acceptance.
 5. Before implementing a new subsystem, produce a source-reconciliation map: current implementation, reusable types/interfaces, gaps, proposed changes, exact data contracts, tick placement, events, persistence impact, compatibility risk and tests.
 6. Preserve the established layered architecture, deterministic headless simulation, stable IDs, causal append-only event history, save/load continuity, frozen JavaScript reference and ADR boundaries.
 7. Prefer narrow, end-to-end vertical slices with explicit acceptance criteria. Report exact files changed, commands actually run, results, benchmark conditions, failures and remaining risks. Never claim unrun tests.
@@ -114,7 +114,7 @@ Mission Control is command, delegation and oversight, not a second simulation. I
 
 The approved Notion specification covers data structures, command variants/lifecycle, execution contracts, authority domains/inheritance, leadership/succession, institutional maturity/memory, automation profiles/rules, emergency overrides, previews, information provenance, forecasts, interface layouts, metrics, reporting, persistence, determinism, acceptance criteria and sequencing.
 
-**Important:** the design specification is approved; source reconciliation, implementation authorization, verification, validation and milestone acceptance are separate. Recommendations or deferred questions labelled as such inside the specification are not automatically accepted. Read the [full Mission Control specification](https://app.notion.com/p/438bbafc88eb811a9309ea72b548249d) if Notion access is available.
+**Status:** Mission Control v0.1 is owner-approved design and implementation is authorized by the 2026-12-17 development mandate. The current repository contains reusable command, event, Session and read-model foundations, but does not yet implement the full department, authority-profile, automation-policy, decision-queue or preset system. Source reconciliation and milestone-specific acceptance remain required. Recommendations or deferred questions labelled as such inside the specification are not automatically accepted. Read the [full Mission Control specification](https://app.notion.com/p/438bbafc88eb811a9309ea72b548249d) if Notion access is available.
 
 ## 7. Crew vocalization — adopted design direction
 
@@ -193,13 +193,13 @@ A proposed engineer-callout behaviour has a reassigned engineer return to repair
 
 ## 11. Immediate recommended Claude task
 
-Begin with a read-only synchronization pass:
-1. Report repository, branch, commit, working-tree state and divergence from main.
-2. Verify PR #2 and 0.4.0 milestone gate.
-3. Read this file, root `CLAUDE.md`, architecture/contract docs, relevant ADRs and milestone documents.
-4. Map every accepted first-tranche contract to code/tests; mark implemented, partial, absent, contradicted or uninspected.
-5. Identify the smallest safe next vertical slice, exact tests, dependencies and compatibility risks.
-6. Stop before crossing the 0.4.0 owner-review gate or any other authorization boundary. Return findings and a recommendation for owner review.
+The initial source reconciliation is recorded in Section 13. Continue with the authorized implementation sequence rather than repeating a read-only audit:
+1. Complete the remaining 0.4.0 benchmark workflow and report (AC14/AC15), with a reproducible harness and separate headless-simulation and GPU-rendering measurements.
+2. Obtain fresh automated regression/determinism CI on the implementation branch; record the exact run and commit.
+3. Prepare the AC16 owner walkthrough and architectural validation against ADR-0011–0014.
+4. Keep final 0.4.0 milestone acceptance and release authorization reserved to the owner.
+5. After 0.4.0 is ready for final review, proceed through the authorized 0.5.0 playable-station milestone and later milestones, preserving dependencies and accepted architecture.
+6. Do not claim benchmark results from the N100/Lubuntu or Windows PC unless the actual target machine ran them and raw results are preserved.
 
 ## 12. Change log and update discipline
 
@@ -250,4 +250,29 @@ Read-only inspection of main established:
 4. Present 0.4.0 only when all acceptance criteria and architectural validation are evidenced.
 5. Continue the approved 0.5.0, 0.6.0, 0.7.0 and later roadmap without reopening settled design decisions.
 
-The ChatGPT session that recorded this update had GitHub API access but no checked-out source tree or executable Godot runtime; cloning failed because outbound DNS was unavailable. It did not run Godot or complete source implementation. Claude's local development environment must perform code changes, local tests and hardware benchmarks, and must report only evidence actually produced. This environment limitation does not reduce the owner's authorization.
+### Later source and PR verification — 17 December 2026
+
+A subsequent read-only reconciliation established:
+
+- Canonical GitHub `main` remains at `981c5f3fa23eb614c960b48b7df63855bb413faa`. The only listed branches are `main` and `docs/base-game-systems-architecture`.
+- PR #2 remains open and draft. Its branch head is `e97de10944b1bc14840d0a5d3e878c60f58f0727`, 10 commits ahead and 0 behind main, with six changed files. The compare confirms the PR is documentation-only; no simulation source, save format or JavaScript reference changes are included.
+- PR CI run [50104256814](https://github.com/BlacKnight902/space-station-builder/actions/runs/50104256814) completed successfully: Linux x86-64 Godot headless suite, JavaScript reference checks, Windows determinism and Linux ARM64 determinism passed. macOS was skipped by its manual-only configuration. This is fresh CI for the same simulation source as main, not a GPU benchmark or owner walkthrough.
+- The PR branch's `docs/MILESTONES.md` records the 17 December authorization correctly. Main's milestone register remains stale until the documentation PR is reviewed and merged.
+- The 0.4.0 specification still contains its original step-1 review stop and the older ADR-proposed wording. The 17 December owner mandate supersedes that former hold only; the acceptance criteria and final review gates remain.
+- The repository ADR index records ADR-0011, ADR-0012 and ADR-0013 as Accepted; ADR-0014 points 1–3 are Accepted and point 4 remains Proposed. The ADR bodies contain stale “not yet implemented” notes that must be corrected without changing accepted decisions.
+- The January 17 execution pack refers to ADR-0015, but the current repository tree contains ADR-0011 through ADR-0014 only. Do not invent ADR-0015; resolve the reference against its originating record before relying on it.
+- The inspected main source has Session/read models, SaveStore, lunar founding data, presentation layouts, the app, room/crew presentation and related headless suites. The 0.4.0 benchmark tool `tools/bench.sh` and `docs/reports/PERFORMANCE.md` are absent. AC14/AC15 remain incomplete; AC16, architectural validation and final 0.4.0 owner acceptance remain pending.
+- The current main implementation still has only simple institution/office structures and direct commands. It does not yet contain the full Mission Control department/authority/automation/preset system.
+- The reported Claude laptop duty-allocation experiment is not represented in the inspected main source. Main's `Population.labour()` still routes engineers to maintenance and other workers to growing; the reported 15-suite and 42-day results remain historical claims until their branch/commit and raw logs are available.
+- Main's station economy is the existing food/water/spares stock model with equipment wear, maintenance, greenhouse production, water recycling and resupply. The generalized resource ledger/network contracts remain future implementation work.
+
+### Updated execution order
+
+1. Finish 0.4.0 benchmark tooling, N100/Windows performance evidence, AC16 walkthrough, architectural validation and final owner review.
+2. Build the 0.5.0 playable station loop from an unfinished foundation through construction, resource pressure, a spatial crisis and recovery.
+3. Implement shared resource/network accounting, construction/commissioning and equipment reliability as integrated vertical slices.
+4. Integrate crew duties, skills and institutional capacity so maintenance, food, construction and research compete for real labour.
+5. Implement Mission Control incrementally, beginning with the living operational picture and decision queue, then incident coordination, institutional relationships/learning, personnel development, governance and strategy.
+6. Validate the complete survival-to-development loop before expanding population and multiple habitats.
+
+The ChatGPT session has GitHub API access but no checked-out source tree or executable Godot runtime. It has not run Godot, performed an N100/Windows GPU benchmark or modified simulation source. PR CI is remote automated evidence, not target-hardware evidence. Claude's local environment or a machine with Godot must perform local benchmarks and demonstrations, and report only evidence actually produced. This limitation does not reduce the owner's authorization.
