@@ -56,8 +56,8 @@ Specification: docs/milestones/0.4.0_SPEC.md. Scope: Session boundary, read mode
 |---|---|---|
 | Specification | **Accepted** (2026-12-10) | 0.4.0_SPEC.md; owner decisions O1–O11 |
 | Implementation authorization | **Approved** (2026-12-10; confirmed 2026-12-17) | Owner authorized the full defined milestone programme; former step-1 review stop is cleared |
-| Steps 1–7 source presence | **Observed on main; requires fresh verification** | Session/read models; SaveStore; lunar founding and layouts; app shell/overview; room kit/interiors; crew figures/follow; inspectors/cues/audio and corresponding headless suites are present in the inspected source at 981c5f3 |
-| AC1–AC13 regression/integration | **Historical CI passed on 2026-12-11** | Run 48737091261 for 981c5f3: Linux x86-64 full Godot suite and JS reference checks passed; Windows and Linux ARM64 determinism jobs passed their configured primitives/differential/architecture suites. macOS was skipped. Fresh CI is required after further changes. |
+| Steps 1–7 source presence | **Observed on main; regression-tested** | Session/read models; SaveStore; lunar founding and layouts; app shell/overview; room kit/interiors; crew figures/follow; inspectors/cues/audio and corresponding headless suites are present at 981c5f3. Source tree is unchanged on PR #2. |
+| AC1–AC13 regression/integration | **CI passed on 2026-12-17** | Run 50104256814 for PR #2 head `e97de10944b1bc14840d0a5d3e878c60f58f0727`: Linux x86-64 full Godot headless suite, JavaScript reference checks, Windows and Linux ARM64 determinism jobs passed; macOS was skipped (manual-only). PR #2 is documentation-only, so the simulation source matches main commit `981c5f3`. Fresh CI is required after subsequent source changes. |
 | AC14–AC15 benchmarks | **Not complete** | tools/bench.sh and docs/reports/PERFORMANCE.md were not present on main at inspection. Need reproducible simulation and rendering benchmarks, machine metadata and raw results. |
 | AC16 owner walkthrough | **Pending** | Prepare the exact build, scenario and step-by-step walkthrough; owner must perform the final usability demonstration. |
 | Architectural validation | **Pending** | Review actual implementation against accepted ADR-0011 to ADR-0013 and applicable ADR-0014 requirements; record any deviations and evidence. |
@@ -66,7 +66,7 @@ Specification: docs/milestones/0.4.0_SPEC.md. Scope: Session boundary, read mode
 
 ### 0.4.0 immediate completion tasks
 
-1. Reconcile current main, PR #2, ADR index/files and source ancestry.
+1. Reconciliation completed 2026-12-17: main is `981c5f3`; PR #2 is a 10-commit documentation-only draft at `e97de10`, 0 behind main, with successful CI. ADR-0011–0014 are present; the execution pack's ADR-0015 reference does not match the current repository tree and remains unresolved.
 2. Re-run the complete Godot suite and JavaScript reference checks on the verified base.
 3. Implement a trustworthy benchmark workflow for simulation scaling, save/load and rendering. Per-phase timing must not introduce wall-clock calls or nondeterminism into simulation state; document the instrumentation design and test it.
 4. Produce docs/reports/PERFORMANCE.md with raw measurements, CPU/GPU, RAM, OS, Godot version, renderer, resolution, crew count, simulation speed, warm-up, sample count and method.
