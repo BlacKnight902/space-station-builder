@@ -255,7 +255,7 @@ Read-only inspection of main established:
 A subsequent read-only reconciliation established:
 
 - Canonical GitHub `main` remains at `981c5f3fa23eb614c960b48b7df63855bb413faa`. The only listed branches are `main` and `docs/base-game-systems-architecture`.
-- PR #2 remains open and draft. Its branch head at the time of this update is `b3d1b1a9b87fcda269832a995382a05515eafad7`, 18 commits ahead and 0 behind main, with 11 changed files. The compare confirms the PR is documentation-only; no simulation source, save format or JavaScript reference changes are included.
+- PR #2 remains open and draft, documentation-only, and was 0 commits behind main at the last comparison. Use the live pull request for its current head SHA, commit count and review status. The compare confirms the PR is documentation-only; no simulation source, save format or JavaScript reference changes are included.
 - PR CI run [50104256814](https://github.com/BlacKnight902/space-station-builder/actions/runs/50104256814) completed successfully: Linux x86-64 Godot headless suite, JavaScript reference checks, Windows determinism and Linux ARM64 determinism passed. macOS was skipped by its manual-only configuration. This is fresh CI for the same simulation source as main, not a GPU benchmark or owner walkthrough.
 - The PR branch's `docs/MILESTONES.md` records the 17 December authorization correctly. Main's milestone register remains stale until the documentation PR is reviewed and merged.
 - The 0.4.0 specification now preserves its original authorization history and adds a 17 December owner update clearing the former step-1 review stop; scope, acceptance criteria and final review gates are unchanged.
