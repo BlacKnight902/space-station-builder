@@ -1,6 +1,6 @@
 # ADR-0012: Spatial model, with places, layouts and geometry kept apart
 
-**Status:** **Accepted** (owner, 2026-12-10, decision O6) · not yet implemented.
+**Status:** **Accepted** (owner, 2026-12-10, decision O6). The 0.4.0 presentation-layout implementation and headless layout tests are present at main commit `981c5f3`; the regression suite passed in CI run `50104256814` on a documentation-only branch with the same simulation source. Final architectural validation and 0.4.0 milestone acceptance remain pending.
 
 ## Context
 The simulation's space is a graph:
