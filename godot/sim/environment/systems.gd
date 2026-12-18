@@ -240,12 +240,15 @@ static func apply_work_result(env: Dictionary, result: Dictionary, f: Dictionary
 	e.maintainedAt = f.tick
 	if physical.get("spare_used", false):
 		_set_state(e, f, "repaired", [e.event] if e.event != null else [], {"spareUsed": true})
+	var result_causes: Array = result.get("causes", []).duplicate()
+	if physical.get("spare_used", false) and e.event != null:
+		result_causes.append(e.event)
 	var result_event_type := "work.result.blocked" if result.get("outcome", "") == "blocked" else ("work.task.verified" if physical.get("verified", false) else "work.result.committed")
 	var event_id := EventLog.emit(f, {
 		"type": result_event_type,
 		"place": e.place,
 		"subjects": [result.get("worker_id", "")],
-		"causes": result.get("causes", []).duplicate(),
+		"causes": result_causes,
 		"truth": {
 			"result": result.get("id", ""),
 			"task": result.get("task_id", ""),
