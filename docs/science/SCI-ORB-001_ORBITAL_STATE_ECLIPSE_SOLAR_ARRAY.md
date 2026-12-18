@@ -189,7 +189,8 @@ Synthetic tests establish implementation correctness against the equations, not 
 
 **Specified:** yes, for this model boundary.  
 **Reference implementation:** present in test-only reference code for orbital propagation/eclipse/irradiance geometry. **Production implementation:** integer-only solar-array conversion from already incident irradiance is present in `godot/sim/environment/solar_power.gd`; orbital propagation/eclipse is not yet authoritative production state.  
-**Verified:** pending Godot CI.  
+**Reference oracle:** `godot/tests/reference/orbital_illumination_reference.gd`; tests: `godot/tests/suites/test_orbital_illumination.gd`. Production conversion: `godot/sim/environment/solar_power.gd`; tests: `godot/tests/suites/test_solar_power.gd`.  
+**Verified:** pending latest Godot CI.  
 **Scientifically validated:** no; independent reference-case validation remains open.  
 **Owner-accepted:** no new scientific model acceptance is claimed by this implementation branch.  
 **Next dependency:** SCI-THM-001 thermal model and SCI-PWR-001 electrical bus/storage model before claiming the full orbital-light-to-habitat-service chain.
