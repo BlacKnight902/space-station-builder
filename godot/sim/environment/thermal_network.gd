@@ -81,6 +81,8 @@ static func step(nodes: Dictionary, edges: Dictionary, delta_seconds: int) -> Di
 		if area > 0 and emissivity > 0 and view_factor > 0 and temperature > 1000:
 			conductance = maxi(0, radiation - radiation_power_mw(node, temperature - 1000))
 		total_conductance[id] = conductance
+	var edge_ids: Array = edges.keys()
+	edge_ids.sort()
 	for edge_id in edge_ids:
 		var edge: Dictionary = edges[edge_id]
 		var a = edge.get("a")
@@ -90,8 +92,6 @@ static func step(nodes: Dictionary, edges: Dictionary, delta_seconds: int) -> Di
 			return _failure("invalid-thermal-edge:" + str(edge_id))
 		total_conductance[a] = int(total_conductance[a]) + conductance
 		total_conductance[b] = int(total_conductance[b]) + conductance
-	var edge_ids: Array = edges.keys()
-	edge_ids.sort()
 	for edge_id in edge_ids:
 		var edge: Dictionary = edges[edge_id]
 		var a = edge.a
