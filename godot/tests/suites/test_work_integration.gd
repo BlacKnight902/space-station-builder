@@ -25,11 +25,12 @@ func _spare_recovery(t) -> void:
 	var world := World.create("work-spare-recovery", founding)
 	world.environment.systems.equipment.recycler.condition = 0
 	world.environment.systems.equipment.recycler.state = "failed"
+	var work_place := String(world.environment.systems.equipment.recycler.place)
 	for id in world.civilization.persons:
 		var person: Dictionary = world.civilization.persons[id]
 		if person.role == "engineer":
-			person.location = "work-eng"
-			person.activity = {"kind": "work", "place": "work-eng", "since": 0}
+			person.location = work_place
+			person.activity = {"kind": "work", "place": work_place, "since": 0}
 			person.decideAt = 1000
 	world.foundation.tick = 499
 	World.tick(world)
@@ -71,6 +72,7 @@ func _tool_recovery(t) -> void:
 	var world := World.create("work-tool-recovery", founding)
 	world.environment.systems.equipment.recycler.condition = 800
 	world.environment.systems.equipment.recycler.state = "ok"
+	var work_place := String(world.environment.systems.equipment.recycler.place)
 	for id in world.civilization.persons:
 		var person: Dictionary = world.civilization.persons[id]
 		if person.role == "engineer":
