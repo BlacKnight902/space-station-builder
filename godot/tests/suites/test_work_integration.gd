@@ -52,8 +52,14 @@ func run(t) -> void:
 	var accepted_assignment_id := String(task.assignment_id)
 	t.eq(world.civilization.workAssignments[accepted_assignment_id].authorized_by, "player", "assignment records player authority")
 
-	t.begin("Environment proposal and World commit")
-	for i in 3:
+	t.begin("Environment proposal, interruption, resumption and World commit")
+	world.civilization.persons[worker_id].freezeUntil = 453
+	World.tick(world)
+	t.eq(task.state, "interrupted", "temporary worker unavailability interrupts the assignment")
+	world.civilization.persons[worker_id].freezeUntil = 0
+	World.tick(world)
+	t.eq(task.state, "in_progress", "the same assignment resumes when the worker is available")
+	for i in 2:
 		World.tick(world)
 	t.eq(task.state, "completed", "maintenance task completes at its physical target")
 	t.eq(int(world.environment.systems.equipment.recycler.condition), 801, "validated physical result restores the equipment condition")
