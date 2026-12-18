@@ -1,0 +1,137 @@
+## World-owned work lifecycle coordination.
+## Tasks are persisted beside station systems; Civilization owns offers and
+## assignments; Environment commits only validated physical result payloads.
+extends RefCounted
+
+const Ids = preload("res://sim/foundation/ids.gd")
+const EventLog = preload("res://sim/history/event_log.gd")
+const Work = preload("res://sim/contracts/work.gd")
+const Snapshot = preload("res://sim/contracts/snapshot.gd")
+const Env = preload("res://sim/environment/environment.gd")
+const Civilization = preload("res://sim/civilization/civilization.gd")
+
+
+static func enabled(env: Dictionary) -> bool:
+	return env.has("systems") and env.systems.has("work")
+
+
+## Create one task per migrated equipment unit once it reaches its maintenance
+## trigger. A task remains open until accepted work restores the configured margin.
+static func refresh_tasks(env: Dictionary, f: Dictionary) -> void:
+	if not enabled(env):
+		return
+	var work: Dictionary = env.systems.work
+	var equipment_ids: Array = work.get("migrated_equipment", []).duplicate()
+	equipment_ids.sort()
+	for equipment_id in equipment_ids:
+		var equipment = env.systems.equipment.get(equipment_id, null)
+		if equipment == null:
+			continue
+		var active := false
+		for task_id in work.tasks:
+			var existing: Dictionary = work.tasks[task_id]
+			if existing.get("equipment_id", "") == equipment_id and existing.get("state", "") not in ["completed", "cancelled", "failed"]:
+				active = true
+				break
+		if active or int(equipment.condition) > int(work.get("trigger_condition", 800)):
+			continue
+		var task_id := Ids.mint(f, "T")
+		var causes := [equipment.event] if equipment.event != null else []
+		var event_id := EventLog.emit(f, {
+			"type": "work.task.created",
+			"place": equipment.place,
+			"causes": causes,
+			"truth": {"task": task_id, "equipment": equipment_id, "condition": equipment.condition, "targetCondition": mini(1000, int(equipment.condition) + int(work.get("repair_margin", 50)))},
+		})
+		work.tasks[task_id] = {
+			"id": task_id,
+			"revision": 1,
+			"state": "open",
+			"assignment_id": null,
+			"equipment_id": equipment_id,
+			"location": equipment.place,
+			"target": {
+				"kind": "equipment-maintenance",
+				"equipment_id": equipment_id,
+				"required_capability": "maintenance",
+				"target_condition": mini(1000, int(equipment.condition) + int(work.get("repair_margin", 50))),
+			},
+			"progress": 0,
+			"applied_results": [],
+			"causes": [event_id],
+			"created_tick": f.tick,
+		}
+
+
+## Stable, immutable task view for Civilization and Environment.
+static func task_snapshots(env: Dictionary) -> Array:
+	var out := []
+	if not enabled(env):
+		return Snapshot.frozen(out)
+	var ids: Array = env.systems.work.tasks.keys()
+	ids.sort()
+	for id in ids:
+		var task: Dictionary = env.systems.work.tasks[id]
+		if task.get("state", "") not in ["completed", "cancelled", "failed"]:
+			out.append(task)
+	return Snapshot.frozen(out)
+
+
+## Validate, order and commit each physical result exactly once.
+static func commit_results(env: Dictionary, civ: Dictionary, proposals: Array, f: Dictionary) -> Array:
+	var ordered := proposals.duplicate(true)
+	ordered.sort_custom(Work.result_order)
+	var committed := []
+	for result in ordered:
+		var task = env.systems.work.tasks.get(result.get("task_id", ""), null)
+		var assignment = civ.get("workAssignments", {}).get(result.get("assignment_id", ""), null)
+		if task == null or assignment == null:
+			continue
+		var validation := Work.validate_result(result, assignment, task, f.tick)
+		if not validation.ok:
+			continue
+		var event_id = Env.commit_work_result(env, result, f)
+		if event_id == null:
+			continue
+		task.progress = int(result.physical.get("progress_remainder", 0))
+		task.applied_results.append(String(result.id))
+		task.revision = int(task.revision) + 1
+		if result.outcome == "completed":
+			task.state = "completed"
+			task.assignment_id = null
+			Civilization.update_assignment(civ, String(assignment.id), int(task.revision), "completed")
+		else:
+			task.state = "in_progress"
+			Civilization.update_assignment(civ, String(assignment.id), int(task.revision), "in_progress")
+		Civilization.apply_work_result(civ, result, String(event_id))
+		committed.append(String(result.id))
+	return committed
+
+
+## Read model for Mission Control and presentation. It exposes work state, not
+## the private person records behind worker snapshots.
+static func summary(env: Dictionary, civ: Dictionary) -> Dictionary:
+	var tasks := []
+	var offers := []
+	if enabled(env):
+		var task_ids: Array = env.systems.work.tasks.keys()
+		task_ids.sort()
+		for id in task_ids:
+			var task: Dictionary = env.systems.work.tasks[id]
+			tasks.append({
+				"id": task.id,
+				"state": task.state,
+				"equipment_id": task.equipment_id,
+				"location": task.location,
+				"target_condition": task.target.target_condition,
+				"progress": task.progress,
+				"assignment_id": task.assignment_id,
+				"created_tick": task.created_tick,
+			})
+	if civ.has("workOffers"):
+		var offer_ids: Array = civ.workOffers.keys()
+		offer_ids.sort()
+		for id in offer_ids:
+			var offer: Dictionary = civ.workOffers[id]
+			offers.append(offer.duplicate(true))
+	return {"tasks": tasks, "offers": offers}
