@@ -19,7 +19,7 @@ static func step(batch: Dictionary, potential_growth_mg: int, profile: Dictionar
 	var nutrient_ratios: Dictionary = profile.get("nutrient_requirement_permille", {})
 	if biomass < 0 or biomass > MAX_MASS_MG or co2 < 0 or co2 > MAX_CO2_UMOL or water < 0 or water > MAX_MASS_MG:
 		return {"ok": false, "reason": "invalid-batch-inventory"}
-	if carbon_fraction <= 0 or carbon_fraction > 1000 or water_ratio < 0:
+	if carbon_fraction <= 0 or carbon_fraction > 1000 or water_ratio < 0 or water_ratio > 1000000:
 		return {"ok": false, "reason": "invalid-crop-profile"}
 	var growth := potential_growth_mg
 	var co2_limited := int((co2 * 12) / carbon_fraction)
@@ -27,11 +27,15 @@ static func step(batch: Dictionary, potential_growth_mg: int, profile: Dictionar
 	if water_ratio > 0:
 		growth = mini(growth, int(water / water_ratio))
 	for nutrient_id in nutrient_ratios:
+		if typeof(nutrient_ratios[nutrient_id]) != TYPE_INT or typeof(nutrients.get(nutrient_id, 0)) != TYPE_INT:
+			return {"ok": false, "reason": "non-integer-nutrient-state"}
 		var ratio: int = int(nutrient_ratios[nutrient_id])
-		if ratio < 0 or ratio > 1000000 or int(nutrients.get(nutrient_id, 0)) < 0:
+		if ratio < 0 or ratio > 1000000 or int(nutrients.get(nutrient_id, 0)) < 0 or int(nutrients.get(nutrient_id, 0)) > MAX_MASS_MG:
 			return {"ok": false, "reason": "invalid-nutrient-profile-or-inventory"}
 		if ratio > 0:
 			growth = mini(growth, int((int(nutrients.get(nutrient_id, 0)) * 1000) / ratio))
+	if biomass + growth > MAX_MASS_MG:
+		return {"ok": false, "reason": "biomass-overflow"}
 	var co2_used := int((growth * carbon_fraction + 11) / 12)
 	var water_used := growth * water_ratio
 	var nutrient_used := {}
