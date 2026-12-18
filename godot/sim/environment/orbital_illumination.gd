@@ -38,13 +38,19 @@ static func evaluate(input: Dictionary) -> Dictionary:
 	if position.is_empty() or sun_raw.is_empty() or normal_raw.is_empty():
 		return _error("vectors-must-be-three-integers")
 
+	for key in ["body_radius_m", "sun_distance_m", "solar_radius_ratio_ppm", "array_area_m2", "array_efficiency_permille"]:
+		if typeof(input[key]) != TYPE_INT:
+			return _error("scalar-inputs-must-be-integers")
 	var body_radius := int(input.body_radius_m)
 	var sun_distance := int(input.sun_distance_m)
 	var solar_ratio := int(input.solar_radius_ratio_ppm)
 	var area := int(input.array_area_m2)
 	var efficiency := int(input.array_efficiency_permille)
-	if body_radius <= 0:
-		return _error("invalid-body-radius")
+	if body_radius <= 0 or body_radius > 100000000:
+		return _error("body-radius-outside-envelope")
+	for component in position:
+		if absi(component) > 100000000:
+			return _error("station-position-outside-envelope")
 	if sun_distance < MIN_SUN_DISTANCE_M or sun_distance > MAX_SUN_DISTANCE_M:
 		return _error("sun-distance-outside-0.1-to-10-au-envelope")
 	if solar_ratio <= 0 or solar_ratio > 100000:
