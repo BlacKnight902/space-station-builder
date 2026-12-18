@@ -185,7 +185,8 @@ static func assign_work(civ: Dictionary, offer_id: String, task: Dictionary, wor
 		civ["workAssignments"] = {}
 	civ.workAssignments[assignment_id] = assignment
 	for other_offer_id in civ.workOffers.keys():
-		if civ.workOffers[other_offer_id].get("worker_id", "") == worker.get("id", ""):
+		var other_offer: Dictionary = civ.workOffers[other_offer_id]
+		if other_offer.get("worker_id", "") == worker.get("id", "") or other_offer.get("task_id", "") == task.get("id", ""):
 			civ.workOffers.erase(other_offer_id)
 	return {"ok": true, "assignment": assignment.duplicate(true)}
 
