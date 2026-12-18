@@ -26,7 +26,7 @@ The science-model PRs remain separate and unintegrated. Their isolated kernels a
 - Export presets for Linux/X11 x86_64 and Windows Desktop x86_64.
 - Checksum-verified Godot 4.7.2 desktop release-template installer.
 - CI export pipeline that imports the project, runs the full Godot regression suite, exports both platforms, validates the Linux startup and checks the Windows PE executable/PCK.
-- Platform ZIP packages with a build manifest, README and SHA-256 checksums.
+- Platform ZIP packages with a build manifest, README, owner walkthrough checklist and SHA-256 checksums.
 - The actual lunar founding scenario now enables work exchange for the water recycler only, with maintenance kits stocked. Power and CO₂ scrubber retain their existing aggregate maintenance path.
 - Mission Control presents eligible work offers as authorization orders. The equipment inspector displays task state, target condition and blockers.
 - A focused integration suite verifies the actual lunar scenario: engineer routing to the recycler post, offer visibility, player authorization and physical work history.
@@ -45,7 +45,7 @@ mkdir -p build/linux build/windows
 "$GODOT" --headless --path godot --export-release "Windows Desktop" "$PWD/build/windows/SpaceStationBuilder.exe"
 ```
 
-The canonical CI workflow is `.github/workflows/ci.yml`; the export job is gated to this playtest-candidate pull request. It downloads and verifies official Godot artifacts, then caches only the required platform release templates. It does not publish a GitHub Release.
+The canonical CI workflow is `.github/workflows/ci.yml`; the export job is gated to the first-playtest-candidate pull request. It downloads and verifies official Godot artifacts, then caches only the required platform release templates. It validates the SHA-256 manifests and ZIP archives, and includes the owner walkthrough in both packages. It does not publish a GitHub Release.
 
 ## Build acceptance gates
 
