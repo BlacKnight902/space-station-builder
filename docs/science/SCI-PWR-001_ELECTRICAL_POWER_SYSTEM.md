@@ -28,7 +28,7 @@ External Environment supplies orbital/illumination boundary data. SCI-ORB-001's 
 - Battery stored energy: J, plus state-of-charge fraction or integer permille.
 - Time: simulation seconds for energy integration; any one-minute World tick must be represented as exactly 60 s in this model.
 - Efficiency and availability are dimensionless [0,1].
-- All power/energy terms must be signed or explicitly typed as input, output, storage, loss or unmet demand.
+- All power/energy terms must be signed or explicitly typed as input, output, storage, loss or unmet demand. Integer conversion routines retain fractional remainders across steps; rounding residuals are part of the energy ledger.
 
 ## 4. Physical model
 
