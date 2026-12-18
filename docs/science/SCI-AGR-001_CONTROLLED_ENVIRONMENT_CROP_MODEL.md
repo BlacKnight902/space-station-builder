@@ -73,4 +73,6 @@ Validation: reproduce independent controlled-environment crop datasets for selec
 
 ## 9. Status
 
+A pure resource-balance kernel now limits a supplied calibrated potential-growth value by available CO₂, water and nutrients using integer mass accounting. It does not yet calculate potential growth from light/temperature/atmosphere response curves, photosynthetic O₂ output, crop stage, edible yield or nutritional quality, and is not integrated into station state.
+
 Specified at model-contract level. Existing grow timer/harvest logic remains a gameplay abstraction and is not scientifically validated.
