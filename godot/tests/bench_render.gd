@@ -25,7 +25,7 @@ func _run() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 
-	var main: Node = MainScene.instantiate()
+	var main: Variant = MainScene.instantiate()
 	root.add_child(main)
 	await process_frame
 	await process_frame
@@ -56,7 +56,7 @@ func _run() -> void:
 	main.open_room(place_id)
 	await process_frame
 	var first_transition_ms := float(Time.get_ticks_usec() - transition_started) / 1000.0
-	var room: Node3D = main.room_views[place_id]
+	var room: Variant = main.room_views[place_id]
 	var actual_occupants := int(main.rooms[place_id].occupants.size())
 	var eight_frames: Dictionary = await _sample_room(room, 8, warmup_frames, sample_frames, false)
 	eight_frames["actual_simulated_occupants"] = actual_occupants
@@ -120,7 +120,7 @@ func _run() -> void:
 	quit(0)
 
 
-func _sample_room(room: Node3D, figure_count: int, warmup_frames: int, sample_frames: int, synthetic: bool) -> Dictionary:
+func _sample_room(room: Variant, figure_count: int, warmup_frames: int, sample_frames: int, synthetic: bool) -> Dictionary:
 	if synthetic:
 		_clear_figures(room)
 		_add_figures(room, figure_count)
@@ -135,7 +135,7 @@ func _sample_room(room: Node3D, figure_count: int, warmup_frames: int, sample_fr
 	return sample
 
 
-func _clear_figures(room: Node3D) -> void:
+func _clear_figures(room: Variant) -> void:
 	var ids: Array = room.figures.keys()
 	for id in ids:
 		var figure: Node = room.figures[id]
@@ -143,7 +143,7 @@ func _clear_figures(room: Node3D) -> void:
 	room.figures.clear()
 
 
-func _add_figures(room: Node3D, count: int) -> void:
+func _add_figures(room: Variant, count: int) -> void:
 	for index in count:
 		var id := "BENCH-%03d" % index
 		var figure = CrewFigure.new()
