@@ -3,7 +3,6 @@
 ## It emits proposals only: it never mutates equipment, people, tasks or history.
 extends RefCounted
 
-const Snapshot = preload("res://sim/contracts/snapshot.gd")
 
 const MAINTENANCE_EFFORT_PER_CONDITION := 16
 
@@ -12,6 +11,32 @@ static func _assignment_order(a: Dictionary, b: Dictionary) -> bool:
 	if String(a.get("task_id", "")) != String(b.get("task_id", "")):
 		return String(a.get("task_id", "")) < String(b.get("task_id", ""))
 	return String(a.get("id", "")) < String(b.get("id", ""))
+
+
+## Environment owns its output freezing so it does not depend on the
+## shared contract/World validation layer.
+static func _freeze_value(value: Variant) -> Variant:
+	if typeof(value) == TYPE_DICTIONARY:
+		var frozen: Dictionary = {}
+		for key in value:
+			frozen[key] = _freeze_value(value[key])
+		frozen.make_read_only()
+		return frozen
+	if typeof(value) == TYPE_ARRAY:
+		var frozen_array: Array = []
+		for item in value:
+			frozen_array.append(_freeze_value(item))
+		frozen_array.make_read_only()
+		return frozen_array
+	return value
+
+
+static func _freeze_results(items: Array) -> Array:
+	var frozen: Array = []
+	for item in items:
+		frozen.append(_freeze_value(item))
+	frozen.make_read_only()
+	return frozen
 
 
 ## Returns frozen result proposals for the current tick.
@@ -134,4 +159,4 @@ static func execute(physical: Dictionary, tasks: Array, workers: Array, assignme
 			"causes": task.get("causes", []).duplicate(),
 		})
 		proposed_tasks[task_id] = true
-	return Snapshot.frozen(proposals)
+	return _freeze_results(proposals)
