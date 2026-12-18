@@ -166,4 +166,18 @@ static func summary(env: Dictionary, civ: Dictionary) -> Dictionary:
 		for id in offer_ids:
 			var offer: Dictionary = civ.workOffers[id]
 			offers.append(offer.duplicate(true))
-	return {"tasks": tasks, "offers": offers}
+	var assignments := []
+	if civ.has("workAssignments"):
+		var assignment_ids: Array = civ.workAssignments.keys()
+		assignment_ids.sort()
+		for id in assignment_ids:
+			var assignment: Dictionary = civ.workAssignments[id]
+			assignments.append({
+				"id": assignment.id,
+				"task_id": assignment.task_id,
+				"worker_id": assignment.worker_id,
+				"state": assignment.state,
+				"authorized_by": assignment.authorized_by,
+				"assigned_tick": assignment.assigned_tick,
+			})
+	return {"tasks": tasks, "offers": offers, "assignments": assignments}
