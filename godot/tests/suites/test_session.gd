@@ -190,7 +190,33 @@ func run(t) -> void:
 		if al.kind == "breach" and al.event != null:
 			breach = true
 	t.check(breach, "the breach shows as an alert carrying its event id")
+
+	t.begin("optional profiling never changes simulation state")
+	var plain_world := World.create("profile-invariance", Scenarios.founding(STATION))
+	var profiled_world := World.create("profile-invariance", Scenarios.founding(STATION))
+	var profile := {"enabled": true, "phases_usec": {}, "phase_started_usec": {}, "ticks": 0}
+	profile["observer"] = Callable(self, "_profile_phase")
+	for i in 100:
+		World.tick(plain_world)
+		World.tick(profiled_world, profile)
+	t.eq(World.full_hash(profiled_world), World.full_hash(plain_world), "profiling does not alter deterministic world state")
+	t.eq(profile["ticks"], 100, "profiler records every tick")
+	t.check(profile["phases_usec"].has("commands") and profile["phases_usec"].has("environment_step") and profile["phases_usec"].has("civilization_step") and profile["phases_usec"].has("total"), "profiler records per-phase and total timings")
 	completed = true
+
+
+func _profile_phase(profile: Dictionary, phase: String, starting: bool) -> void:
+	if phase == "total" and starting:
+		profile["ticks"] = int(profile.get("ticks", 0)) + 1
+	var started_times: Dictionary = profile.get("phase_started_usec", {})
+	var phases: Dictionary = profile.get("phases_usec", {})
+	if starting:
+		started_times[phase] = Time.get_ticks_usec()
+		profile["phase_started_usec"] = started_times
+	else:
+		var started := int(started_times.get(phase, Time.get_ticks_usec()))
+		phases[phase] = int(phases.get(phase, 0)) + Time.get_ticks_usec() - started
+		profile["phases_usec"] = phases
 
 
 func _replayed(founding: String, seed_text: String, at: int, order: Array) -> Dictionary:
