@@ -45,7 +45,8 @@ func run(t) -> void:
 	var task: Dictionary = world.environment.systems.work.tasks[task_id]
 	t.eq(task.state, "in_progress", "authorized assignment starts physical work")
 	t.check(task.assignment_id != null, "task stores the accepted assignment")
-	t.eq(world.civilization.workAssignments[task.assignment_id].authorized_by, "player", "assignment records player authority")
+	var accepted_assignment_id := String(task.assignment_id)
+	t.eq(world.civilization.workAssignments[accepted_assignment_id].authorized_by, "player", "assignment records player authority")
 
 	t.begin("Environment proposal and World commit")
 	for i in 3:
@@ -60,7 +61,7 @@ func run(t) -> void:
 	t.begin("duplicate result cannot apply twice")
 	var condition_before := int(world.environment.systems.equipment.recycler.condition)
 	var history_before := person.workHistory.size()
-	var assignment_id := String(task.assignment_id if task.assignment_id != null else "")
+	var assignment_id := accepted_assignment_id
 	var duplicate := {
 		"id": String(task.applied_results.back()),
 		"assignment_id": assignment_id,
@@ -73,8 +74,7 @@ func run(t) -> void:
 		"physical": {"equipment_id": "recycler", "condition_delta": 1, "progress_remainder": 0},
 		"causes": [],
 	}
-	if assignment_id != "":
-		WorkCoordinator.commit_results(world.environment, world.civilization, [duplicate], world.foundation)
+	WorkCoordinator.commit_results(world.environment, world.civilization, [duplicate], world.foundation)
 	t.eq(int(world.environment.systems.equipment.recycler.condition), condition_before, "duplicate commit leaves physical condition unchanged")
 	t.eq(person.workHistory.size(), history_before, "duplicate commit leaves person history unchanged")
 
