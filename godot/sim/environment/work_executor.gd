@@ -59,6 +59,23 @@ static func execute(physical: Dictionary, tasks: Array, workers: Array, assignme
 			continue
 		if String(target.get("kind", "")) != "equipment-maintenance" or String(equipment.get("state", "")) == "failed":
 			continue
+		var target_condition := int(target.get("target_condition", 1000))
+		if task.get("state", "") == "partial" and int(equipment.get("condition", 0)) >= target_condition and String(equipment.get("state", "")) == "ok":
+			var verification_id := "R:%s:%s:%d" % [task_id, String(assignment.id), tick]
+			proposals.append({
+				"id": verification_id,
+				"assignment_id": String(assignment.id),
+				"task_id": task_id,
+				"worker_id": worker_id,
+				"tick": tick,
+				"outcome": "completed",
+				"effort": 0,
+				"progress_delta": 0,
+				"physical": {"kind": "equipment-maintenance", "equipment_id": equipment_id, "condition_delta": 0, "progress_remainder": progress, "verified": true},
+				"causes": task.get("causes", []).duplicate(),
+			})
+			proposed_tasks[task_id] = true
+			continue
 		var capacity := int(worker.get("effort_capacity", 0))
 		var limit := int(assignment.get("effort_limit", 0))
 		var progress := int(task.get("progress", 0))
@@ -69,7 +86,7 @@ static func execute(physical: Dictionary, tasks: Array, workers: Array, assignme
 		var condition_delta := total_effort / MAINTENANCE_EFFORT_PER_CONDITION
 		var progress_remainder := total_effort % MAINTENANCE_EFFORT_PER_CONDITION
 		var target_condition := int(target.get("target_condition", 1000))
-		var outcome := "completed" if int(equipment.get("condition", 0)) + condition_delta >= target_condition else "progress"
+		var outcome := "partial" if int(equipment.get("condition", 0)) + condition_delta >= target_condition else "progress"
 		var result_id := "R:%s:%s:%d" % [task_id, String(assignment.id), tick]
 		proposals.append({
 			"id": result_id,
