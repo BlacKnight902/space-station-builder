@@ -1,6 +1,6 @@
 # SCI-ORB-001 — Orbital State, Eclipse and Solar-Array Input Model
 
-**Status:** Specified for implementation on branch `science/orbital-illumination-v1` · 18 December 2026  
+**Status:** Scientific model specified; independent floating-point reference implementation added under `godot/tests/reference/` · 18 December 2026  
 **Evidence class:** E1 for the two-body equations and measured solar irradiance; E2 for the eclipse-overlap and spacecraft power/thermal engineering methods; model-specific calibration remains open.  
 **Owner:** Environment, with World supplying simulation time and the external celestial ephemeris boundary.  
 **Scope:** Base-game orbital environment model for a station in a bound elliptic orbit around one central body, finite-disc occultation by that central body, incident solar irradiance, and solar-array electrical output.  
@@ -73,7 +73,7 @@ a\sqrt{1-e^2}\sin E\\
 \end{bmatrix}
 ]
 
-Rotate perifocal coordinates to BCI with the conventional (R_3(\Omega)R_1(i)R_3(\omega)) transformation. The implementation uses a bounded Newton solve and rejects non-convergence rather than publishing an invalid state.
+Rotate perifocal coordinates to BCI with the conventional (R_3(\Omega)R_1(i)R_3(\omega)) transformation. The reference implementation uses a bounded Newton solve and rejects non-convergence rather than publishing an invalid state. It is deliberately outside authoritative `sim/` code because the accepted simulation architecture prohibits floating-point/trigonometric calculations in authoritative state. Production integration requires a deterministic fixed-point implementation or an explicitly approved, separately validated boundary-data strategy.
 
 **Applicability:** bound elliptic two-body motion over the interval where neglected perturbations remain below the scenario's required position/illumination error. The model does not include J2/oblateness, third-body gravity, drag, solar-radiation pressure, thrust, attitude dynamics, relativistic corrections or orbit determination uncertainty. These are explicit omissions, not hidden accuracy claims. For a low orbit around an oblate body, propagation error accumulates; use a qualified ephemeris or a higher-order propagator when the scenario's forecast horizon or accuracy requirement demands it.
 
@@ -141,7 +141,7 @@ Invalid inputs (non-positive (\mu), non-positive semi-major axis, non-elliptic e
 - Stable arithmetic order and no engine random calls.
 - Double-precision scalar calculations as provided by Godot's GDScript float implementation.
 - Tests compare against analytical/independent reference values with documented tolerances; do not require bit-identical transcendental results across architectures.
-- This model is not yet admitted into authoritative World state. Integration requires a separate deterministic cross-platform test and an ADR if its floating-point state would alter existing reference hashes or save contracts.
+- This reference model is not admitted into authoritative World state. The production model must obey the repository's integer/fixed-point and deterministic simulation rules. Do not copy this floating-point oracle into `sim/`.
 
 ## 9. Validation and acceptance cases
 
@@ -188,7 +188,7 @@ Synthetic tests establish implementation correctness against the equations, not 
 ## 12. Status
 
 **Specified:** yes, for this model boundary.  
-**Implemented:** pending code review and test execution.  
+**Reference implementation:** present in test-only reference code; production simulation implementation: not yet implemented.  
 **Verified:** pending Godot CI.  
 **Scientifically validated:** no; independent reference-case validation remains open.  
 **Owner-accepted:** no new scientific model acceptance is claimed by this implementation branch.  
