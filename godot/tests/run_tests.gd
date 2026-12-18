@@ -29,6 +29,8 @@ const SUITES := {
 	"observation_model": "res://tests/suites/test_observation_model.gd",
 	"communications_model": "res://tests/suites/test_communications_model.gd",
 	"manufacturing_model": "res://tests/suites/test_manufacturing_model.gd",
+	"crop_resource_model": "res://tests/suites/test_crop_resource_model.gd",
+	"exposure_model": "res://tests/suites/test_exposure_model.gd",
 }
 
 
