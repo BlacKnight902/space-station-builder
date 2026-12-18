@@ -12,6 +12,9 @@ func run(t) -> void:
 	t.begin("task lifecycle")
 	t.check(Work.can_transition("open", "offered"), "open task can be offered")
 	t.check(Work.can_transition("in_progress", "interrupted"), "active task can be interrupted")
+	t.check(Work.can_transition("in_progress", "open"), "task can be released for reassignment")
+	t.check(Work.can_transition("interrupted", "open"), "interrupted task can be released when its worker leaves")
+	t.check(Work.can_transition("partial", "open"), "partially completed task can be reassigned")
 	t.check(not Work.can_transition("completed", "open"), "completed task is terminal")
 	t.check(not Work.can_transition("unknown", "open"), "unknown state rejected")
 
