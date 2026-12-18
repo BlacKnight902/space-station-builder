@@ -3,6 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GODOT="${GODOT:-godot}"
+PYTHON="${PYTHON:-}"
 OUT="${BENCH_OUT:-$ROOT/artifacts/bench/$(date -u +%Y%m%dT%H%M%SZ)}"
 POPULATIONS="${BENCH_POPULATIONS:-8,100,250,500}"
 TICKS="${BENCH_TICKS:-300}"
@@ -37,8 +38,18 @@ if ! command -v "$GODOT" >/dev/null 2>&1; then
 fi
 
 mkdir -p "$OUT"
-if ! command -v python3 >/dev/null 2>&1; then
-  echo "Python 3 is required to generate the Markdown report." >&2
+if [[ -z "$PYTHON" ]]; then
+  if command -v python3 >/dev/null 2>&1; then
+    PYTHON="$(command -v python3)"
+  elif command -v python >/dev/null 2>&1; then
+    PYTHON="$(command -v python)"
+  else
+    echo "Python 3 is required to generate the Markdown report." >&2
+    exit 2
+  fi
+fi
+if ! "$PYTHON" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)'; then
+  echo "Python 3.10 or newer is required (found: $PYTHON)." >&2
   exit 2
 fi
 COMMIT="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || printf 'unknown')"
@@ -148,7 +159,7 @@ cat > "$OUT/manifest.json" <<EOF
 }
 EOF
 
-python3 "$ROOT/tools/bench_report.py" \
+"$PYTHON" "$ROOT/tools/bench_report.py" \
   --simulation "$OUT/simulation.json" \
   --render "$OUT/render.json" \
   --manifest "$OUT/manifest.json" \
