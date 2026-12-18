@@ -17,6 +17,7 @@ const SUITES := {
 	"scenes": "res://tests/suites/test_scenes.gd",
 	"life": "res://tests/suites/test_life.gd",
 	"station": "res://tests/suites/test_station.gd",
+	"orbital_illumination": "res://tests/suites/test_orbital_illumination.gd",
 }
 
 
@@ -45,8 +46,6 @@ func _initialize() -> void:
 			if "tree" in s:
 				s.tree = self
 			s.run(h)
-			# A script error aborts run() silently; only a suite that reached its
-			# last line sets completed, so an aborted suite counts as a failure.
 			h.begin("suite")
 			h.check(s.completed == true, "%s ran to completion" % name)
 		var n_fail := h.failures()
