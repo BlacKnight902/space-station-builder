@@ -4,9 +4,11 @@ Milestone gates are recorded separately: specification, implementation, testing,
 
 ## Governance update — 17 December 2026
 
-The owner explicitly approved all defined SSB milestones and instructed agents to implement future milestones so each can be demonstrated as complete for final review. This supersedes earlier statements that 0.4.0 steps 2–9 or M2 remain held solely for owner authorization.
+The owner explicitly approved all defined SSB milestones and instructed agents to implement future milestones so each can be demonstrated as complete for final review. This is programme-level implementation authorization and removes the need to seek routine scope approval again for the already defined roadmap.
 
-This approval authorizes progression through the defined 0.4.0, 0.5.0, 0.6.0, 0.7.0 and later staged roadmap. It does not claim implementation, testing, architectural validation or release completion. Exact requirements must remain consistent with the accepted base-game direction and the milestone specifications. Expansion work must be sequenced so it does not become a hidden prerequisite for a complete base game.
+This authorization does **not** establish that 0.4.0 O10 (the owner review checkpoint after step 1) was completed or waived. The user later said they were ready to perform owner reviews; no explicit completion or waiver of O10 is recorded. O10 therefore remains pending. The owner has separately authorized the specific 18 December implementation scope in the current request: Civilization worker snapshots, Environment physical execution, World result commits, task persistence, the maintenance vertical slice and AC14–AC16 tooling. Those named tasks may proceed under that direct authorization. This is not a general O10 waiver, architectural validation, final milestone acceptance or release authorization.
+
+Exact requirements must remain consistent with the accepted base-game direction and milestone specifications. Expansion work must be sequenced so it does not become a hidden prerequisite for a complete base game.
 
 ## M0: Architectural direction (2026-12)
 
@@ -55,18 +57,19 @@ Specification: docs/milestones/0.4.0_SPEC.md. Scope: Session boundary, read mode
 | Gate / work | Status | Evidence / remaining work |
 |---|---|---|
 | Specification | **Accepted** (2026-12-10) | 0.4.0_SPEC.md; owner decisions O1–O11 |
-| Implementation authorization | **Approved** (2026-12-10; confirmed 2026-12-17) | Owner authorized the full defined milestone programme; former step-1 review stop is cleared |
+| Implementation authorization | **Approved** (2026-12-10; expanded 2026-12-17) | Owner authorized implementation of the defined milestone programme for final review; this does not complete or waive O10 |
+| O10 owner review after step 1 | **Pending** | No explicit user statement completing or waiving this review was found; current specific implementation authorizations do not constitute a general waiver. |
 | Steps 1–7 source presence | **Observed on main; regression-tested** | Session/read models; SaveStore; lunar founding and layouts; app shell/overview; room kit/interiors; crew figures/follow; inspectors/cues/audio and corresponding headless suites are present at 981c5f3. Source tree is unchanged on PR #2. |
 | AC1–AC13 regression/integration | **CI passed on 2026-12-17** | Run 50104256814 for PR #2 head `e97de10944b1bc14840d0a5d3e878c60f58f0727`: Linux x86-64 full Godot headless suite, JavaScript reference checks, Windows and Linux ARM64 determinism jobs passed; macOS was skipped (manual-only). PR #2 is documentation-only, so the simulation source matches main commit `981c5f3`. Fresh CI is required after subsequent source changes. |
-| AC14–AC15 benchmarks | **Not complete** | tools/bench.sh and docs/reports/PERFORMANCE.md were not present on main at inspection. Need reproducible simulation and rendering benchmarks, machine metadata and raw results. |
-| AC16 owner walkthrough | **Pending** | Prepare the exact build, scenario and step-by-step walkthrough; owner must perform the final usability demonstration. |
+| AC14–AC15 benchmarks | **Rebuild in progress; measurements pending** | `tools/bench.sh`, `tools/bench_report.py` and the canonical report path are retained on the superseded benchmark branch; PR #10 and stale-base PR #12 were closed unmerged. A clean branch is being rebuilt from the current PR #9 head. No active benchmark PR, N100/Windows GPU measurements or performance pass is claimed. |
+| AC16 owner walkthrough | **Checklist prepared on the retained benchmark branch; owner execution pending** | `docs/milestones/0.4.0-owner-walkthrough.md` follows the exact eight-step slice script and is retained for the rebuilt benchmark branch. The owner must perform and record the walkthrough. |
 | Architectural validation | **Pending** | Review actual implementation against accepted ADR-0011 to ADR-0013 and applicable ADR-0014 requirements; record any deviations and evidence. |
 | Owner milestone acceptance | **Pending final review** | Broad milestone authorization is recorded; technical completion and the owner's final review remain distinct. |
 | Release/version | **Not released** | VERSION and presentation/app/version.gd remain 0.3.0; CHANGELOG identifies 0.4.0 as unreleased/in progress. Do not bump until all gates are satisfied. |
 
 ### 0.4.0 immediate completion tasks
 
-1. Reconciliation completed 2026-12-17: main is `981c5f3`; PR #2 is an open, documentation-only draft and was 0 behind main at the last comparison. Prior CI run 50104256814 passed on the same simulation source. ADR-0011–0014 are present; the execution pack's ADR-0015 reference does not match the current repository tree and remains unresolved. Consult the live PR for current branch and CI status.
+1. Documentation PR #2 was merged into `main` on 18 December; main's governance/documentation baseline is `c35bb12bacca06f072c36f3e2402c40f51dc7441`. ADR-0011–0014 are accepted; ADR-0015 is owner-accepted and present on draft PR #9, but is not yet on main. The O10 owner-review checkpoint remains pending. Current implementation is in draft PR #9 (work exchange/maintenance). Benchmark drafts #10 and #12 were closed unmerged; the benchmark branch is being rebuilt against the latest PR #9 head. Consult live CI before claiming tests pass.
 2. Re-run the complete Godot suite and JavaScript reference checks on the verified base.
 3. Implement a trustworthy benchmark workflow for simulation scaling, save/load and rendering. Per-phase timing must not introduce wall-clock calls or nondeterminism into simulation state; document the instrumentation design and test it.
 4. Produce docs/reports/PERFORMANCE.md with raw measurements, CPU/GPU, RAM, OS, Godot version, renderer, resolution, crew count, simulation speed, warm-up, sample count and method.
