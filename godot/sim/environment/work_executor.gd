@@ -1,0 +1,93 @@
+## Environment physical work executor.
+## Consumes immutable physical, task, worker and authorized-assignment snapshots.
+## It emits proposals only: it never mutates equipment, people, tasks or history.
+extends RefCounted
+
+const Snapshot = preload("res://sim/contracts/snapshot.gd")
+
+const MAINTENANCE_EFFORT_PER_CONDITION := 16
+
+
+static func _assignment_order(a: Dictionary, b: Dictionary) -> bool:
+	if String(a.get("task_id", "")) != String(b.get("task_id", "")):
+		return String(a.get("task_id", "")) < String(b.get("task_id", ""))
+	return String(a.get("id", "")) < String(b.get("id", ""))
+
+
+## Returns frozen result proposals for the current tick.
+## Task shape: {id, revision, state, assignment_id, progress, progress_required,
+## target: {kind, equipment_id, required_capability}, causes}.
+## Assignment shape is the authorized WorkAssignment contract.
+## Worker shape is Civilization.worker_snapshots(), never an Individual record.
+static func execute(physical: Dictionary, tasks: Array, workers: Array, assignments: Array, tick: int) -> Array:
+	var worker_by_id := {}
+	for worker in workers:
+		worker_by_id[String(worker.get("id", ""))] = worker
+	var task_by_id := {}
+	for task in tasks:
+		task_by_id[String(task.get("id", ""))] = task
+	var ordered := assignments.duplicate(true)
+	ordered.sort_custom(_assignment_order)
+	var proposals := []
+	var proposed_tasks := {}
+	for assignment in ordered:
+		var task_id := String(assignment.get("task_id", ""))
+		if proposed_tasks.has(task_id):
+			continue
+		var task = task_by_id.get(task_id, null)
+		if task == null:
+			continue
+		if task.get("state", "") not in ["assigned", "in_progress", "interrupted", "partial"]:
+			continue
+		if task.get("assignment_id", null) != assignment.get("id", null):
+			continue
+		if int(task.get("revision", -1)) != int(assignment.get("task_revision", -2)):
+			continue
+		if int(assignment.get("assigned_tick", tick + 1)) > tick:
+			continue
+		var worker_id := String(assignment.get("worker_id", ""))
+		var worker = worker_by_id.get(worker_id, null)
+		if worker == null or worker.get("status", "") != "active" or worker.get("available", false) != true:
+			continue
+		var target: Dictionary = task.get("target", {})
+		var capability := String(target.get("required_capability", ""))
+		if capability.is_empty() or not worker.get("capabilities", []).has(capability):
+			continue
+		var equipment_id := String(target.get("equipment_id", ""))
+		var equipment = physical.get("systems", {}).get("equipment", {}).get(equipment_id, null)
+		if equipment == null or String(equipment.get("place", "")) != String(worker.get("location", "")):
+			continue
+		if String(target.get("kind", "")) != "equipment-maintenance" or String(equipment.get("state", "")) == "failed":
+			continue
+		var capacity := int(worker.get("effort_capacity", 0))
+		var limit := int(assignment.get("effort_limit", 0))
+		var progress := int(task.get("progress", 0))
+		var required := int(task.get("progress_required", 0))
+		var effort := mini(capacity, limit)
+		effort = mini(effort, maxi(0, required - progress))
+		if effort <= 0:
+			continue
+		var before_condition_points := progress / MAINTENANCE_EFFORT_PER_CONDITION
+		var after_condition_points := (progress + effort) / MAINTENANCE_EFFORT_PER_CONDITION
+		var condition_delta := after_condition_points - before_condition_points
+		var outcome := "completed" if progress + effort >= required else "progress"
+		var result_id := "R:%s:%s:%d" % [task_id, String(assignment.id), tick]
+		proposals.append({
+			"id": result_id,
+			"assignment_id": String(assignment.id),
+			"task_id": task_id,
+			"worker_id": worker_id,
+			"tick": tick,
+			"outcome": outcome,
+			"effort": effort,
+			"progress_delta": effort,
+			"physical": {
+				"kind": "equipment-maintenance",
+				"equipment_id": equipment_id,
+				"effort_delta": effort,
+				"condition_delta": condition_delta,
+			},
+			"causes": task.get("causes", []).duplicate(),
+		})
+		proposed_tasks[task_id] = true
+	return Snapshot.frozen(proposals)
