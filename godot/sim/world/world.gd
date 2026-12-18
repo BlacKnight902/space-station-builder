@@ -37,6 +37,9 @@ static func create(seed_text: String, founding: Dictionary = {}) -> Dictionary:
 	if founding.has("station"):
 		Systems.install(env, founding.station)
 	var civ := Civilization.create(f, Env.conditions(env), founding)
+	if WorkCoordinator.enabled(env):
+		civ["workOffers"] = {}
+		civ["workAssignments"] = {}
 	return {"format": Foundation.FORMAT_VERSION, "foundation": f, "environment": env, "civilization": civ}
 
 
@@ -54,6 +57,12 @@ static func _cmd_order(x: Dictionary, y: Dictionary) -> bool:
 static func tick(w: Dictionary) -> Array:
 	var f: Dictionary = w.foundation
 	var civ: Dictionary = w.civilization
+	var work_enabled := WorkCoordinator.enabled(w.environment)
+	if work_enabled:
+		if not civ.has("workOffers"):
+			civ["workOffers"] = {}
+		if not civ.has("workAssignments"):
+			civ["workAssignments"] = {}
 	f.tick += 1
 	var t: int = f.tick
 	var cmds := []
@@ -67,7 +76,6 @@ static func tick(w: Dictionary) -> Array:
 	var results := []
 	for c in cmds:
 		results.append({"command": c, "result": Commands.execute(w, c)})
-	var work_enabled := WorkCoordinator.enabled(w.environment)
 	var worker_snapshot := []
 	var task_snapshot := []
 	var assignment_snapshot := []
