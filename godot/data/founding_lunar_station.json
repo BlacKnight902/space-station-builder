@@ -288,7 +288,8 @@
     "stocks": {
       "food": 900,
       "water": 1500,
-      "spares": 4
+      "spares": 4,
+      "maintenance_kits": 2
     },
     "equipment": [
       {
@@ -318,6 +319,11 @@
       "water": 150,
       "spares": 3
     },
-    "lowDays": 7
+    "lowDays": 7,
+    "workSystem": {
+      "migratedEquipment": ["recycler"],
+      "triggerCondition": 800,
+      "repairMargin": 50
+    }
   }
 }
