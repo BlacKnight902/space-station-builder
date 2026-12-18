@@ -54,8 +54,8 @@ func _run() -> void:
 
 	var transition_started := Time.get_ticks_usec()
 	main.open_room(place_id)
-	var first_transition_ms := float(Time.get_ticks_usec() - transition_started) / 1000.0
 	await process_frame
+	var first_transition_ms := float(Time.get_ticks_usec() - transition_started) / 1000.0
 	var room: Node3D = main.room_views[place_id]
 	var actual_occupants := int(main.rooms[place_id].occupants.size())
 	var eight_frames: Dictionary = await _sample_room(room, 8, warmup_frames, sample_frames, false)
@@ -68,8 +68,8 @@ func _run() -> void:
 
 	var cached_transition_started := Time.get_ticks_usec()
 	main.open_room(place_id)
-	var cached_transition_ms := float(Time.get_ticks_usec() - cached_transition_started) / 1000.0
 	await process_frame
+	var cached_transition_ms := float(Time.get_ticks_usec() - cached_transition_started) / 1000.0
 
 	var report := {
 		"schema": 1,
