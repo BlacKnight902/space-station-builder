@@ -19,6 +19,7 @@ const SUITES := {
 	"station": "res://tests/suites/test_station.gd",
 	"orbital_illumination": "res://tests/suites/test_orbital_illumination.gd",
 	"solar_power": "res://tests/suites/test_solar_power.gd",
+	"electrical_power": "res://tests/suites/test_electrical_power.gd",
 }
 
 
