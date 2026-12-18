@@ -139,6 +139,11 @@ func equipment(id: String) -> Dictionary:
 	return ReadModels.equipment(_world, id)
 
 
+## Work tasks, available offers and assignment states for Mission Control.
+func work() -> Dictionary:
+	return World.conditions(_world).get("work", {}).duplicate(true)
+
+
 ## Mission Control's view of everyone. All Mission Control reads pass through
 ## here, so a later knowledge filter (owner decision O4) has one place to go.
 func mission() -> Dictionary:
