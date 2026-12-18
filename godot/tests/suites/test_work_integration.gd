@@ -165,7 +165,7 @@ func run(t) -> void:
 	var offer_id := String(offer_ids[0])
 	var worker_id := String(offers[offer_id].worker_id)
 	t.check(not World.conditions(world).work.offers.is_empty(), "Mission Control read model exposes offers without personal data")
-	var power := world.environment.systems.equipment.power
+	var power: Dictionary = world.environment.systems.equipment.power
 	power.place = work_place
 	power.condition = 800
 	power.state = "degraded"
