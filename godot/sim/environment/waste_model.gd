@@ -2,6 +2,8 @@
 ## Pure Environment primitive; process-specific recipes require qualification.
 extends RefCounted
 
+const MAX_MASS_MG := 1000000000000
+
 
 ## Each material mass is partitioned into product, emissions and residual.
 ## Fractions are permille; residual receives the integer remainder so the
@@ -12,7 +14,7 @@ static func process(feedstock_mg: Dictionary, recipe: Dictionary) -> Dictionary:
 	var residual := {}
 	for material_id in feedstock_mg:
 		var mass: int = int(feedstock_mg[material_id])
-		if mass < 0 or not recipe.has(material_id):
+		if mass < 0 or mass > MAX_MASS_MG or not recipe.has(material_id):
 			return {"ok": false, "reason": "missing-recipe-or-negative-feedstock"}
 		var rule: Dictionary = recipe[material_id]
 		var product_rate: int = int(rule.get("product_permille", -1))
