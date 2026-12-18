@@ -101,6 +101,9 @@
   "work.task.created": {
    "notice": "info"
   },
+  "work.task.reopened": {
+   "notice": "info"
+  },
   "work.assignment.created": {
    "notice": "info",
    "sound": "tool"
