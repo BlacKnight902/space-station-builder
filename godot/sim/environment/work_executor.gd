@@ -87,7 +87,7 @@ static func execute(physical: Dictionary, tasks: Array, workers: Array, assignme
 			})
 			proposed_tasks[task_id] = true
 			continue
-		if task.get("state", "") in ["partial", "interrupted"] and int(equipment.get("condition", 0)) >= target_condition and String(equipment.get("state", "")) == "ok":
+		if task.get("state", "") in ["assigned", "in_progress", "partial", "interrupted"] and int(equipment.get("condition", 0)) >= target_condition and String(equipment.get("state", "")) == "ok":
 			var verification_id := "R:%s:%s:%d" % [task_id, String(assignment.id), tick]
 			proposals.append({
 				"id": verification_id,
