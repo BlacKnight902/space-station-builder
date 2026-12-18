@@ -159,14 +159,16 @@ static func _valid_maintenance_payload(result: Dictionary, task: Dictionary, equ
 	var physical: Dictionary = result.get("physical", {})
 	if String(physical.get("kind", "")) != "equipment-maintenance":
 		return false
-	for key in ["condition_delta", "progress_remainder", "spares_delta"]:
+	for key in ["condition_delta", "progress_remainder"]:
 		if typeof(physical.get(key, null)) != TYPE_INT:
 			return false
+	if physical.has("spares_delta") and typeof(physical.spares_delta) != TYPE_INT:
+		return false
 	var effort := int(result.get("effort", -1))
 	var outcome := String(result.get("outcome", ""))
 	var condition_delta := int(physical.condition_delta)
 	var remainder := int(physical.progress_remainder)
-	var spares_delta := int(physical.spares_delta)
+	var spares_delta := int(physical.get("spares_delta", 0))
 	var prior_progress := int(task.get("progress", 0))
 	var target_condition := int(task.get("target", {}).get("target_condition", 1000))
 	if condition_delta < 0 or remainder < 0 or remainder >= Systems.MAINT_COST:
