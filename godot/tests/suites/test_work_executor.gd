@@ -1,0 +1,74 @@
+## Environment executor tests: immutable inputs, deterministic proposals and physical bounds.
+extends RefCounted
+
+const Executor = preload("res://sim/environment/work_executor.gd")
+
+var fast := false
+var completed := false
+
+
+static func _physical(state: String = "degraded") -> Dictionary:
+	return {"systems": {"equipment": {"recycler": {"id": "recycler", "place": "C1", "condition": 300, "state": state}}}}
+
+
+static func _task(progress: int = 14, required: int = 18) -> Dictionary:
+	return {
+		"id": "T-0001",
+		"revision": 1,
+		"state": "assigned",
+		"assignment_id": "A-0001",
+		"progress": progress,
+		"progress_required": required,
+		"target": {"kind": "equipment-maintenance", "equipment_id": "recycler", "required_capability": "maintenance"},
+		"causes": ["E-0001"],
+	}
+
+
+static func _worker() -> Dictionary:
+	return {"id": "P-0001", "status": "active", "available": true, "location": "C1", "role": "engineer", "capabilities": ["maintenance"], "effort_capacity": 4}
+
+
+static func _assignment() -> Dictionary:
+	return {"id": "A-0001", "task_id": "T-0001", "worker_id": "P-0001", "authorized_by": "player", "assigned_tick": 10, "task_revision": 1, "effort_limit": 4}
+
+
+func run(t) -> void:
+	t.begin("physical work proposal")
+	var physical := _physical()
+	var task := _task()
+	var worker := _worker()
+	var assignment := _assignment()
+	var proposals: Array = Executor.execute(physical, [task], [worker], [assignment], 11)
+	t.eq(proposals.size(), 1, "one eligible assignment produces one proposal")
+	if not proposals.is_empty():
+		var result: Dictionary = proposals[0]
+		t.eq(result.id, "R:T-0001:A-0001:11", "result identity is deterministic")
+		t.eq(result.outcome, "completed", "proposal reports task completion at required progress")
+		t.eq(result.effort, 4, "effort is bounded by worker capacity and assignment limit")
+		t.eq(result.progress_delta, 4, "progress delta equals accepted effort")
+		t.eq(result.physical.equipment_id, "recycler", "proposal identifies the physical target")
+		t.eq(result.physical.condition_delta, 1, "accumulated effort crosses exactly one condition point")
+		t.eq(result.causes, ["E-0001"], "causal references are carried forward")
+	t.check(proposals.is_read_only(), "result collection is immutable")
+	t.eq(int(physical.systems.equipment.recycler.condition), 300, "executor does not mutate physical state")
+
+	t.begin("assignment and capability guards")
+	var unavailable := worker.duplicate(true)
+	unavailable.available = false
+	t.eq(Executor.execute(physical, [task], [unavailable], [assignment], 11).size(), 0, "unavailable worker cannot execute")
+	var wrong_place := worker.duplicate(true)
+	wrong_place.location = "C2"
+	t.eq(Executor.execute(physical, [task], [wrong_place], [assignment], 11).size(), 0, "worker must be at the equipment")
+	var unqualified := worker.duplicate(true)
+	unqualified.capabilities = []
+	t.eq(Executor.execute(physical, [task], [unqualified], [assignment], 11).size(), 0, "worker must have the required capability")
+	var stale := assignment.duplicate(true)
+	stale.task_revision = 2
+	t.eq(Executor.execute(physical, [task], [worker], [stale], 11).size(), 0, "stale task revision cannot execute")
+	var future := assignment.duplicate(true)
+	future.assigned_tick = 12
+	t.eq(Executor.execute(physical, [task], [worker], [future], 11).size(), 0, "future assignment cannot execute")
+	var failed_physical := _physical("failed")
+	t.eq(Executor.execute(failed_physical, [task], [worker], [assignment], 11).size(), 0, "failed unit requires the separate spare-recovery path")
+
+	completed = true
