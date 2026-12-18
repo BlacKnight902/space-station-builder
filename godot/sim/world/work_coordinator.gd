@@ -46,7 +46,7 @@ static func refresh_tasks(env: Dictionary, f: Dictionary) -> void:
 			continue
 		var task_id := Ids.mint(f, "T")
 		var causes := [equipment.event] if equipment.event != null else []
-		var target_condition := mini(1000, maxi(int(equipment.condition) + int(work.get("repair_margin", 50)), Systems.DEGRADED + Systems.MARGIN))
+		var target_condition := mini(1000, maxi(int(equipment.condition) + int(work.get("repair_margin", 50)), maxi(int(work.get("trigger_condition", 800)) + int(work.get("repair_margin", 50)), Systems.DEGRADED + Systems.MARGIN)))
 		var event_id := EventLog.emit(f, {
 			"type": "work.task.created",
 			"place": equipment.place,
