@@ -53,9 +53,19 @@ static func propagate(orbit: Dictionary, elapsed_seconds: float) -> Dictionary:
 		(sO * cw + cO * sw * ci) * x + (-sO * sw + cO * cw * ci) * y,
 		si * sw * x + si * cw * y
 	)
+	var radius := a * (1.0 - e * cos(E))
+	var velocity_scale := sqrt(mu * a) / radius
+	var vx := -velocity_scale * sin(E)
+	var vy := velocity_scale * sqrt(1.0 - e * e) * cos(E)
+	var velocity := Vector3(
+		(cO * cw - sO * sw * ci) * vx + (-cO * sw - sO * cw * ci) * vy,
+		(sO * cw + cO * sw * ci) * vx + (-sO * sw + cO * cw * ci) * vy,
+		si * sw * vx + si * cw * vy
+	)
 	return {
 		"ok": true,
 		"position_m": position,
+		"velocity_m_s": velocity,
 		"mean_motion_rad_s": n,
 		"mean_anomaly_rad": mean_anomaly,
 		"eccentric_anomaly_rad": E,
