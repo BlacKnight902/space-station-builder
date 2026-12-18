@@ -5,12 +5,15 @@ extends RefCounted
 
 static func service_state(components: Dictionary, specification: Dictionary, common_causes: Dictionary = {}) -> Dictionary:
 	var failed := []
+	var required_ok := true
+	var groups_ok := true
 	var active_required := []
 	for component_id in specification.get("required", []):
 		if not components.has(component_id):
 			return {"ok": false, "reason": "unknown-required-component"}
 		if not _available(components[component_id], common_causes):
 			failed.append(component_id)
+			required_ok = false
 		else:
 			active_required.append(component_id)
 	var active_alternatives := {}
@@ -26,9 +29,10 @@ static func service_state(components: Dictionary, specification: Dictionary, com
 		active_alternatives[group_id] = available
 		if available.is_empty():
 			failed.append("group:" + str(group_id))
+			groups_ok = false
 	return {
 		"ok": true,
-		"available": failed.is_empty(),
+		"available": required_ok and groups_ok,
 		"failed_dependencies": failed,
 		"active_required": active_required,
 		"active_alternatives": active_alternatives,
