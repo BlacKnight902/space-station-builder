@@ -60,7 +60,7 @@ static func execute(physical: Dictionary, tasks: Array, workers: Array, assignme
 		if String(target.get("kind", "")) != "equipment-maintenance" or String(equipment.get("state", "")) == "failed":
 			continue
 		var target_condition := int(target.get("target_condition", 1000))
-		if task.get("state", "") == "partial" and int(equipment.get("condition", 0)) >= target_condition and String(equipment.get("state", "")) == "ok":
+		if task.get("state", "") in ["partial", "interrupted"] and int(equipment.get("condition", 0)) >= target_condition and String(equipment.get("state", "")) == "ok":
 			var verification_id := "R:%s:%s:%d" % [task_id, String(assignment.id), tick]
 			proposals.append({
 				"id": verification_id,
