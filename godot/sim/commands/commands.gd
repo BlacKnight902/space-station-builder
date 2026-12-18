@@ -90,6 +90,8 @@ static func execute(w: Dictionary, c: Dictionary) -> Dictionary:
 		var r := Civilization.order_overtime(civ, f, a) if c.type == "overtime" else Civilization.order_ration(civ, f, a)
 		return r if r.ok else _reject(w, c, r.reason, [])
 	if c.type == "work-assign":
+		if not w.environment.get("systems", {}).has("work"):
+			return _reject(w, c, "work-system-disabled", [])
 		if c.issuer != "player":
 			return _reject(w, c, "player-only", [c.issuer])
 		if not w.environment.has("systems") or not w.environment.systems.has("work"):
