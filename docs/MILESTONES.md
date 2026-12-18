@@ -1,13 +1,19 @@
 # Milestones
 
-Each milestone has four gates: Implementation, Testing, Architectural validation and Owner acceptance. They are recorded separately and never inferred from one another.
+Milestone gates are recorded separately: specification, implementation, testing, architectural validation, owner acceptance and release authorization. No gate is inferred from another.
+
+## Governance update — 17 December 2026
+
+The owner explicitly approved all defined SSB milestones and instructed agents to implement future milestones so each can be demonstrated as complete for final review. This supersedes earlier statements that 0.4.0 steps 2–9 or M2 remain held solely for owner authorization.
+
+This approval authorizes progression through the defined 0.4.0, 0.5.0, 0.6.0, 0.7.0 and later staged roadmap. It does not claim implementation, testing, architectural validation or release completion. Exact requirements must remain consistent with the accepted base-game direction and the milestone specifications. Expansion work must be sequenced so it does not become a hidden prerequisite for a complete base game.
 
 ## M0: Architectural direction (2026-12)
 
 | Gate | Status | Evidence |
 |---|---|---|
 | Review | Done | Claude Doc "Space Station Builder: Architectural Direction Review" |
-| Owner acceptance | **Accepted** (2026-12-10) | Owner: "I approve the recommended direction." Layered modules (C), individuals everywhere, multi-scale (D) deferred, offstage aggregates only. |
+| Owner acceptance | **Accepted** (2026-12-10) | Owner approved the recommended layered architecture and individual-centred simulation direction. |
 
 ## M1: Foundation (version 0.1.0)
 
@@ -15,47 +21,95 @@ Scope: preserve the prototype; Godot foundation equivalent to it; headless tests
 
 | Gate | Status | Evidence |
 |---|---|---|
-| Implementation | **Done** | `godot/sim`, `godot/presentation`, `reference/js/tools`, CI workflow |
-| Testing | **Done, local**; CI on four platforms reported in DIFFERENTIAL_TESTING.md | `tools/test.sh`: 385 checks pass locally (Linux x86-64) |
-| Architectural validation | **Accepted with the milestone** (2026-12-10) | docs/reports/*.md, ADR-0002 to ADR-0007 (Accepted) |
-| Owner acceptance | **Accepted** (2026-12-10, decision O1) | Owner, 2026-12-10: "I accept and acknowledge your changes, and agree we can proceed as recommended." Q1 answered by accepting ADR-0007; Q2–Q7 remain open |
+| Implementation | **Done** | godot/sim, godot/presentation, reference/js/tools, CI workflow |
+| Testing | **Done** | Historical local and CI evidence in docs/reports; exact current baseline must be re-run when changing simulation code |
+| Architectural validation | **Accepted** | docs/reports and ADR-0002 to ADR-0007 |
+| Owner acceptance | **Accepted** (2026-12-10) | Recorded owner decision O1 |
 
 ## Crew life, stage 1: an ordinary month (version 0.2.0)
 
-Authorized by the owner on 2026-12-10 ("Yes, start stage 1") after accepting D1–D4 (ADR-0009). Scope: needs, the duty rota, daily activities (sleep, meals, work, company, exercise, time alone), derived mood and morale, overtime and rationing orders, cause chains for strained needs. Design: Claude Doc "Space Station Builder: Crew Life and Needs Design".
+Scope: needs, duty rota, daily activities, derived mood/morale, overtime, rationing and causal need events.
 
 | Gate | Status | Evidence |
 |---|---|---|
-| Implementation | **Done** | `sim/individual/needs.gd`, `sim/civilization/rota.gd`, daily-life layers in `sim/agency/decisions.gd`, `data/founding_ordinary_month.json`, console `--month` |
-| Testing | **Done, local** | `life` suite, 39 checks; full suite 451 checks pass (Linux x86-64); the 109 differential checks are unchanged |
-| Architectural validation | **Validated by the owner through acceptance** | ADR-0009; deviations from the design listed in CHANGELOG 0.2.0 |
-| Owner acceptance | **Accepted** (2026-12-10) | Owner: "I tried and accept stage 1." |
+| Implementation | **Done** | sim/individual/needs.gd, sim/civilization/rota.gd, sim/agency/decisions.gd, data/founding_ordinary_month.json |
+| Testing | **Done** | Historical life suite and full-suite results recorded in CHANGELOG and milestone history |
+| Architectural validation | **Accepted with milestone** | ADR-0009 |
+| Owner acceptance | **Accepted** (2026-12-10) | Owner tried and accepted stage 1 |
 
 ## A connected station (version 0.3.0)
 
-Requested by the owner on 2026-12-10 before the move to 3D: everything connected logically, a station that runs realistically.
+Scope: connected station systems, stocks, equipment wear/failure, maintenance, greenhouse production, recycling and resupply.
 
 | Gate | Status | Evidence |
 |---|---|---|
-| Implementation | **Done** | `sim/environment/systems.gd`, `data/founding_station.json`, console `--station`; ADR-0010 |
-| Testing | **Done, local** | `station` suite, 40 checks; full suite 504 checks pass (Linux x86-64); the differential checks are unchanged |
-| Architectural validation | **Accepted with the milestone** | ADR-0010 (Accepted) |
-| Owner acceptance | **Accepted** (2026-12-10) | Owner: "I accept 0.3.0." |
+| Implementation | **Done** | sim/environment/systems.gd, data/founding_station.json |
+| Testing | **Done** | Historical station suite and full-suite results recorded in CHANGELOG and milestone history |
+| Architectural validation | **Accepted** | ADR-0010 |
+| Owner acceptance | **Accepted** (2026-12-10) | Owner accepted 0.3.0 |
 
-Stages 2 to 4 (people who differ, every crisis, a thousand people) each need their own authorization.
+## 0.4.0: The station becomes a place
 
-## The station becomes a place (version 0.4.0): authorized, in progress
+Specification: docs/milestones/0.4.0_SPEC.md. Scope: Session boundary, read models, robust save files, lunar founding/layouts, 2D overview, 3D rooms, crew figures, inspectors, cues/audio, tests, benchmarks and owner walkthrough.
 
-Commissioned by the owner on 2026-12-10 as an assessment and proposal only ("This assignment does not yet authorize implementation of 0.4.0"). Specification: `docs/milestones/0.4.0_SPEC.md`. Assessment: `docs/architecture/ASSESSMENT_0.4.0.md`. Design: `docs/architecture/PRESENTATION_3D.md`. ADR-0011 to 0014 (Proposed). Reconciliation: `docs/reports/BASELINE_RECONCILIATION_0.4.0.md`.
-
-| Gate | Status | Evidence |
+| Gate / work | Status | Evidence / remaining work |
 |---|---|---|
-| Specification | **Accepted** (2026-12-10) | 0.4.0_SPEC.md; owner decisions O1–O11 taken as recommended. Owner, 2026-12-10: "I accept and acknowledge your changes, and agree we can proceed as recommended." |
-| Implementation | **Authorized** (O10): all steps in sequence, with a stop for owner review after step 1 | Step 1 (session boundary): **done, awaiting owner review**. Steps 2–9 wait for that review |
-| Testing | **Step 1, local:** AC2–AC7 covered by the `session`, `presentation` and `lint` suites | Acceptance criteria AC1–AC16 defined |
-| Architectural validation | – | – |
-| Owner acceptance | – | – |
+| Specification | **Accepted** (2026-12-10) | 0.4.0_SPEC.md; owner decisions O1–O11 |
+| Implementation authorization | **Approved** (2026-12-10; confirmed 2026-12-17) | Owner authorized the full defined milestone programme; former step-1 review stop is cleared |
+| Steps 1–7 source presence | **Observed on main; regression-tested** | Session/read models; SaveStore; lunar founding and layouts; app shell/overview; room kit/interiors; crew figures/follow; inspectors/cues/audio and corresponding headless suites are present at 981c5f3. Source tree is unchanged on PR #2. |
+| AC1–AC13 regression/integration | **CI passed on 2026-12-17** | Run 50104256814 for PR #2 head `e97de10944b1bc14840d0a5d3e878c60f58f0727`: Linux x86-64 full Godot headless suite, JavaScript reference checks, Windows and Linux ARM64 determinism jobs passed; macOS was skipped (manual-only). PR #2 is documentation-only, so the simulation source matches main commit `981c5f3`. Fresh CI is required after subsequent source changes. |
+| AC14–AC15 benchmarks | **Not complete** | tools/bench.sh and docs/reports/PERFORMANCE.md were not present on main at inspection. Need reproducible simulation and rendering benchmarks, machine metadata and raw results. |
+| AC16 owner walkthrough | **Pending** | Prepare the exact build, scenario and step-by-step walkthrough; owner must perform the final usability demonstration. |
+| Architectural validation | **Pending** | Review actual implementation against accepted ADR-0011 to ADR-0013 and applicable ADR-0014 requirements; record any deviations and evidence. |
+| Owner milestone acceptance | **Pending final review** | Broad milestone authorization is recorded; technical completion and the owner's final review remain distinct. |
+| Release/version | **Not released** | VERSION and presentation/app/version.gd remain 0.3.0; CHANGELOG identifies 0.4.0 as unreleased/in progress. Do not bump until all gates are satisfied. |
 
-## M2: Second vertical slice (not started; needs authorization)
+### 0.4.0 immediate completion tasks
 
-Candidate scope (Proposed, see IMPLEMENTATION_READINESS.md): multi-habitat state (format 2), emergency doctrine for compartments with several doors, a second society-level institution, a population in the low hundreds. Each needs its own owner authorization.
+1. Reconciliation completed 2026-12-17: main is `981c5f3`; PR #2 is an open, documentation-only draft and was 0 behind main at the last comparison. Prior CI run 50104256814 passed on the same simulation source. ADR-0011–0014 are present; the execution pack's ADR-0015 reference does not match the current repository tree and remains unresolved. Consult the live PR for current branch and CI status.
+2. Re-run the complete Godot suite and JavaScript reference checks on the verified base.
+3. Implement a trustworthy benchmark workflow for simulation scaling, save/load and rendering. Per-phase timing must not introduce wall-clock calls or nondeterminism into simulation state; document the instrumentation design and test it.
+4. Produce docs/reports/PERFORMANCE.md with raw measurements, CPU/GPU, RAM, OS, Godot version, renderer, resolution, crew count, simulation speed, warm-up, sample count and method.
+5. Run rendering benchmarks on the actual N100/Lubuntu target and Windows PC. CI headless results do not substitute for GPU measurements.
+6. Prepare and perform the owner walkthrough against AC16.
+7. Submit a milestone report with exact commits, files, commands, raw evidence, known defects and architectural review.
+
+## 0.5.0: Playable station
+
+Roadmap scope from 0.4.0_SPEC.md: meaningful goals and failure conditions; a spatial crisis the player must manage; simple construction from a fixed catalogue; orbital/weightless variant. The result must be a coherent playable loop, not a collection of isolated features.
+
+Status: **Owner-authorized roadmap work; not yet implemented or accepted.** Define detailed acceptance criteria and dependencies before coding, then demonstrate the full loop from construction through crisis and recovery.
+
+## 0.6.0: Growth
+
+Roadmap scope from 0.4.0_SPEC.md: arrivals/departures loop, richer relationship kinds, household formation, Mission Control knowledge limits, long-horizon history handling, population scaling and a justified worker-thread decision.
+
+Status: **Owner-authorized roadmap work; not yet implemented or accepted.** Sequence around measured population limits and the stable 0.5.0 playable loop. History folding and worker-thread execution require evidence and compatibility tests, not assumptions.
+
+## 0.7.0: Second habitat
+
+Roadmap scope from 0.4.0_SPEC.md: multi-habitat state (ADR-0008 format 2), travel/cargo and a two-station overview.
+
+Status: **Owner-authorized roadmap work; not yet implemented or accepted.** Requires versioned format migration, deterministic transfer/travel, conservation of resources, habitat-qualified identities and integrated failure/recovery scenarios. It must not compromise the independently complete single-habitat base game.
+
+## Later staged systems
+
+The approved project direction identifies births/ageing, institutions and policy, research/validated knowledge and industrial capability as later staged work.
+
+Status: **Included in the continuing development mandate; detailed slices and acceptance criteria must be prepared against the governing architecture before implementation.** Each must produce a playable, causally explainable outcome and use real people, time, skills, facilities, equipment and resources.
+
+## Final-review evidence contract
+
+Every milestone must provide:
+- Requirement-to-code traceability, exact repository paths, branch and commit.
+- Runnable build and reproducible demonstration steps.
+- Automated unit, integration, regression, determinism and persistence results as appropriate.
+- Raw logs/artifacts, commands, environment, engine version, seed, duration and pass/fail/inconclusive outcomes.
+- Architectural validation against accepted ADRs and scientific/engineering baselines.
+- Integrated normal, edge, failure and recovery scenarios with causal explanations.
+- Hardware-specific performance/memory results; separate headless simulation and GPU rendering.
+- Known defects, deferred scope, uncertainty and compatibility risks.
+- A concise owner walkthrough.
+- Separate status labels for implemented, verified, validated, ready for owner review, owner-accepted and released.
+
+The owner will perform final review after the milestone evidence package is complete. Passing CI is necessary evidence, not proof of gameplay quality or owner acceptance.

@@ -1,6 +1,6 @@
 # ADR-0013: Hybrid 3D presentation, room by room, on the Mobile renderer
 
-**Status:** **Accepted** (owner, 2026-12-10, decision O6) · not yet implemented. Renderer: Mobile with Compatibility fallback; minimum spec: the N100 class at 1280×720, 60 fps (O3).
+**Status:** **Accepted** (owner, 2026-12-10, decision O6). The hybrid app, room presentation and headless scene tests are present at main commit `981c5f3`; the regression suite passed in CI run `50104256814` on a documentation-only branch with the same simulation source. AC14 target-hardware performance evidence and final architectural validation remain pending. Renderer: Mobile with Compatibility fallback; minimum spec: the N100 class at 1280×720, 60 fps (O3).
 
 ## Context
 - **Room Visual Bible** (Claude Doc, 2026): hybrid. 3D interiors on a slow rail camera; the exterior cutaway stays 2D and data-driven; 3D only reads simulation values.

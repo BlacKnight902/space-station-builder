@@ -1,6 +1,6 @@
 # ADR-0014: Safe saves, schema versions and history retention
 
-**Status:** Points 1–3 (atomic writes, save header, migration chain) **Accepted** (owner, 2026-12-10, decision O6); point 4 (history retention) Proposed, to be decided in 0.6.0 · not yet implemented
+**Status:** Points 1–3 (atomic writes, save header, migration-chain policy) **Accepted** (owner, 2026-12-10, decision O6); points 1–2 are implemented in `presentation/app/save_store.gd` and covered by `test_files.gd` at main commit `981c5f3`. A migration function is not yet required because the save format remains 1; implement the chain when a state-schema migration is introduced. Point 4 (history retention) remains Proposed for 0.6.0.
 
 ## Context
 - `Persistence.save(w)` returns canonical JSON text. `Persistence.load_text` accepts only `format == 1`. There is no schema check beyond that, and no upgrader.
