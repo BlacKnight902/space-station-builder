@@ -63,7 +63,9 @@ func run(t) -> void:
 	t.eq(task.state, "in_progress", "the same assignment resumes when the worker is available")
 	for i in 2:
 		World.tick(world)
-	t.eq(task.state, "completed", "maintenance task completes at its physical target")
+	t.eq(task.state, "partial", "physical work reaches its target but awaits verification")
+	World.tick(world)
+	t.eq(task.state, "completed", "separate verification closes the maintenance task")
 	t.eq(int(world.environment.systems.equipment.recycler.condition), 801, "validated physical result restores the equipment condition")
 	t.check(task.applied_results.size() >= 1, "accepted results are recorded on the task")
 	var person: Dictionary = world.civilization.persons[worker_id]
