@@ -32,20 +32,25 @@ func _run() -> void:
 	main.clock.paused = true
 
 	var place_id := ""
-	var max_occupants := -1
 	for place in main.station.places:
-		var candidate_id := String(place.id)
-		var candidate_room: Dictionary = main.rooms.get(candidate_id, {})
-		var occupant_count := int(candidate_room.get("occupants", []).size())
-		if occupant_count > max_occupants:
-			max_occupants = occupant_count
-			place_id = candidate_id
+		if String(place.get("name", "")).to_lower() == "greenhouse":
+			place_id = String(place.id)
+			break
 	if place_id.is_empty() and not main.station.places.is_empty():
 		place_id = String(main.station.places[0].id)
 	if place_id.is_empty():
 		push_error("The lunar station has no renderable room.")
 		quit(2)
 		return
+
+	# Benchmark-only fixture setup. Production presentation continues to use Session read models;
+	# this harness places the eight simulated people together so AC14 measures the exact 8-person load.
+	var sim_world: Dictionary = main.session._world
+	for person_id in sim_world.civilization.persons:
+		var person: Dictionary = sim_world.civilization.persons[person_id]
+		person.location = place_id
+		person.activity = {"kind": "work", "place": place_id, "since": sim_world.foundation.tick}
+	main.refresh()
 
 	var transition_started := Time.get_ticks_usec()
 	main.open_room(place_id)
