@@ -111,6 +111,7 @@ func run(t) -> void:
 	world.environment.systems.work.repair_margin = 1
 	world.environment.systems.equipment.recycler.condition = 800
 	world.environment.systems.equipment.recycler.state = "ok"
+	var work_place := String(world.environment.systems.equipment.recycler.place)
 	for id in world.civilization.persons:
 		var person: Dictionary = world.civilization.persons[id]
 		if person.role == "engineer":
@@ -118,7 +119,7 @@ func run(t) -> void:
 			person.activity = {"kind": "work", "place": work_place, "since": 0}
 			person.decideAt = 1000
 
-	world.foundation.tick = 449
+	world.foundation.tick = 499
 	World.tick(world)
 	var tasks := WorkCoordinator.task_snapshots(world.environment)
 	t.eq(tasks.size(), 1, "degraded migrated equipment creates one persistent task")
