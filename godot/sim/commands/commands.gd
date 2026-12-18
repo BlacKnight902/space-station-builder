@@ -9,7 +9,6 @@ const Profiles = preload("res://sim/environment/profiles.gd")
 const Systems = preload("res://sim/environment/systems.gd")
 const Civilization = preload("res://sim/civilization/civilization.gd")
 const Population = preload("res://sim/civilization/population.gd")
-const Work = preload("res://sim/contracts/work.gd")
 
 const ENV_CMDS := ["door", "move", "carry", "repair"]
 
@@ -102,12 +101,7 @@ static func execute(w: Dictionary, c: Dictionary) -> Dictionary:
 		var task = w.environment.systems.work.tasks.get(offer.get("task_id", ""), null)
 		if task == null:
 			return _reject(w, c, "unknown-work-task", [])
-		var can_assign := false
-		if task.get("state", "") == "open":
-			can_assign = Work.can_transition("open", "offered") and Work.can_transition("offered", "assigned")
-		else:
-			can_assign = Work.can_transition(String(task.get("state", "")), "assigned")
-		if not can_assign:
+		if not Civilization.can_assign_work(task):
 			return _reject(w, c, "task-not-assignable", [])
 		var worker_views := Civilization.worker_snapshots(civ, f.tick)
 		var assigned := Civilization.assign_work(civ, offer_id, task, worker_views, f.tick, f)
