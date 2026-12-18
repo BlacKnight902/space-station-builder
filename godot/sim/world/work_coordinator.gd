@@ -152,6 +152,44 @@ static func interrupt_unavailable(env: Dictionary, civ: Dictionary, workers: Arr
 				task.causes.append(String(interruption_event_id))
 
 
+## Validate the maintenance payload against the task's prior progress and
+## current equipment state. A well-formed envelope alone must not permit a
+## zero-effort result to mint condition, consume unearned stock or skip work.
+static func _valid_maintenance_payload(result: Dictionary, task: Dictionary, equipment: Dictionary) -> bool:
+	var physical: Dictionary = result.get("physical", {})
+	if String(physical.get("kind", "")) != "equipment-maintenance":
+		return false
+	for key in ["condition_delta", "progress_remainder", "spares_delta"]:
+		if typeof(physical.get(key, null)) != TYPE_INT:
+			return false
+	var effort := int(result.get("effort", -1))
+	var outcome := String(result.get("outcome", ""))
+	var condition_delta := int(physical.condition_delta)
+	var remainder := int(physical.progress_remainder)
+	var spares_delta := int(physical.spares_delta)
+	var prior_progress := int(task.get("progress", 0))
+	var target_condition := int(task.get("target", {}).get("target_condition", 1000))
+	if condition_delta < 0 or remainder < 0 or remainder >= Systems.MAINT_COST:
+		return false
+	if bool(physical.get("verified", false)):
+		return outcome == "completed" and effort == 0 and condition_delta == 0 and spares_delta == 0 and remainder == prior_progress and int(equipment.get("condition", 0)) >= target_condition and String(equipment.get("state", "")) == "ok" and not physical.has("condition_set")
+	if bool(physical.get("spare_used", false)):
+		return outcome == "partial" and effort == 0 and condition_delta == 0 and remainder == 0 and spares_delta == -1 and int(physical.get("condition_set", -1)) == Systems.AFTER_SPARE and String(equipment.get("state", "")) == "failed"
+	if physical.has("condition_set") and physical.get("condition_set") != null:
+		return false
+	if outcome == "blocked":
+		return effort == 0 and condition_delta == 0 and spares_delta == 0 and remainder == prior_progress and not String(physical.get("block_reason", "")).is_empty()
+	if outcome not in ["progress", "partial"] or effort <= 0 or spares_delta != 0:
+		return false
+	var total_effort := prior_progress + effort
+	var expected_delta := int(total_effort / Systems.MAINT_COST)
+	var expected_remainder := total_effort % Systems.MAINT_COST
+	if condition_delta != expected_delta or remainder != expected_remainder:
+		return false
+	var reaches_target := int(equipment.get("condition", 0)) + expected_delta >= target_condition
+	return (outcome == "partial") == reaches_target
+
+
 ## Validate, order and commit each physical result exactly once.
 static func commit_results(env: Dictionary, civ: Dictionary, proposals: Array, f: Dictionary) -> Array:
 	var ordered := proposals.duplicate(true)
@@ -166,6 +204,9 @@ static func commit_results(env: Dictionary, civ: Dictionary, proposals: Array, f
 		if not validation.ok:
 			continue
 		if String(result.physical.get("equipment_id", "")) != String(task.get("equipment_id", "")):
+			continue
+		var equipment: Dictionary = env.systems.equipment.get(task.get("equipment_id", ""), {})
+		if equipment.is_empty() or not _valid_maintenance_payload(result, task, equipment):
 			continue
 		var event_id = Env.commit_work_result(env, result, f)
 		if event_id == null:
