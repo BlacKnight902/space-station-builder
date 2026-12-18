@@ -19,7 +19,7 @@ static func _task(progress: int = 14) -> Dictionary:
 		"assignment_id": "A-0001",
 		"progress": progress,
 		
-		"target": {"kind": "equipment-maintenance", "equipment_id": "recycler", "required_capability": "maintenance", "target_condition": 301},
+		"target": {"kind": "equipment-maintenance", "equipment_id": "recycler", "required_capability": "maintenance", "required_tool": "maintenance_kits", "target_condition": 301},
 		"causes": ["E-0001"],
 	}
 
