@@ -16,7 +16,7 @@ func _spare_recovery(t) -> void:
 	t.begin("failed equipment blocks without spares and reopens when stock returns")
 	var founding := Scenarios.founding("res://data/founding_station.json")
 	founding.station["workSystem"] = {"migratedEquipment": ["recycler"], "triggerCondition": 800, "repairMargin": 50}
-	founding.station.stocks.maintenance_kits = 1
+	founding.station.stocks["maintenance_kits"] = 1
 	founding.station.resupply.everyDays = 0
 	for equipment_spec in founding.station.equipment:
 		if equipment_spec.id == "recycler":
@@ -74,7 +74,7 @@ func _tool_recovery(t) -> void:
 	t.begin("missing maintenance tools block work and reopen when returned")
 	var founding := Scenarios.founding("res://data/founding_station.json")
 	founding.station["workSystem"] = {"migratedEquipment": ["recycler"], "triggerCondition": 800, "repairMargin": 50}
-	founding.station.stocks.maintenance_kits = 0
+	founding.station.stocks["maintenance_kits"] = 0
 	founding.station.stocks.spares = 1
 	founding.station.resupply.everyDays = 0
 	for equipment_spec in founding.station.equipment:
@@ -107,7 +107,7 @@ func _tool_recovery(t) -> void:
 	var task: Dictionary = world.environment.systems.work.tasks[task_id]
 	t.eq(task.state, "blocked", "missing maintenance kit blocks the assigned task")
 	t.eq(task.block_reason, "missing-tool:maintenance_kits", "task records the exact missing tool")
-	world.environment.systems.stocks.maintenance_kits = 1
+	world.environment.systems.stocks["maintenance_kits"] = 1
 	World.tick(world)
 	t.eq(task.state, "offered", "task returns to the offer pool when the kit is restored")
 	t.check(not world.civilization.workOffers.is_empty(), "qualified workers receive a renewed offer")
@@ -126,7 +126,7 @@ func run(t) -> void:
 	t.eq(legacy_results[0].result.reason, "work-system-disabled", "legacy scenarios reject work commands")
 	var founding := Scenarios.founding("res://data/founding_station.json")
 	founding.station["workSystem"] = {"migratedEquipment": ["recycler"], "triggerCondition": 800, "repairMargin": 1}
-	founding.station.stocks.maintenance_kits = 1
+	founding.station.stocks["maintenance_kits"] = 1
 	for equipment_spec in founding.station.equipment:
 		if equipment_spec.id == "recycler":
 			equipment_spec.placeKind = "work-eng"
