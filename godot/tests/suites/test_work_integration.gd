@@ -39,6 +39,9 @@ func _spare_recovery(t) -> void:
 	var task_id := String(task_ids[0])
 	var offer_ids: Array = world.civilization.workOffers.keys()
 	offer_ids.sort()
+	if offer_ids.is_empty():
+		t.check(false, "failed equipment receives a recovery offer")
+		return
 	var maintained_before_block: Variant = world.environment.systems.equipment.recycler.maintainedAt
 	World.issue(world, "work-assign", {"offer_id": String(offer_ids[0])})
 	World.tick(world)
@@ -54,6 +57,9 @@ func _spare_recovery(t) -> void:
 	t.check(not world.civilization.workOffers.is_empty(), "qualified worker receives a renewed offer")
 	var renewed_ids: Array = world.civilization.workOffers.keys()
 	renewed_ids.sort()
+	if renewed_ids.is_empty():
+		t.check(false, "recovered spare stock produces a renewed offer")
+		return
 	World.issue(world, "work-assign", {"offer_id": String(renewed_ids[0])})
 	World.tick(world)
 	t.eq(task.state, "partial", "spare-backed recovery restores the unit to a serviceable repair state")
@@ -89,6 +95,9 @@ func _tool_recovery(t) -> void:
 	var task_id := String(task_ids[0])
 	var offer_ids: Array = world.civilization.workOffers.keys()
 	offer_ids.sort()
+	if offer_ids.is_empty():
+		t.check(false, "tool-blocked task receives an initial offer")
+		return
 	World.issue(world, "work-assign", {"offer_id": String(offer_ids[0])})
 	World.tick(world)
 	var task: Dictionary = world.environment.systems.work.tasks[task_id]
