@@ -188,7 +188,7 @@ Synthetic tests establish implementation correctness against the equations, not 
 ## 12. Status
 
 **Specified:** yes, for this model boundary.  
-**Reference implementation:** present in test-only reference code; production simulation implementation: not yet implemented.  
+**Reference implementation:** present in test-only reference code for orbital propagation/eclipse/irradiance geometry. **Production implementation:** integer-only solar-array conversion from already incident irradiance is present in `godot/sim/environment/solar_power.gd`; orbital propagation/eclipse is not yet authoritative production state.  
 **Verified:** pending Godot CI.  
 **Scientifically validated:** no; independent reference-case validation remains open.  
 **Owner-accepted:** no new scientific model acceptance is claimed by this implementation branch.  
