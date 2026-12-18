@@ -80,6 +80,7 @@ func _tool_recovery(t) -> void:
 	world.foundation.tick = 499
 	World.tick(world)
 	var task_ids: Array = world.environment.systems.work.tasks.keys()
+	t.eq(task_ids.size(), 1, "one maintenance task is created")
 	var task_id := String(task_ids[0])
 	var offer_ids: Array = world.civilization.workOffers.keys()
 	offer_ids.sort()
