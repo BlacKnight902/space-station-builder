@@ -87,6 +87,22 @@ static func task_snapshots(env: Dictionary) -> Array:
 	return Snapshot.frozen(out)
 
 
+## Keep task lifecycle labels aligned with the live offer collection.
+static func sync_offer_states(env: Dictionary, civ: Dictionary) -> void:
+	if not enabled(env):
+		return
+	var offered_tasks := {}
+	if civ.has("workOffers"):
+		for offer_id in civ.workOffers:
+			offered_tasks[String(civ.workOffers[offer_id].get("task_id", ""))] = true
+	for task_id in env.systems.work.tasks:
+		var task: Dictionary = env.systems.work.tasks[task_id]
+		if task.get("state", "") == "open" and offered_tasks.has(String(task_id)):
+			task.state = "offered"
+		elif task.get("state", "") == "offered" and not offered_tasks.has(String(task_id)):
+			task.state = "open"
+
+
 ## Interrupt an assignment when its worker is temporarily unavailable.
 ## A departed/dead worker releases the task for a new offer; a living worker
 ## resumes the same assignment when their rota/health/activity permits.
