@@ -9,7 +9,7 @@ This repository holds two implementations of the same simulation:
 | **Godot 4.7.2** | [godot/](godot/) | The game. Simulation (godot/sim) runs and is tested with no rendering or UI. |
 | **JavaScript reference** | [reference/js/](reference/js/) | The original browser prototype ("Station slice v1"), preserved unchanged. It is the behavioural oracle for differential tests. |
 
-**Current milestone status:** 0.1.0–0.3.0 are owner-accepted. 0.4.0 ("the station becomes a place") is authorized for completion; the owner cleared the former step-1 review stop and approved progression through all defined future milestones on 17 December 2026. The inspected main source at 981c5f3 contains most 0.4.0 steps 1–7 and their headless suites, but the benchmark deliverables (AC14/AC15), architectural validation and owner walkthrough (AC16) remain outstanding. Historical CI for 981c5f3 passed the Linux x86-64 full suite and configured Windows/Linux ARM64 determinism jobs; macOS was skipped. See [docs/MILESTONES.md](docs/MILESTONES.md) for gate-by-gate status and evidence. Do not treat authorization or historical CI as milestone acceptance.
+**Current milestone status:** 0.1.0–0.3.0 are owner-accepted. 0.4.0 ("the station becomes a place") is authorized for completion; the owner cleared the former step-1 review stop and approved progression through all defined future milestones on 17 December 2026. The reconciled main baseline is c35bb12bacca06f072c36f3e2402c40f51dc7441. The work-exchange runtime and maintenance implementation is under review in PR #9; AC14/AC15 benchmark tooling and the AC16 owner walkthrough are a separate stacked change. Full validation, architectural review, owner walkthrough and final 0.4.0 acceptance remain outstanding. See [docs/MILESTONES.md](docs/MILESTONES.md) for gate-by-gate status and evidence. Do not treat authorization or historical CI as milestone acceptance.
 
 ## Run it
 
@@ -63,3 +63,24 @@ reference/
 docs/           architecture, ADRs, reports, milestones
 tools/          test runner, dev server, CI helpers
 ```
+
+## Performance benchmarks (AC14 / AC15)
+
+Run the reproducible benchmark suite from a graphical Linux session on the acceptance machine:
+
+```bash
+./tools/bench.sh
+```
+
+The runner records simulation tick and phase timings at populations 8, 100, 250 and 500; save/load duration, save size, state-hash continuity and memory; then, when an X11 or Wayland display is available, measures the 1280×720 Mobile-renderer interior (8 actual crew), 30 synthetic crew figures, overview, room transitions and process memory.
+
+Results are written to a timestamped directory under `artifacts/bench/` (ignored by Git). Preserve `manifest.json`, `simulation.json` and `render.json` as the raw AC15 evidence. The report template is `docs/reports/PERFORMANCE.md`.
+
+Useful overrides:
+
+- `GODOT=/path/to/godot ./tools/bench.sh`
+- `BENCH_RENDER=always ./tools/bench.sh` requires a graphical display.
+- `BENCH_RENDER=never ./tools/bench.sh` runs simulation-only.
+- `BENCH_POPULATIONS=8,100,250,500 BENCH_TICKS=300 BENCH_WARMUP=30 ./tools/bench.sh`
+
+A headless run skips rendering in `auto` mode; it cannot establish the N100 GPU acceptance targets. Benchmark tooling and CI success do not constitute AC15 acceptance until the raw results are reviewed against the targets and the owner records a decision.
