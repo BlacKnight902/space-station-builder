@@ -61,6 +61,86 @@ jobs:
           name: godot-results-linux-x86_64
           path: godot/tests/out/results.json
 
+  playtest-build:
+    name: First 0.4.0 playtest exports (Linux + Windows)
+    if: github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'first SSB 0.4.0 playtest candidate')
+    needs: godot
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get pinned Godot editor
+        run: |
+          path="$(tools/ci/get_godot.sh linux-x86_64 "$RUNNER_TEMP/godot" | tail -1)"
+          test -n "$path"
+          echo "GODOT=$path" >> "$GITHUB_ENV"
+      - name: Restore pinned desktop export templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/4.7.2.stable
+          key: godot-export-templates-4.7.2-linux-windows-x86_64
+      - name: Install verified Linux and Windows templates
+        run: bash tools/ci/install_playtest_templates.sh
+      - name: Import project for export
+        run: timeout 300 "$GODOT" --headless --path godot --import
+      - name: Export and validate both desktop builds
+        run: |
+          set -euo pipefail
+          bash -n tools/ci/install_playtest_templates.sh
+          OUT="$GITHUB_WORKSPACE/build/playtest"
+          mkdir -p "$OUT/linux" "$OUT/windows"
+          "$GODOT" --headless --path godot --export-release "Linux/X11" "$OUT/linux/SpaceStationBuilder.x86_64"
+          "$GODOT" --headless --path godot --export-release "Windows Desktop" "$OUT/windows/SpaceStationBuilder.exe"
+          test -s "$OUT/linux/SpaceStationBuilder.x86_64"
+          test -s "$OUT/linux/SpaceStationBuilder.pck"
+          test -s "$OUT/windows/SpaceStationBuilder.exe"
+          test -s "$OUT/windows/SpaceStationBuilder.pck"
+          chmod +x "$OUT/linux/SpaceStationBuilder.x86_64"
+          file "$OUT/linux/SpaceStationBuilder.x86_64" "$OUT/windows/SpaceStationBuilder.exe"
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("build/playtest")
+          windows = root / "windows" / "SpaceStationBuilder.exe"
+          if windows.read_bytes()[:2] != b"MZ":
+              raise SystemExit("Windows export is not a valid PE executable")
+          for p in (
+              root / "linux" / "SpaceStationBuilder.x86_64",
+              root / "linux" / "SpaceStationBuilder.pck",
+              windows,
+              root / "windows" / "SpaceStationBuilder.pck",
+          ):
+              if not p.is_file() or p.stat().st_size < 1024:
+                  raise SystemExit(f"Missing or implausibly small export: {p}")
+          PY
+          cp PLAYTEST_README.md "$OUT/linux/README.txt"
+          cp PLAYTEST_README.md "$OUT/windows/README.txt"
+          printf 'Repository: %s\nCommit: %s\nGodot: %s\nBuild: 0.4.0 playtest candidate (not a release)\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$("$GODOT" --version)" > "$OUT/BUILD_MANIFEST.txt"
+          (cd "$OUT/linux" && sha256sum SpaceStationBuilder.x86_64 SpaceStationBuilder.pck README.txt > SHA256SUMS.txt)
+          (cd "$OUT/windows" && sha256sum SpaceStationBuilder.exe SpaceStationBuilder.pck README.txt > SHA256SUMS.txt)
+      - name: Smoke-test exported Linux executable
+        run: |
+          set -euo pipefail
+          BIN="$GITHUB_WORKSPACE/build/playtest/linux/SpaceStationBuilder.x86_64"
+          LOG="$GITHUB_WORKSPACE/build/playtest/linux/smoke.log"
+          timeout 45 "$BIN" --headless --quit-after 5 --log-file "$LOG"
+          if grep -E 'SCRIPT ERROR:|ERROR: Cannot' "$LOG"; then
+            echo "Exported Linux build logged a startup error." >&2
+            exit 1
+          fi
+      - name: Package playtest ZIPs
+        run: |
+          set -euo pipefail
+          OUT="$GITHUB_WORKSPACE/build/playtest"
+          (cd "$OUT/linux" && zip -q -r "$OUT/SSB-0.4.0-playtest-pre1-linux-x86_64.zip" .)
+          (cd "$OUT/windows" && zip -q -r "$OUT/SSB-0.4.0-playtest-pre1-windows-x86_64.zip" .)
+          ls -lh "$OUT"/*.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SSB-0.4.0-playtest-pre1-${{ github.sha }}
+          path: build/playtest/*.zip
+          if-no-files-found: error
+          retention-days: 14
+
   determinism:
     name: Cross-platform determinism (${{ matrix.platform }})
     needs: godot
