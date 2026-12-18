@@ -170,9 +170,9 @@ A proposed engineer-callout behaviour has a reassigned engineer return to repair
 - ADR-0011/0012/0013 were previously confirmed Accepted despite index/spec inconsistencies; inspect live documents before modifying.
 - Frozen `reference/js/` is an executable compatibility reference protected by SHA/CI. Shared-behaviour divergence requires an ADR and regression strategy.
 - Claude's historical local `/home/claude/ssb` working copy was separate/older than canonical repository and lacked some ADR/CI/SaveStore material. A prior handoff bundle used `baseline-98eeceb` as a pre-priority-fix baseline. Do not assume local checkout equals GitHub main.
-- Documentation PR #2 adds `docs/architecture/BASE_GAME_SYSTEMS_ARCHITECTURE.md`, `docs/architecture/SUBSYSTEM_CONTRACTS_BASE_GAME.md` and README links. It was opened as a draft; verify its current status and head before proceeding.
+- Documentation PR #2 added the base-game architecture/contract documentation and was merged into `main` on 18 December at baseline `c35bb12bacca06f072c36f3e2402c40f51dc7441`. It was documentation-only; no simulation source, save format or frozen JavaScript reference was changed.
 
-**Hard gate:** preserve the 0.4.0 step-1 owner-review stop. Do not implement held work or reinterpret the gate. Documentation/specification work is not authorization for simulation implementation.
+**Hard gate:** preserve the 0.4.0 O10 owner-review checkpoint after step 1; no explicit completion or waiver is recorded. The owner's 18 December direct authorization permits the specifically named work-exchange/maintenance and AC14–AC16 tasks to proceed, but it is not a blanket O10 waiver. Do not infer authorization for unrelated held work.
 
 ## 10. Open work and unresolved records
 
