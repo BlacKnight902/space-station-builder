@@ -7,6 +7,7 @@ const Harness = preload("res://tests/harness.gd")
 const SUITES := {
 	"primitives": "res://tests/suites/test_primitives.gd",
 	"work": "res://tests/suites/test_work.gd",
+	"worker_snapshots": "res://tests/suites/test_worker_snapshots.gd",
 	"lint": "res://tests/suites/test_lint.gd",
 	"architecture": "res://tests/suites/test_architecture.gd",
 	"differential": "res://tests/suites/test_differential.gd",
