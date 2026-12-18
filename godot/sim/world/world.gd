@@ -77,6 +77,7 @@ static func tick(w: Dictionary) -> Array:
 		WorkCoordinator.interrupt_unavailable(w.environment, civ, worker_snapshot, f)
 		task_snapshot = WorkCoordinator.task_snapshots(w.environment)
 		Civilization.refresh_work_offers(civ, task_snapshot, worker_snapshot, t, f)
+		WorkCoordinator.sync_offer_states(w.environment, civ)
 		assignment_snapshot = Civilization.assignment_snapshots(civ)
 	var occ := Population.occupancy(civ)
 	if civ.has("life"):
