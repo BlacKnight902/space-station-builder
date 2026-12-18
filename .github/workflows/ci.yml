@@ -26,6 +26,18 @@ jobs:
         working-directory: reference/js
         run: sha256sum -c PRESERVED.sha256
 
+
+  benchmark-tooling:
+    name: Benchmark and controller syntax (no hardware benchmark)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check shell and report generator syntax
+        run: |
+          bash -n tools/ssb.sh
+          bash -n tools/bench.sh
+          python3 -m py_compile tools/bench_report.py
+
   godot:
     name: Godot 4.7.2 headless suite (linux-x86_64)
     runs-on: ubuntu-latest
