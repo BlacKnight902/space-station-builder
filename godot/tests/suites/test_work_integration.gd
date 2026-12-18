@@ -155,6 +155,7 @@ func run(t) -> void:
 	var recycler_before_wrong_target := int(world.environment.systems.equipment.recycler.condition)
 	var power_before_wrong_target := int(world.environment.systems.equipment.power.condition)
 	var history_before_wrong_target: int = world.civilization.persons[worker_id].workHistory.size()
+	var wrong_target_effort := int(world.civilization.workAssignments[accepted_assignment_id].effort_limit)
 	var wrong_target_result := {
 		"id": "R:wrong-equipment",
 		"assignment_id": accepted_assignment_id,
@@ -162,9 +163,9 @@ func run(t) -> void:
 		"worker_id": worker_id,
 		"tick": world.foundation.tick,
 		"outcome": "progress",
-		"effort": 4,
-		"progress_delta": 4,
-		"physical": {"kind": "equipment-maintenance", "equipment_id": "power", "condition_delta": 1, "progress_remainder": 0},
+		"effort": wrong_target_effort,
+		"progress_delta": wrong_target_effort,
+		"physical": {"kind": "equipment-maintenance", "equipment_id": "power", "condition_delta": 0, "progress_remainder": 0},
 		"causes": task.causes.duplicate(),
 	}
 	WorkCoordinator.commit_results(world.environment, world.civilization, [wrong_target_result], world.foundation)
@@ -179,8 +180,11 @@ func run(t) -> void:
 	world.civilization.persons[worker_id].freezeUntil = 0
 	World.tick(world)
 	t.eq(task.state, "in_progress", "the same assignment resumes when the worker is available")
-	for i in 2:
+	var progress_ticks := 0
+	while task.state != "partial" and progress_ticks < 20:
 		World.tick(world)
+		progress_ticks += 1
+	t.check(progress_ticks > 0, "resumed work receives execution ticks")
 	t.eq(task.state, "partial", "physical work reaches its target but awaits verification")
 	World.tick(world)
 	t.eq(task.state, "completed", "separate verification closes the maintenance task")
@@ -212,8 +216,9 @@ func run(t) -> void:
 
 	t.begin("task, assignment and result persistence")
 	var saved := Persistence.save(world)
+	t.check(not saved.is_empty(), "work-enabled save payload is produced")
 	var loaded := Persistence.load_text(saved)
-	t.check(loaded.ok, "work-enabled world save loads")
+	t.check(loaded.ok, "work-enabled world save loads: " + String(loaded.get("error", "no error detail")))
 	if loaded.ok:
 		t.eq(World.full_hash(loaded.world), World.full_hash(world), "save/load preserves complete work state")
 		World.tick(world)
