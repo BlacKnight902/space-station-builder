@@ -8,7 +8,7 @@ var completed := false
 
 
 static func _physical(state: String = "degraded") -> Dictionary:
-	return {"systems": {"equipment": {"recycler": {"id": "recycler", "place": "C1", "condition": 300, "state": state}}}}
+	return {"systems": {"equipment": {"recycler": {"id": "recycler", "place": "C1", "condition": 300, "state": state}}, "stocks": {"spares": 0}}}
 
 
 static func _task(progress: int = 14) -> Dictionary:
@@ -69,6 +69,18 @@ func run(t) -> void:
 	future.assigned_tick = 12
 	t.eq(Executor.execute(physical, [task], [worker], [future], 11).size(), 0, "future assignment cannot execute")
 	var failed_physical := _physical("failed")
-	t.eq(Executor.execute(failed_physical, [task], [worker], [assignment], 11).size(), 0, "failed unit requires the separate spare-recovery path")
+	var blocked := Executor.execute(failed_physical, [task], [worker], [assignment], 11)
+	t.eq(blocked.size(), 1, "failed unit produces a blocked proposal when no spare exists")
+	if not blocked.is_empty():
+		t.eq(blocked[0].outcome, "blocked", "no-spare result is explicitly blocked")
+		t.eq(blocked[0].physical.block_reason, "no-spares", "blocker is recorded")
+	var spare_physical := _physical("failed")
+	spare_physical.systems.stocks.spares = 1
+	var recovery := Executor.execute(spare_physical, [task], [worker], [assignment], 11)
+	t.eq(recovery.size(), 1, "failed unit can be recovered when a spare exists")
+	if not recovery.is_empty():
+		t.eq(recovery[0].outcome, "partial", "spare recovery returns the task to physical work")
+		t.eq(recovery[0].physical.condition_set, 100, "spare restores the minimum serviceable condition")
+		t.eq(recovery[0].physical.spares_delta, -1, "recovery consumes exactly one spare")
 
 	completed = true
