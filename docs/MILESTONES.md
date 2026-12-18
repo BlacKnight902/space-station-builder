@@ -116,3 +116,14 @@ Every milestone must provide:
 - Separate status labels for implemented, verified, validated, ready for owner review, owner-accepted and released.
 
 The owner will perform final review after the milestone evidence package is complete. Passing CI is necessary evidence, not proof of gameplay quality or owner acceptance.
+
+
+## Scientific integrity status — 18 December 2026
+
+The owner-accepted scientific-realism amendment in Whole-Game Systems Integration Blueprint v0.2 §14 governs future specifications, implementation and validation. The six foundations are EVD-001, SPI-001, CRA-001, RSA-001, HIC-001 and VCS-001.
+
+The accepted model-record schema and global abstraction policy are present, but read-only Notion retrieval found no dedicated SSB scientific model register or domain-specific omission entries in the canonical Knowledge & Documents index. Do not invent records or create a parallel register. A separate read-only retrieval task is in the Notion Claude Handoff.
+
+PR #15 is an operational work-system implementation with an abstract recycler maintenance demonstration. Its integer condition, effort and spare mechanics are gameplay abstractions, not calibrated physical models; no E1–E5 class or scientific validation is claimed. PR #16 AC14/AC15 is software performance/reproducibility evidence only. Neither PR changes the scientific validity status of the simulation.
+
+Scientific review or expansion of maintenance/resource models, and January WP1/WP2 physical infrastructure implementation, remain blocked until the existing affected-domain model and omission entries are retrieved and reconciled. This scientific gate does not alter the separate 0.4.0 O10, AC14, AC15, AC16, architectural validation or final owner-acceptance gates.
