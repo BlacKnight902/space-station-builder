@@ -74,7 +74,7 @@ jobs:
         run: '"$GODOT" --headless --path godot --import || true'
       - name: Primitives, differential and architecture suites against the JS fixtures
         timeout-minutes: 25
-        run: '"$GODOT" --headless --path godot -s tests/run_tests.gd -- --suite=primitives,differential,architecture'
+        run: '"$GODOT" --headless --path godot -s tests/run_tests.gd -- --suite=primitives,differential,architecture,orbital_illumination'
       - uses: actions/upload-artifact@v7
         if: always()
         with:
