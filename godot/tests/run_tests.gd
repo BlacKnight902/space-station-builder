@@ -24,6 +24,9 @@ const SUITES := {
 	"atmosphere_model": "res://tests/suites/test_atmosphere_model.gd",
 	"water_model": "res://tests/suites/test_water_model.gd",
 	"waste_model": "res://tests/suites/test_waste_model.gd",
+	"structure_model": "res://tests/suites/test_structure_model.gd",
+	"reliability_model": "res://tests/suites/test_reliability_model.gd",
+	"observation_model": "res://tests/suites/test_observation_model.gd",
 }
 
 
