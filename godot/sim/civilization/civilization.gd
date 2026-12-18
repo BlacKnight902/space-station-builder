@@ -107,7 +107,7 @@ static func refresh_work_offers(civ: Dictionary, tasks: Array, workers: Array, t
 			if candidate.get("id", "") == task_id:
 				task = candidate
 				break
-		if task.is_empty() or task.get("state", "") not in ["open", "offered", "blocked", "partial"]:
+		if task.is_empty() or task.get("state", "") not in ["open", "offered"]:
 			continue
 		var target: Dictionary = task.get("target", {})
 		var capability := String(target.get("required_capability", ""))
