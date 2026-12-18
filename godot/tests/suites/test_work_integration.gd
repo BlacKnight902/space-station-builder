@@ -50,6 +50,7 @@ func _spare_recovery(t) -> void:
 	world.environment.systems.stocks.spares = 1
 	World.tick(world)
 	t.eq(task.state, "offered", "task returns to the offer pool when spare stock returns")
+	t.check(task.causes.size() >= 4, "resource recovery is retained in the task causal chain")
 	t.check(not world.civilization.workOffers.is_empty(), "qualified worker receives a renewed offer")
 	var renewed_ids: Array = world.civilization.workOffers.keys()
 	renewed_ids.sort()
@@ -143,6 +144,7 @@ func run(t) -> void:
 	t.check(task.assignment_id != null, "task stores the accepted assignment")
 	var accepted_assignment_id := String(task.assignment_id)
 	t.eq(world.civilization.workAssignments[accepted_assignment_id].authorized_by, "player", "assignment records player authority")
+	t.check(task.causes.size() >= 2, "assignment authorization is retained in the task causal chain")
 	var recycler_before_wrong_target := int(world.environment.systems.equipment.recycler.condition)
 	var power_before_wrong_target := int(world.environment.systems.equipment.power.condition)
 	var history_before_wrong_target: int = world.civilization.persons[worker_id].workHistory.size()
