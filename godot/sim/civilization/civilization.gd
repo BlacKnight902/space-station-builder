@@ -12,6 +12,7 @@ const Needs = preload("res://sim/individual/needs.gd")
 const Rota = preload("res://sim/civilization/rota.gd")
 const Foundation = preload("res://sim/foundation/foundation.gd")
 const Snapshot = preload("res://sim/contracts/snapshot.gd")
+const Work = preload("res://sim/contracts/work.gd")
 
 
 ## founding: see data/founding_breach_slice.json
@@ -79,6 +80,147 @@ static func worker_snapshots(civ: Dictionary, tick: int) -> Array:
 			"effort_capacity": effort_capacity,
 		})
 	return Snapshot.frozen(out)
+
+
+## Civilization owns offers and authorized assignments. Tasks arrive as a
+## read-only World snapshot; no physical Environment records are retained here.
+static func refresh_work_offers(civ: Dictionary, tasks: Array, workers: Array, tick: int, f: Dictionary) -> Array:
+	if not civ.has("workOffers"):
+		civ["workOffers"] = {}
+	if not civ.has("workAssignments"):
+		civ["workAssignments"] = {}
+	for offer_id in civ.workOffers.keys():
+		if int(civ.workOffers[offer_id].get("expires_tick", -1)) < tick:
+			civ.workOffers.erase(offer_id)
+	var busy := {}
+	for assignment_id in civ.workAssignments:
+		var assignment: Dictionary = civ.workAssignments[assignment_id]
+		if assignment.get("state", "") in ["assigned", "in_progress", "interrupted"]:
+			busy[assignment.get("worker_id", "")] = true
+	var task_ids := []
+	for task in tasks:
+		task_ids.append(String(task.get("id", "")))
+	task_ids.sort()
+	for task_id in task_ids:
+		var task: Dictionary = {}
+		for candidate in tasks:
+			if candidate.get("id", "") == task_id:
+				task = candidate
+				break
+		if task.is_empty() or task.get("state", "") not in ["open", "offered", "blocked", "partial", "failed"]:
+			continue
+		var target: Dictionary = task.get("target", {})
+		var capability := String(target.get("required_capability", ""))
+		for worker in workers:
+			var worker_id := String(worker.get("id", ""))
+			if busy.has(worker_id) or worker.get("available", false) != true:
+				continue
+			if capability.is_empty() or not worker.get("capabilities", []).has(capability):
+				continue
+			if String(worker.get("location", "")) != String(task.get("location", "")):
+				continue
+			var already_offered := false
+			for existing_id in civ.workOffers:
+				var existing: Dictionary = civ.workOffers[existing_id]
+				if existing.get("task_id", "") == task_id and existing.get("worker_id", "") == worker_id and existing.get("task_revision", -1) == task.get("revision", -2):
+					already_offered = true
+					break
+			if already_offered:
+				continue
+			var offer_id := Ids.mint(f, "O")
+			civ.workOffers[offer_id] = {
+				"id": offer_id,
+				"task_id": task_id,
+				"worker_id": worker_id,
+				"offered_tick": tick,
+				"expires_tick": tick + 1,
+				"task_revision": int(task.get("revision", 1)),
+				"effort_limit": int(worker.get("effort_capacity", 0)),
+			}
+	var out := []
+	var offer_ids: Array = civ.workOffers.keys()
+	offer_ids.sort()
+	for offer_id in offer_ids:
+		out.append(civ.workOffers[offer_id])
+	return Snapshot.frozen(out)
+
+
+## Accept an offer only through the validated command gateway. The offer and
+## current worker view are revalidated at acceptance; no stale offer is trusted.
+static func assign_work(civ: Dictionary, offer_id: String, task: Dictionary, workers: Array, tick: int, f: Dictionary) -> Dictionary:
+	var offer = civ.get("workOffers", {}).get(offer_id, null)
+	if offer == null:
+		return _no("unknown-work-offer")
+	var worker: Dictionary = {}
+	for candidate in workers:
+		if candidate.get("id", "") == offer.get("worker_id", ""):
+			worker = candidate
+			break
+	if worker.is_empty():
+		return _no("worker-unavailable")
+	var offer_check := Work.validate_offer(offer, task, worker, tick)
+	if not offer_check.ok:
+		return offer_check
+	var assignment_id := Ids.mint(f, "A")
+	var assignment := {
+		"id": assignment_id,
+		"offer_id": offer_id,
+		"task_id": String(task.get("id", "")),
+		"worker_id": String(worker.get("id", "")),
+		"authorized_by": "player",
+		"assigned_tick": tick,
+		"task_revision": int(task.get("revision", 1)),
+		"effort_limit": int(offer.get("effort_limit", 0)),
+		"state": "assigned",
+	}
+	var assignment_check := Work.validate_assignment(assignment, offer, tick)
+	if not assignment_check.ok:
+		return assignment_check
+	if not civ.has("workAssignments"):
+		civ["workAssignments"] = {}
+	civ.workAssignments[assignment_id] = assignment
+	civ.workOffers.erase(offer_id)
+	return {"ok": true, "assignment": assignment.duplicate(true)}
+
+
+## Only active commitments cross into Environment. The returned records are
+## immutable and contain no Individual data.
+static func assignment_snapshots(civ: Dictionary) -> Array:
+	var out := []
+	if not civ.has("workAssignments"):
+		return Snapshot.frozen(out)
+	var ids: Array = civ.workAssignments.keys()
+	ids.sort()
+	for id in ids:
+		var assignment: Dictionary = civ.workAssignments[id]
+		if assignment.get("state", "") in ["assigned", "in_progress", "interrupted"]:
+			out.append(assignment)
+	return Snapshot.frozen(out)
+
+
+static func update_assignment(civ: Dictionary, assignment_id: String, revision: int, state: String) -> void:
+	if not civ.has("workAssignments") or not civ.workAssignments.has(assignment_id):
+		return
+	civ.workAssignments[assignment_id].task_revision = revision
+	civ.workAssignments[assignment_id].state = state
+
+
+## Called only after World has accepted and committed a physical result.
+static func apply_work_result(civ: Dictionary, result: Dictionary, event_id: String) -> void:
+	var worker = civ.persons.get(result.get("worker_id", ""), null)
+	if worker == null:
+		return
+	if not worker.has("workHistory"):
+		worker["workHistory"] = []
+	worker.workHistory.append({
+		"event": event_id,
+		"task_id": result.get("task_id", ""),
+		"result_id": result.get("id", ""),
+		"tick": int(result.get("tick", 0)),
+		"outcome": result.get("outcome", ""),
+	})
+	if result.get("outcome", "") == "completed":
+		worker["workCompleted"] = int(worker.get("workCompleted", 0)) + 1
 
 
 ## Checks the actor of a command: who they are and whether they can act now.
