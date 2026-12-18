@@ -77,7 +77,7 @@ func _run() -> void:
 
 		var phase_ms_per_tick := {}
 		for phase in profile["phases_usec"]:
-			phase_ms_per_tick[phase] = float(profile.phases_usec[phase]) / float(ticks) / 1000.0
+			phase_ms_per_tick[phase] = float(profile["phases_usec"][phase]) / float(ticks) / 1000.0
 		var active_people := 0
 		for id in world.civilization.persons:
 			if world.civilization.persons[id].status == "active":
