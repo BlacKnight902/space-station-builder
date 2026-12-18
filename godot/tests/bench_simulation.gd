@@ -126,16 +126,20 @@ func _add_synthetic_people(world: Dictionary, target_count: int) -> void:
 	var ids: Array = Population.sorted_ids(civ)
 	if ids.is_empty():
 		return
-	var first: Dictionary = civ.persons[ids[0]]
-	var household_id := String(first.household)
-	var home := String(first.home)
-	var household: Dictionary = civ.households[household_id]
+	var household_ids: Array = civ.households.keys()
+	household_ids.sort()
+	if household_ids.is_empty():
+		return
 	var role_work: Dictionary = Population.names().get("roleWork", {})
 	var roles: Array = role_work.keys()
 	roles.sort()
 	if roles.is_empty():
 		return
 	for index in range(ids.size(), target_count):
+		var household_id := String(household_ids[index % household_ids.size()])
+		var household: Dictionary = civ.households[household_id]
+		var members: Array = household.get("members", [])
+		var home := String(civ.persons[members[0]].home) if not members.is_empty() else "home"
 		var role := String(roles[index % roles.size()])
 		var id := Ids.mint(world.foundation, "P")
 		var person := Individual.new_person(
