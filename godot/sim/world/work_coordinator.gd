@@ -21,6 +21,14 @@ static func refresh_tasks(env: Dictionary, f: Dictionary) -> void:
 	if not enabled(env):
 		return
 	var work: Dictionary = env.systems.work
+	for existing_id in work.tasks:
+		var existing_task: Dictionary = work.tasks[existing_id]
+		if existing_task.get("state", "") == "blocked":
+			var blocked_equipment = env.systems.equipment.get(existing_task.get("equipment_id", ""), null)
+			if blocked_equipment != null and blocked_equipment.state == "failed" and int(work.get("stocks", {}).get("spares", env.systems.stocks.get("spares", 0))) > 0 and Work.can_transition("blocked", "open"):
+				existing_task.state = "open"
+				existing_task.assignment_id = null
+				existing_task.revision = int(existing_task.revision) + 1
 	var equipment_ids: Array = work.get("migrated_equipment", []).duplicate()
 	equipment_ids.sort()
 	for equipment_id in equipment_ids:
