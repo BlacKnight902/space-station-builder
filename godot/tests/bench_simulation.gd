@@ -76,7 +76,7 @@ func _run() -> void:
 			load_hash_matches = World.full_hash(loaded.world) == World.full_hash(world)
 
 		var phase_ms_per_tick := {}
-		for phase in profile.phases_usec:
+		for phase in profile["phases_usec"]:
 			phase_ms_per_tick[phase] = float(profile.phases_usec[phase]) / float(ticks) / 1000.0
 		var active_people := 0
 		for id in world.civilization.persons:
@@ -127,11 +127,17 @@ func _run() -> void:
 
 
 func _profile_phase(profile: Dictionary, phase: String, starting: bool) -> void:
+	if phase == "total" and starting:
+		profile["ticks"] = int(profile.get("ticks", 0)) + 1
+	var started_times: Dictionary = profile.get("phase_started_usec", {})
+	var phases: Dictionary = profile.get("phases_usec", {})
 	if starting:
-		profile.phase_started_usec[phase] = Time.get_ticks_usec()
+		started_times[phase] = Time.get_ticks_usec()
+		profile["phase_started_usec"] = started_times
 	else:
-		var started := int(profile.phase_started_usec.get(phase, Time.get_ticks_usec()))
-		profile.phases_usec[phase] = int(profile.phases_usec.get(phase, 0)) + Time.get_ticks_usec() - started
+		var started := int(started_times.get(phase, Time.get_ticks_usec()))
+		phases[phase] = int(phases.get(phase, 0)) + Time.get_ticks_usec() - started
+		profile["phases_usec"] = phases
 
 
 func _add_synthetic_people(world: Dictionary, target_count: int) -> void:
