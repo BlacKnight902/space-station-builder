@@ -29,7 +29,7 @@ Environment owns station thermal nodes, thermal connections, radiators, heaters,
 
 ## 4. Thermal network model
 
-Represent the station as physically meaningful thermal nodes: equipment, compartments, structural zones, radiators, batteries and other components whose temperatures have distinct operating limits. Nodes exchange heat through explicit thermal conductances. Do not use render meshes as thermal state. A first integer-only production module now stores thermal energy in mJ, derives temperature in mK, applies aggregate inter-node conductance, computes net radiative exchange with a bounded integer Stefan–Boltzmann approximation, and reports operating-limit violations without clipping. It is not yet integrated into Environment/World.
+Represent the station as physically meaningful thermal nodes: equipment, compartments, structural zones, radiators, batteries and other components whose temperatures have distinct operating limits. Nodes exchange heat through explicit thermal conductances. Do not use render meshes as thermal state. A first integer-only production module now stores thermal energy in mJ, derives temperature in mK, applies aggregate inter-node conductance, computes net radiative exchange with a bounded integer Stefan–Boltzmann approximation, and reports operating-limit violations without clipping. Its current numerical envelope is 0–500 K, radiator area up to 100 m² per node, and a 0.01 K internal temperature quantum for the radiative fourth-power calculation; the quantization/truncation error must be compared against each model's decision tolerance. It is not yet integrated into Environment/World.
 
 For node (i):
 [
@@ -141,4 +141,4 @@ Synthetic tests verify the implementation against equations. They do not validat
 
 ## 11. Status
 
-Specified at aggregate network-model level. Integer-only production code exists in `godot/sim/environment/thermal_network.gd` for thermal-energy state updates, aggregate conduction and bounded radiative exchange (0–500 K; up to 100 m² radiator area per node). The module is not yet integrated into Environment/World. Verification is pending latest CI. No independent scientific validation or owner acceptance is claimed. This model must be connected to SCI-ORB-001 and SCI-PWR-001 before claiming an integrated orbit-to-thermal-to-power chain.
+Specified at aggregate network-model level. Integer-only production code exists in `godot/sim/environment/thermal_network.gd` for thermal-energy state updates, aggregate conduction and bounded radiative exchange (0–500 K; up to 100 m² radiator area per node; 0.01 K radiative calculation quantum). The module is not yet integrated into Environment/World. Verification is pending latest CI. No independent scientific validation or owner acceptance is claimed. This model must be connected to SCI-ORB-001 and SCI-PWR-001 before claiming an integrated orbit-to-thermal-to-power chain.
