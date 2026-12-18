@@ -11,6 +11,7 @@ const Physiology = preload("res://sim/individual/physiology.gd")
 const Needs = preload("res://sim/individual/needs.gd")
 const Rota = preload("res://sim/civilization/rota.gd")
 const Foundation = preload("res://sim/foundation/foundation.gd")
+const Snapshot = preload("res://sim/contracts/snapshot.gd")
 
 
 ## founding: see data/founding_breach_slice.json
@@ -65,8 +66,8 @@ static func worker_snapshots(civ: Dictionary, tick: int) -> Array:
 		var on_shift := false
 		if civ.has("life"):
 			on_shift = Rota.block(civ, p, tick).get("kind", "") == "work"
-		var at_assigned_work := activity.get("kind", "") == "work" and activity.get("place", "") == location
-		var available := Individual.able(p) and int(p.get("freezeUntil", 0)) <= tick and on_shift and at_assigned_work
+		var at_assigned_work: bool = bool(activity.get("kind", "") == "work" and activity.get("place", "") == location)
+		var available: bool = Individual.able(p) and int(p.get("freezeUntil", 0)) <= tick and on_shift and at_assigned_work
 		var effort_capacity := Needs.effort(p) if available and p.has("needs") else (4 if available else 0)
 		out.append({
 			"id": id,
