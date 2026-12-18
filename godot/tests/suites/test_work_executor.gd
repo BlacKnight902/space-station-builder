@@ -66,7 +66,7 @@ func run(t) -> void:
 	t.eq(Executor.execute(physical, [task], [unqualified], [assignment], 11).size(), 0, "worker must have the required capability")
 	var no_tools := _physical()
 	no_tools.systems.stocks.maintenance_kits = 0
-	var tool_block := Executor.execute(no_tools, [task], [worker], [assignment], 11)
+	var tool_block: Array = Executor.execute(no_tools, [task], [worker], [assignment], 11)
 	t.eq(tool_block.size(), 1, "missing maintenance kit produces a blocked result")
 	if not tool_block.is_empty():
 		t.eq(tool_block[0].outcome, "blocked", "missing tools block work")
@@ -78,14 +78,14 @@ func run(t) -> void:
 	future.assigned_tick = 12
 	t.eq(Executor.execute(physical, [task], [worker], [future], 11).size(), 0, "future assignment cannot execute")
 	var failed_physical := _physical("failed")
-	var blocked := Executor.execute(failed_physical, [task], [worker], [assignment], 11)
+	var blocked: Array = Executor.execute(failed_physical, [task], [worker], [assignment], 11)
 	t.eq(blocked.size(), 1, "failed unit produces a blocked proposal when no spare exists")
 	if not blocked.is_empty():
 		t.eq(blocked[0].outcome, "blocked", "no-spare result is explicitly blocked")
 		t.eq(blocked[0].physical.block_reason, "no-spares", "blocker is recorded")
 	var spare_physical := _physical("failed")
 	spare_physical.systems.stocks.spares = 1
-	var recovery := Executor.execute(spare_physical, [task], [worker], [assignment], 11)
+	var recovery: Array = Executor.execute(spare_physical, [task], [worker], [assignment], 11)
 	t.eq(recovery.size(), 1, "failed unit can be recovered when a spare exists")
 	if not recovery.is_empty():
 		t.eq(recovery[0].outcome, "partial", "spare recovery returns the task to physical work")
