@@ -62,7 +62,7 @@ func run(t) -> void:
 	t.eq(Work.validate_result(future, assignment, task, 13).reason, "result-invalid-time", "future result rejected")
 
 	t.begin("immutable worker snapshots")
-	var frozen := Snapshot.frozen(worker)
+	var frozen: Variant = Snapshot.frozen(worker)
 	t.check(frozen.get("available", false), "snapshot preserves availability")
 	t.check(not frozen is Dictionary or frozen.is_read_only(), "worker snapshot is read-only")
 
