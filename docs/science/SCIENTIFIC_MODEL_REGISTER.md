@@ -42,6 +42,20 @@
 
 All three specifications are at model-contract stage. Only SCI-ORB-001 has a test-only reference oracle. None has authoritative production implementation or independent scientific validation.
 
+
+## Foundational baselines
+
+The six foundational baselines that were previously only named in architecture records now have canonical repository specifications on this branch:
+
+- EVD-001 — `docs/science/EVD-001_SCIENTIFIC_EVIDENCE_UNCERTAINTY_REGISTER.md`
+- SPI-001 — `docs/science/SPI-001_SPATIAL_INFRASTRUCTURE_ENGINEERING_BASELINE.md`
+- CRA-001 — `docs/science/CRA-001_CONSERVATION_RESOURCE_ACCOUNTING_SPECIFICATION.md`
+- RSA-001 — `docs/science/RSA-001_RELIABILITY_SAFETY_ENGINEERING_BASELINE.md`
+- HIC-001 — `docs/science/HIC-001_HUMAN_INSTITUTIONAL_CAPABILITY_BASELINE.md`
+- VCS-001 — `docs/science/VCS-001_VALIDATION_CALIBRATION_SUITE.md`
+
+These are foundational process/engineering baselines, not completed model specifications. Each domain model must instantiate them with its own evidence claims, physical parameters, operating envelope, omissions, tests and independent validation. The six baselines themselves remain in review on this branch and are not yet merged or owner-accepted as separate revisions.
+
 ## First model record: SCI-ORB-001
 
 - Canonical specification: `docs/science/SCI-ORB-001_ORBITAL_STATE_ECLIPSE_SOLAR_ARRAY.md`.
