@@ -152,7 +152,7 @@ static func execute(physical: Dictionary, tasks: Array, workers: Array, assignme
 		if effort <= 0:
 			continue
 		var total_effort := progress + effort
-		var condition_delta := total_effort / MAINTENANCE_EFFORT_PER_CONDITION
+		var condition_delta := int(total_effort / MAINTENANCE_EFFORT_PER_CONDITION)
 		var progress_remainder := total_effort % MAINTENANCE_EFFORT_PER_CONDITION
 		var outcome := "partial" if int(equipment.get("condition", 0)) + condition_delta >= target_condition else "progress"
 		var result_id := "R:%s:%s:%d" % [task_id, String(assignment.id), tick]
