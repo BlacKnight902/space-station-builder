@@ -18,7 +18,7 @@ On Windows Git Bash, set GODOT to the Windows executable path, for example:
 
     GODOT="/c/Users/you/Applications/Godot/Godot_v4.7.2-stable_win64.exe" tools/ssb.sh doctor
 
-The controller and benchmark runner recognize Windows Git Bash. If GNU timeout is installed it bounds long-running commands; otherwise the scripts warn and continue without a watchdog. The same fallback applies on macOS systems without GNU coreutils.
+The controller and benchmark runner recognize Windows Git Bash. If GNU timeout or gtimeout is installed it bounds long-running commands; otherwise the scripts warn and continue without a watchdog. The same fallback applies on macOS systems without GNU coreutils.
 
 ## Commands
 
