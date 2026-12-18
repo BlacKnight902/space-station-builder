@@ -13,7 +13,7 @@ This file is the repository-local context brief for Claude and other agents. It 
 1. Read this file, `CLAUDE.md`, the architecture and subsystem-contract documents, relevant ADRs, and milestone specifications before substantive work.
 2. Inspect the live branch, commit, working tree, source, tests and CI. This handoff is a dated summary, not proof that every reported feature remains in the current checkout.
 3. Distinguish: **proposed**, **owner-approved**, **implementation-authorized**, **implemented**, **verified**, **validated**, and **owner-accepted**. These are different states.
-4. Design approval alone is not implementation authorization. The owner separately authorized the defined SSB milestone programme on 2026-12-17 and cleared the former 0.4.0 step-1 review hold. This does not waive technical acceptance criteria, architectural validation, the AC16 owner walkthrough, final milestone acceptance or release authorization. A passing test is not owner acceptance.
+4. Design approval alone is not implementation authorization. The owner authorized implementation of the defined SSB milestone programme on 2026-12-17 for final review. This did not establish that O10 (the 0.4.0 owner review after step 1) was completed or waived; the user later said they were ready to perform owner reviews, and no explicit O10 completion/waiver is recorded. O10 remains pending. The owner has separately authorized the specific 18 December work-exchange/maintenance and AC14–AC16 tasks, which may proceed under that direct authorization. Do not infer a general O10 waiver, technical validation, final milestone acceptance or release authorization. A passing test is not owner acceptance.
 5. Before implementing a new subsystem, produce a source-reconciliation map: current implementation, reusable types/interfaces, gaps, proposed changes, exact data contracts, tick placement, events, persistence impact, compatibility risk and tests.
 6. Preserve the established layered architecture, deterministic headless simulation, stable IDs, causal append-only event history, save/load continuity, frozen JavaScript reference and ADR boundaries.
 7. Prefer narrow, end-to-end vertical slices with explicit acceptance criteria. Report exact files changed, commands actually run, results, benchmark conditions, failures and remaining risks. Never claim unrun tests.
@@ -164,9 +164,9 @@ A proposed engineer-callout behaviour has a reassigned engineer return to repair
 ## 9. Repository and milestone governance
 
 - Canonical repository: https://github.com/BlacKnight902/space-station-builder
-- Default branch: `main`; last known baseline was `981c5f3` (verify live state).
+- Default branch: `main`; governance/documentation baseline after PR #2 merge is `c35bb12bacca06f072c36f3e2402c40f51dc7441` (verify live state).
 - 0.3.0 accepted.
-- 0.4.0 is the lunar-station presentation/session slice. Step 1 (Session boundary) was implemented and awaiting owner review. Steps 2–9 remain held behind that review. The 0.4.0 specification excludes construction, research, multiple habitats and simulation changes from that milestone.
+- 0.4.0 is the lunar-station presentation/session slice. Step 1 (Session boundary) was implemented and awaits the O10 owner review. Steps 2–9 remain held behind that checkpoint unless separately and explicitly authorized. The 18 December direct authorization covers only the named work-exchange/maintenance and AC14–AC16 tasks; it is not a blanket waiver of O10. The 0.4.0 specification excludes construction, research, multiple habitats and simulation changes from that milestone.
 - ADR-0011/0012/0013 were previously confirmed Accepted despite index/spec inconsistencies; inspect live documents before modifying.
 - Frozen `reference/js/` is an executable compatibility reference protected by SHA/CI. Shared-behaviour divergence requires an ADR and regression strategy.
 - Claude's historical local `/home/claude/ssb` working copy was separate/older than canonical repository and lacked some ADR/CI/SaveStore material. A prior handoff bundle used `baseline-98eeceb` as a pre-priority-fix baseline. Do not assume local checkout equals GitHub main.
