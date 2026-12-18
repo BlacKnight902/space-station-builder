@@ -1,0 +1,119 @@
+# SCI-ATM-001 — Atmosphere Composition and Revitalization Model
+
+**Status:** Specified · implementation not started · scientific validation open  
+**Authoritative owner:** Environment  
+**Cross-domain contracts:** SCI-HUM-001 (crew metabolic boundary), SCI-WAT-001 (water/humidity), SCI-PWR-001 (electrical supply), SCI-THM-001 (temperature), SCI-REL-001 (equipment capability), SCI-OBS-001 (measurements)  
+**Resolution:** compartment gas-species inventory plus connected ventilation network  
+**Intended use:** station operations, crew exposure, life-support capacity, emergency response and forecasts. Not a clinical or flight-certification model.
+
+## 1. Purpose and scope
+
+Represent cabin atmosphere as a physical inventory of gas species in explicit pressure compartments. Predict total and partial pressure, humidity, ventilation transfer, contaminant accumulation, oxygen supply, carbon-dioxide removal, leakage and isolation consequences. A single scalar “air” or “pressure” value is insufficient: equal total pressure can conceal oxygen deficiency, elevated carbon dioxide, toxic contaminants or unsafe humidity.
+
+Model only species and processes that can change habitability, equipment function, fire risk, crop growth, corrosion or player decisions. Fine CFD and molecular dynamics are not required where a validated compartment/network model preserves those consequences.
+
+## 2. Evidence and source claims
+
+- NASA describes ECLSS as managing pressure, oxygen, ventilation, carbon dioxide, trace contaminants, water and waste as coupled subsystems. E2 engineering evidence: https://www.nasa.gov/reference/environmental-control-and-life-support-systems-eclss/
+- NASA identifies atmosphere revitalization requirements including oxygen supply, carbon-dioxide removal, trace contaminant control, particulate/microbial control and ventilation. E2: https://www.nasa.gov/reference/crew-systems/
+- NASA JSC life-support capabilities include carbon-dioxide removal, oxygen generation, trace-contaminant monitoring and control, water recovery and distribution. E2: https://www.nasa.gov/reference/jsc-life-support-subsystems/
+- Human exposure limits and operational thresholds must be transcribed from applicable, current human-system standards and mission profiles before they become authoritative gameplay limits. NASA-STD-3001 Volumes 1 and 2 are relevant sources, but SSB must record the exact applicable requirement, revision, units and tailoring: https://standards.nasa.gov/standard/NASA/NASA-STD-3001_VOL_1 and https://standards.nasa.gov/standard/NASA/NASA-STD-3001_VOL_2.
+
+Evidence classes are assigned per claim. The existence and broad function of ECLSS subsystems are E2; ideal-gas relations and species mass balance are E1 within their assumptions; any SSB-specific thresholds, metabolic rates or simplified process performance remain E3/E4 until sourced and calibrated.
+
+## 3. State variables and units
+
+For each compartment:
+- Geometric free volume, (V), m³; occupied/displaced volume is explicitly accounted for.
+- Gas inventory (n_i), mol, for each tracked species (i).
+- Gas temperature (T), K, supplied by SCI-THM-001.
+- Total pressure (P), Pa, and species partial pressure (p_i), Pa.
+- Relative humidity, %, derived from water-vapour partial pressure and saturation vapour pressure at (T).
+- Contaminant and particulate inventories, with species-specific mass or molar units.
+- Compartment integrity/leak conductance and isolation state.
+- Ventilation edge flow, mol/s, direction and capacity.
+
+Minimum tracked species are O₂, N₂, CO₂ and H₂O vapour. Additional trace species, particulates and microbial burden are separate typed inventories where evidence and gameplay require them. Do not hide trace contaminants inside a generic “air quality” scalar.
+
+## 4. Governing relations
+
+For an ideal-gas compartment:
+[
+P = rac{n_{mathrm{tot}}RT}{V}, qquad
+p_i = rac{n_iRT}{V}, qquad n_{mathrm{tot}}=sum_i n_i.
+]
+Use absolute pressure and kelvin. The ideal-gas approximation is suitable for the intended cabin pressure/temperature envelope; document and test the envelope.
+
+For each species and compartment:
+[
+rac{dn_i}{dt} =
+sum dot n_{i,mathrm{in}}-sum dot n_{i,mathrm{out}}
++dot n_{i,mathrm{crew}}+dot n_{i,mathrm{process}}
+-dot n_{i,mathrm{leak}}.
+]
+Transfers between compartments conserve species inventory. Chemical conversion must debit reactants and credit products with stoichiometry; it cannot simply increase oxygen or delete carbon dioxide. Processes may be represented by bounded throughput and efficiency only when their material outputs/residuals are explicit.
+
+Ventilation flow is constrained by edge capacity and pressure/flow model. Mixing is an explicit compartment assumption; a flow edge does not imply instantaneous global homogenization. Leak flow must depend on pressure differential and a documented effective conductance/orifice model, or be supplied as a measured boundary rate.
+
+Humidity is derived from water-vapour partial pressure and saturation vapour pressure at compartment temperature. Condensation transfers water from gas inventory to a liquid condensate inventory owned by the water system. It is not a loss unless the condensate is explicitly vented, leaked or discarded.
+
+## 5. Inputs and outputs
+
+**Inputs:** compartment volume and connections; initial species inventories; thermal state; crew count/activity metabolic boundary; equipment throughput, consumables and condition; water vapour/condensate transfers; external leak or vent boundary; power allocation; filter/sorbent state; sensor readings and uncertainty.
+
+**Outputs:** total and partial pressures; oxygen and carbon-dioxide availability; humidity; contaminant levels; ventilation flow; scrubber/generator loading; condensate production; unsafe-condition flags; crew exposure boundary; demand and resource use; uncertainty and data age.
+
+Environment receives aggregate occupancy/activity and metabolism rates from Civilization through frozen World snapshots. It must not inspect individual needs, moods or private decisions. Civilization receives exposure and environmental measurements through observations, not omniscient physical state, except Mission Control's authorized ground-truth view.
+
+## 6. Coupling and causal requirements
+
+- Crew metabolism consumes O₂ and produces CO₂, water vapour and heat. The metabolic boundary is supplied by SCI-HUM-001 and must conserve elemental mass at the interface.
+- CO₂ removal and O₂ generation consume electrical power and may consume/produce water, sorbents, hydrogen or residual streams. Couple to SCI-PWR-001, SCI-WAT-001 and SCI-WST-001.
+- Ventilation and fans consume power; gas temperature and humidity couple to SCI-THM-001.
+- Plant photosynthesis/respiration and transpiration couple to SCI-AGR-001. Crop chambers may have distinct atmosphere compartments.
+- Leaks, fire, toxic release and microbial contamination are hazards managed through SCI-REL-001.
+- Sensors report observations with calibration, uncertainty, latency and failure state under SCI-OBS-001. Observation is not authoritative state.
+
+## 7. Numerical and conservation rules
+
+Authoritative simulation quantities use the project's integer/fixed-point conventions. Choose canonical scales (for example µmol, mPa, mK) only after range and overflow analysis. Keep all unit conversions explicit. Do not round each transfer independently in a way that creates or destroys material; use carried remainders or a balanced allocation method. Each tick must reconcile species inventories, boundary flows, chemical conversion and residuals.
+
+No negative inventory is permitted. If a requested process exceeds available reactant, power or capacity, it is limited and the unmet demand is reported. A numerical clamp must never silently create a physically impossible state.
+
+## 8. Failure modes and player-relevant consequences
+
+Oxygen depletion; CO₂ accumulation; pressure loss; excessive or insufficient humidity; toxic/trace contaminant accumulation; particulate or microbial burden; fan/pump failure; filter breakthrough/saturation; valve failure; compartment isolation; sensor drift/failure; insufficient power; and common-cause loss of shared life-support equipment.
+
+Detection, isolation, response and recovery are distinct. A failed sensor does not itself change the atmosphere. A failed scrubber changes removal capability; the atmosphere changes through the resulting species balance.
+
+## 9. Assumptions, uncertainties and omissions
+
+Assume compartment-level mixing only within a validated envelope. Local plumes, stratification, crew breathing-zone exposure, fire/smoke transport and detailed ventilation CFD are not represented unless a scenario makes them decision-relevant. Microbial species are initially aggregate burden categories, not organism-level ecology. Biological response to exposures is owned by SCI-HUM-001.
+
+Thresholds, crew metabolic rates, trace-gas source terms, filter breakthrough curves and leak coefficients are unresolved until tied to specific sources or test data. They must not be guessed from game balance.
+
+## 10. Verification and scientific validation
+
+Required verification:
+1. Ideal-gas unit tests and dimensional checks.
+2. Single-species closed-compartment invariance at fixed volume/temperature.
+3. Multi-compartment transfer conservation.
+4. CO₂/O₂ process stoichiometry and elemental balance.
+5. Leak and vent boundary accounting.
+6. Humidity/condensation water balance.
+7. Saturated filter, zero-power and failed-valve cases.
+8. No negative inventories, overflow, nondeterminism or order-dependent transfer results.
+9. Cross-platform deterministic replay and save/load continuity.
+
+Required validation:
+- Compare pressure/partial-pressure calculations with independently calculated reference cases.
+- Compare selected ventilation, gas exchange and ECLSS process envelopes against published engineering data and test reports.
+- Validate each chosen contaminant/crew exposure limit against exact current standard requirements and documented mission tailoring.
+- Sensitivity analysis for volume, crew metabolic rates, leak rate, mixing, sensor uncertainty and process degradation.
+- Independent review of model credibility for each intended use, following NASA-STD-7009B principles: https://standards.nasa.gov/standard/nasa/nasa-std-7009.
+
+**Acceptance gate:** no production implementation is scientifically accepted until all tracked species have units, source terms, sinks, process stoichiometry, boundaries, calibrated parameters, validation cases and explicit limitations.
+
+## 11. Status
+
+Specified at model-contract level. No production atmosphere species-network implementation or scientific validation is claimed. Existing scalar pressure/air-quality gameplay variables remain legacy abstractions until explicitly migrated and differentially/regression tested.
