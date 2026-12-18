@@ -35,6 +35,7 @@ jobs:
       - name: Check shell and report generator syntax
         run: |
           bash -n tools/ssb.sh
+          bash -n tools/test.sh
           bash -n tools/bench.sh
           python3 -m py_compile tools/bench_report.py
 
