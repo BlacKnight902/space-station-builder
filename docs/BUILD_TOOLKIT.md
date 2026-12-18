@@ -1,6 +1,6 @@
 # SSB build controller
 
-The new tools/ssb.sh script is the single entry point for routine local development. It wraps the repository's existing tools/test.sh instead of replacing the test runner.
+The tools/ssb.sh script is the single entry point for routine local development. It wraps the repository's existing tools/test.sh instead of replacing the test runner.
 
 ## First use
 
@@ -14,6 +14,12 @@ Run the environment check:
 
 If Godot is already on PATH, the GODOT assignment is optional. The controller expects Godot 4.7.2 by default.
 
+On Windows Git Bash, set GODOT to the Windows executable path, for example:
+
+    GODOT="/c/Users/you/Applications/Godot/Godot_v4.7.2-stable_win64.exe" tools/ssb.sh doctor
+
+The controller and benchmark runner recognize Windows Git Bash. If GNU timeout is installed it bounds long-running commands; otherwise the scripts warn and continue without a watchdog. The same fallback applies on macOS systems without GNU coreutils.
+
 ## Commands
 
 - doctor: check required tools, project files and Godot version.
@@ -23,7 +29,7 @@ If Godot is already on PATH, the GODOT assignment is optional. The controller ex
 - test: run the existing tools/test.sh and forward its arguments.
 - validate: check diffs, the frozen JavaScript checksum, project import and all tests.
 - build: export with an existing Godot export preset.
-- benchmark: delegate to tools/bench.sh once AC14/AC15 tooling exists.
+- benchmark: delegate to tools/bench.sh. Available after the AC14/AC15 benchmark PR merges.
 - full: run doctor, status and validation. Hardware benchmarks are deliberately excluded.
 
 Examples:
@@ -37,7 +43,13 @@ For an export, first configure a preset in godot/export_presets.cfg. Then set SS
 
 ## Benchmark boundary
 
-The benchmark command is deliberately not part of full. AC14 rendering measurements must run on the target N100 machine at 1280x720 with the Mobile renderer. AC15 simulation scaling measurements are recorded separately from GPU rendering. Neither can be replaced by a headless CI run or a different computer. Until tools/bench.sh exists, the command reports that it is unavailable and does not claim a measurement.
+The benchmark command is deliberately not part of full. AC14 rendering measurements must run on the target N100 machine at 1280x720 with the Mobile renderer. AC15 simulation scaling measurements are recorded separately from GPU rendering. Neither can be replaced by a headless CI run or a different computer.
+
+The benchmark runner creates a unique directory under artifacts/bench/ for each run. It preserves manifest metadata, environment capture, raw simulation/render JSON and a per-run PERFORMANCE.md report. It does not overwrite the canonical docs/reports/PERFORMANCE.md by default. To intentionally write a single run to the canonical report, set:
+
+    BENCH_REPORT=docs/reports/PERFORMANCE.md tools/ssb.sh benchmark
+
+Use BENCH_RENDER=auto (default), always or never to control the rendering portion. Windows Git Bash is treated as a desktop environment; Linux uses X11/Wayland detection. The N100/Lubuntu machine remains the primary acceptance target; Windows results are supplemental.
 
 ## Output and evidence
 
