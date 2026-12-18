@@ -11,6 +11,51 @@ var fast := false
 var completed := false
 
 
+
+func _spare_recovery(t) -> void:
+	t.begin("failed equipment blocks without spares and reopens when stock returns")
+	var founding := Scenarios.founding("res://data/founding_station.json")
+	founding.station["workSystem"] = {"migratedEquipment": ["recycler"], "triggerCondition": 800, "repairMargin": 50}
+	founding.station.resupply.everyDays = 0
+	for equipment_spec in founding.station.equipment:
+		if equipment_spec.id == "recycler":
+			equipment_spec.placeKind = "work-eng"
+	founding.station.stocks.spares = 0
+	var world := World.create("work-spare-recovery", founding)
+	world.environment.systems.equipment.recycler.condition = 0
+	world.environment.systems.equipment.recycler.state = "failed"
+	for id in world.civilization.persons:
+		var person: Dictionary = world.civilization.persons[id]
+		if person.role == "engineer":
+			person.location = "work-eng"
+			person.activity = {"kind": "work", "place": "work-eng", "since": 0}
+			person.decideAt = 1000
+	world.foundation.tick = 449
+	World.tick(world)
+	var task_ids: Array = world.environment.systems.work.tasks.keys()
+	t.eq(task_ids.size(), 1, "failed equipment still creates one maintenance task")
+	var task_id := String(task_ids[0])
+	var offer_ids: Array = world.civilization.workOffers.keys()
+	offer_ids.sort()
+	World.issue(world, "work-assign", {"offer_id": String(offer_ids[0])})
+	World.tick(world)
+	var task: Dictionary = world.environment.systems.work.tasks[task_id]
+	t.eq(task.state, "blocked", "no spare blocks physical recovery")
+	t.eq(task.assignment_id, null, "blocked task releases its assignment")
+	t.eq(int(world.environment.systems.stocks.spares), 0, "no spare is consumed when none exists")
+	world.environment.systems.stocks.spares = 1
+	World.tick(world)
+	t.eq(task.state, "open", "task reopens when spare stock returns")
+	t.check(not world.civilization.workOffers.is_empty(), "qualified worker receives a renewed offer")
+	var renewed_ids: Array = world.civilization.workOffers.keys()
+	renewed_ids.sort()
+	World.issue(world, "work-assign", {"offer_id": String(renewed_ids[0])})
+	World.tick(world)
+	t.eq(task.state, "partial", "spare-backed recovery restores the unit to a serviceable repair state")
+	t.eq(int(world.environment.systems.equipment.recycler.condition), 100, "spare recovery sets the minimum restart condition")
+	t.eq(int(world.environment.systems.stocks.spares), 0, "exactly one spare is consumed")
+	t.eq(world.environment.systems.equipment.recycler.state, "degraded", "unit requires normal maintenance after spare recovery")
+
 func run(t) -> void:
 	var founding := Scenarios.founding("res://data/founding_station.json")
 	founding.station["workSystem"] = {"migratedEquipment": ["recycler"], "triggerCondition": 800, "repairMargin": 1}
