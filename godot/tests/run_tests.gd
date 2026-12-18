@@ -9,6 +9,7 @@ const SUITES := {
 	"work": "res://tests/suites/test_work.gd",
 	"worker_snapshots": "res://tests/suites/test_worker_snapshots.gd",
 	"work_executor": "res://tests/suites/test_work_executor.gd",
+	"work_integration": "res://tests/suites/test_work_integration.gd",
 	"lint": "res://tests/suites/test_lint.gd",
 	"architecture": "res://tests/suites/test_architecture.gd",
 	"differential": "res://tests/suites/test_differential.gd",
