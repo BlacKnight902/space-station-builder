@@ -91,7 +91,11 @@ static func tick(w: Dictionary) -> Array:
 		assignment_snapshot = Civilization.assignment_snapshots(civ)
 	var occ := Population.occupancy(civ)
 	if civ.has("life"):
-		occ["labour"] = Population.labour(civ)
+		var assigned_workers := {}
+		for assignment in assignment_snapshot:
+			if assignment.get("state", "") in ["assigned", "in_progress", "interrupted"]:
+				assigned_workers[String(assignment.get("worker_id", ""))] = true
+		occ["labour"] = Population.labour(civ, assigned_workers)
 		occ["meals"] = Population.take_meals(civ)
 	Env.step(w.environment, Snapshot.frozen(occ), f)
 	var cond: Dictionary = Snapshot.frozen(Env.conditions(w.environment))
