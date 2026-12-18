@@ -81,6 +81,7 @@ func run(t) -> void:
 	World.tick(world)
 	var tasks := WorkCoordinator.task_snapshots(world.environment)
 	t.eq(tasks.size(), 1, "degraded migrated equipment creates one persistent task")
+	t.eq(tasks[0].state, "offered", "task state reflects live worker offers")
 	var task_id := String(tasks[0].id)
 	var offers: Dictionary = world.civilization.workOffers
 	t.check(not offers.is_empty(), "available qualified engineers receive offers")
