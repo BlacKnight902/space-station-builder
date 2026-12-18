@@ -222,6 +222,8 @@ static func step(env: Dictionary, occ: Dictionary, f: Dictionary) -> void:
 ## only proposes; this function is called after World has accepted the result.
 static func apply_work_result(env: Dictionary, result: Dictionary, f: Dictionary) -> Variant:
 	var physical: Dictionary = result.get("physical", {})
+	if String(physical.get("kind", "")) != "equipment-maintenance":
+		return null
 	var equipment_id := String(physical.get("equipment_id", ""))
 	var e: Dictionary = env.systems.equipment.get(equipment_id, {})
 	if e.is_empty():
