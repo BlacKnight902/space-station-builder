@@ -65,7 +65,7 @@ func run(t) -> void:
 	var partial_position := Vector3(0.0, 0.0, -100000.0)
 	var partial_sun := Vector3(0.0, 0.0, AU)
 	var partial := Orbit.sunlight_fraction(partial_position, partial_sun, 100.0)
-	var expected_partial := 1.0 - pow(asin(100.0 / 100000.0) / asin(Orbit.SOLAR_RADIUS_M / (AU - 100000.0)), 2.0)
+	var expected_partial := 1.0 - pow(asin(100.0 / 100000.0) / asin(Orbit.SOLAR_RADIUS_M / (AU + 100000.0)), 2.0)
 	_near(t, partial, expected_partial, 1.0e-8, "occultor inside solar disc leaves annular fraction")
 	var limb_position := Vector3(0.0, 0.0, -100000.0)
 	var limb_angle := 0.0023252435661480133
