@@ -64,6 +64,7 @@ static func refresh_tasks(env: Dictionary, f: Dictionary) -> void:
 				"kind": "equipment-maintenance",
 				"equipment_id": equipment_id,
 				"required_capability": "maintenance",
+				"required_tool": "maintenance_kits",
 				"target_condition": target_condition,
 			},
 			"progress": 0,
