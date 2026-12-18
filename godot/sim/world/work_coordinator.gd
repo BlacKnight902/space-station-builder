@@ -137,6 +137,8 @@ static func commit_results(env: Dictionary, civ: Dictionary, proposals: Array, f
 			continue
 		task.progress = int(result.physical.get("progress_remainder", 0))
 		task.applied_results.append(String(result.id))
+		if not task.causes.has(String(event_id)):
+			task.causes.append(String(event_id))
 		task.revision = int(task.revision) + 1
 		if result.outcome == "completed":
 			task.state = "completed"
