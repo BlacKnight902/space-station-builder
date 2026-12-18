@@ -12,6 +12,8 @@ var completed := false
 static func input_base() -> Dictionary:
 	return {
 		"station_position_m": [7000000, 0, 0],
+		"frame_id": "EARTH_CENTERED_J2000",
+		"epoch_tdb_seconds": 850000000,
 		"sun_direction_q": [1000000, 0, 0],
 		"array_normal_q": [1000000, 0, 0],
 		"body_radius_m": 6378100,
