@@ -1,5 +1,7 @@
 # SSB 0.4.0 Performance Report
 
+> Scope: software performance and reproducibility evidence for the recorded build and hardware only. This report does not validate physical simulation models, upgrade an EVD-001 evidence class, or establish scientific calibration. Owner acceptance remains separate.
+
 **Status:** Measurement pending on the acceptance machine  
 **Acceptance environment:** HP 15-fd0xxx, Intel N100, 4 GB RAM, Lubuntu, Godot 4.7.2, Mobile renderer, 1280×720  
 **Tooling:** `tools/bench.sh`  
