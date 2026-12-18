@@ -57,9 +57,36 @@ static func execute(physical: Dictionary, tasks: Array, workers: Array, assignme
 		var equipment = physical.get("systems", {}).get("equipment", {}).get(equipment_id, null)
 		if equipment == null or String(equipment.get("place", "")) != String(worker.get("location", "")):
 			continue
-		if String(target.get("kind", "")) != "equipment-maintenance" or String(equipment.get("state", "")) == "failed":
+		if String(target.get("kind", "")) != "equipment-maintenance":
 			continue
 		var target_condition := int(target.get("target_condition", 1000))
+		if String(equipment.get("state", "")) == "failed":
+			var spares := int(physical.get("systems", {}).get("stocks", {}).get("spares", 0))
+			var recovery_id := "R:%s:%s:%d" % [task_id, String(assignment.id), tick]
+			var recovery_outcome := "partial" if spares > 0 else "blocked"
+			proposals.append({
+				"id": recovery_id,
+				"assignment_id": String(assignment.id),
+				"task_id": task_id,
+				"worker_id": worker_id,
+				"tick": tick,
+				"outcome": recovery_outcome,
+				"effort": 0,
+				"progress_delta": 0,
+				"physical": {
+					"kind": "equipment-maintenance",
+					"equipment_id": equipment_id,
+					"condition_delta": 0,
+					"condition_set": 100 if spares > 0 else null,
+					"spares_delta": -1 if spares > 0 else 0,
+					"progress_remainder": 0 if spares > 0 else progress,
+					"spare_used": spares > 0,
+					"block_reason": "" if spares > 0 else "no-spares",
+				},
+				"causes": task.get("causes", []).duplicate(),
+			})
+			proposed_tasks[task_id] = true
+			continue
 		if task.get("state", "") in ["partial", "interrupted"] and int(equipment.get("condition", 0)) >= target_condition and String(equipment.get("state", "")) == "ok":
 			var verification_id := "R:%s:%s:%d" % [task_id, String(assignment.id), tick]
 			proposals.append({
