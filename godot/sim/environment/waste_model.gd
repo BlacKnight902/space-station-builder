@@ -13,6 +13,8 @@ static func process(feedstock_mg: Dictionary, recipe: Dictionary) -> Dictionary:
 	var emissions := {}
 	var residual := {}
 	for material_id in feedstock_mg:
+		if typeof(feedstock_mg[material_id]) != TYPE_INT:
+			return {"ok": false, "reason": "non-integer-feedstock"}
 		var mass: int = int(feedstock_mg[material_id])
 		if mass < 0 or mass > MAX_MASS_MG or not recipe.has(material_id):
 			return {"ok": false, "reason": "missing-recipe-or-negative-feedstock"}
