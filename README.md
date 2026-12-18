@@ -37,6 +37,10 @@ python3 tools/devserver.py          # then open http://127.0.0.1:8765/reference/
 
 `GODOT=/path/to/godot tools/test.sh` selects another Godot binary. CI runs everything on every push, plus the determinism suites on Linux ARM64, Windows and macOS.
 
+## Build controller
+
+Use the unified local command entry point with `bash tools/ssb.sh doctor`, `bash tools/ssb.sh test`, or `bash tools/ssb.sh full`. See [the build-controller guide](docs/BUILD_TOOLKIT.md) for the full command list and export/benchmark boundaries.
+
 ## Documentation
 
 - [Architecture specification and module dependency diagram](docs/architecture/ARCHITECTURE.md)
