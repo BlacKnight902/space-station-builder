@@ -122,7 +122,7 @@ def generate(args: argparse.Namespace) -> str:
         f"**Commit:** {manifest.get('commit', 'unknown') if manifest else 'unknown'}  ",
         f"**Raw evidence:** {raw_rel}",
         "",
-        "> Generated from benchmark JSON. This report records measurements; it does not grant milestone acceptance. AC14 thresholds are evaluated here, while owner acceptance remains separate.",
+        "> Scope: software performance and reproducibility evidence for the recorded build and hardware only. This report does not validate physical simulation models, upgrade an EVD-001 evidence class, or establish scientific calibration. AC14 thresholds are evaluated here; owner acceptance remains separate.",
         "",
         "## AC14: Rendering performance",
         "",
