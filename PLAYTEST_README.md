@@ -65,6 +65,21 @@ The intended primary acceptance machine is the Intel N100 Lubuntu laptop (4 GB R
 
 This build pipeline performs a Linux headless startup smoke test and verifies both exported packages. It does **not** replace a real graphical playtest on the N100 or Windows machine. The current artifact must not be described as hardware-validated until those runs are recorded.
 
+## Optional AC14/AC15 hardware benchmark
+
+The playtest ZIP is self-contained and does not require the Godot editor. The benchmark tooling is run from a checkout of this repository and requires the pinned Godot 4.7.2 editor plus an active desktop display for the render measurements.
+
+On the Lubuntu N100, from the repository root:
+
+```bash
+GODOT=/path/to/Godot_v4.7.2-stable_linux.x86_64 \\
+BENCH_POPULATIONS=8,50,100,250,500 \\
+BENCH_RENDER=always \\
+bash tools/ssb.sh benchmark
+```
+
+The tool records machine metadata, deterministic simulation timings, render FPS/frame-time samples and a Markdown report under `artifacts/bench/`. Keep the raw JSON and environment report with the results. Do not substitute old informal FPS observations for this controlled run.
+
 ## Reporting a problem
 
 Include:
@@ -79,4 +94,4 @@ Keep the original save before testing a suspected persistence issue.
 
 ## Integrity
 
-Each platform folder includes `SHA256SUMS.txt`. Verify the executable, PCK and README before running. The build artifact is a temporary GitHub Actions artifact; it is not a signed public release.
+Each platform folder includes `SHA256SUMS.txt`, `BUILD_MANIFEST.txt` and `OWNER_WALKTHROUGH.md`. Follow the owner walkthrough after the basic controls check. Verify the executable, PCK, README, manifest and walkthrough before running. The build artifact is a temporary GitHub Actions artifact; it is not a signed public release.
