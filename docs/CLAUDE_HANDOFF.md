@@ -276,3 +276,16 @@ The ChatGPT session has GitHub API access but no checked-out source tree or exec
 ## Latest handoff status
 - PR #15 is ready for independent review and passed all automated CI (Linux full headless, JS reference, Windows and Linux ARM64); macOS remains manual-only. The review result is still pending.
 - PR #16 remains draft and stacked on PR #15; current CI run [50313032957](https://github.com/BlacKnight902/space-station-builder/actions/runs/50313032957) is queued. It contains AC14/15 tooling and separate AC16/O10 owner checklists.
+
+
+## Owner-accepted scientific realism boundary — 18 December 2026
+
+The owner accepted the scientific-realism/model-boundary amendment in Whole-Game Systems Integration Blueprint v0.2 §14 and the crosswalk in Architecture Gap Closure & Owner Review Pack. The six governing foundations are EVD-001, SPI-001, CRA-001, RSA-001, HIC-001 and VCS-001. Evidence class is independent of implementation status; software tests do not establish scientific validity.
+
+Read-only Notion retrieval found the model-record schema (§14.6) and global initial abstraction policy (§14.8), but no dedicated SSB scientific model register or domain-specific omission entries in the canonical Knowledge & Documents index. Do not invent records, create a replacement register or duplicate the standard. A separate read-only retrieval task is assigned in the Notion Claude Handoff.
+
+PR #15's work exchange is operational software architecture. The recycler slice uses abstract condition/effort/spare game units, not calibrated physical repair rates or failure probabilities. Worker snapshots are not a complete HIC-001 skills/qualification model; the recycler slice is not a complete RSA-001 reliability model or CRA-001 resource ledger. No E1–E5 class or scientific validation is claimed. Technical CI verifies implementation behaviour only.
+
+PR #16 AC14/AC15 reports software performance/reproducibility on recorded hardware only; they do not validate physical simulation models or upgrade an EVD-001 class. The generated report states this explicitly.
+
+Continue technical CI and software-correctness work. Hold scientific review/expansion of maintenance and physical resource models, and hold January WP1/WP2 physical infrastructure implementation, until existing affected-domain model and omission records are retrieved. Do not change canonical source, tick order, save format, accepted ADRs, milestone status or release state by interpreting this standard.
