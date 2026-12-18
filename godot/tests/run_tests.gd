@@ -27,6 +27,8 @@ const SUITES := {
 	"structure_model": "res://tests/suites/test_structure_model.gd",
 	"reliability_model": "res://tests/suites/test_reliability_model.gd",
 	"observation_model": "res://tests/suites/test_observation_model.gd",
+	"communications_model": "res://tests/suites/test_communications_model.gd",
+	"manufacturing_model": "res://tests/suites/test_manufacturing_model.gd",
 }
 
 
