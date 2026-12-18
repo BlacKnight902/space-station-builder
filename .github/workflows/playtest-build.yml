@@ -2,19 +2,11 @@ name: First Playtest Build
 
 on:
   push:
-    branches:
-      - feat/first-playtest-build
   pull_request:
-    branches:
-      - feat/ac14-ac15-benchmarks-stacked
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: ssb-first-playtest-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   export-desktop:
@@ -44,11 +36,11 @@ jobs:
 
       - name: Import project resources
         shell: bash
-        run: "$GODOT" --headless --path godot --import
+        run: '"$GODOT" --headless --path godot --import'
 
       - name: Run full Godot regression suite
         shell: bash
-        run: "$GODOT" --headless --path godot -s tests/run_tests.gd
+        run: '"$GODOT" --headless --path godot -s tests/run_tests.gd'
 
       - name: Export Linux and Windows release builds
         shell: bash
