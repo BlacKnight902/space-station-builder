@@ -141,4 +141,4 @@ Synthetic tests verify the implementation against equations. They do not validat
 
 ## 11. Status
 
-Specified at aggregate network-model level. No reference implementation, production implementation, verification or scientific validation is claimed. This model must be connected to SCI-ORB-001 and SCI-PWR-001 before claiming an integrated orbit-to-thermal-to-power chain.
+Specified at aggregate network-model level. Integer-only production code exists in `godot/sim/environment/thermal_network.gd` for thermal-energy state updates, aggregate conduction and bounded radiative exchange (0–500 K; up to 100 m² radiator area per node). The module is not yet integrated into Environment/World. Verification is pending latest CI. No independent scientific validation or owner acceptance is claimed. This model must be connected to SCI-ORB-001 and SCI-PWR-001 before claiming an integrated orbit-to-thermal-to-power chain.
