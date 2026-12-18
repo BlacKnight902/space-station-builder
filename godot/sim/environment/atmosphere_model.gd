@@ -3,7 +3,23 @@
 extends RefCounted
 
 const GAS_CONSTANT_MILLI := 8314
-const PRESSURE_DENOMINATOR := 1000000000
+const MAX_TOTAL_SPECIES_UMOL := 1000000000
+const MAX_TEMPERATURE_MK := 1000000
+const MAX_VOLUME_L := 1000000000
+
+
+static func _valid_species_inventory(compartment: Dictionary) -> bool:
+	var species: Dictionary = compartment.get("species_umol", {})
+	if species.is_empty():
+		return false
+	var total := 0
+	for species_id in species:
+		if typeof(species[species_id]) != TYPE_INT or int(species[species_id]) < 0:
+			return false
+		total += int(species[species_id])
+		if total > MAX_TOTAL_SPECIES_UMOL:
+			return false
+	return true
 
 
 static func _sorted_keys(value: Dictionary) -> Array:
@@ -26,12 +42,15 @@ static func transfer(compartments: Dictionary, transfers: Array) -> Dictionary:
 		var source: String = str(transfer_record.get("from", ""))
 		var target: String = str(transfer_record.get("to", ""))
 		var species: String = str(transfer_record.get("species", ""))
-		var amount: int = int(transfer_record.get("amount_umol", -1))
+		var amount_value = transfer_record.get("amount_umol", -1)
+		if typeof(amount_value) != TYPE_INT:
+			return {"ok": false, "reason": "non-integer-transfer"}
+		var amount: int = int(amount_value)
 		if not compartments.has(source) or not compartments.has(target):
 			return {"ok": false, "reason": "unknown-compartment"}
 		if source == target or species.is_empty() or amount < 0:
 			return {"ok": false, "reason": "invalid-transfer"}
-		if not compartments[source].has("species_umol") or not compartments[target].has("species_umol"):
+		if not _valid_species_inventory(compartments[source]) or not _valid_species_inventory(compartments[target]):
 			return {"ok": false, "reason": "missing-species-inventory"}
 		if not compartments[source].species_umol.has(species):
 			return {"ok": false, "reason": "unknown-source-species"}
@@ -43,7 +62,7 @@ static func transfer(compartments: Dictionary, transfers: Array) -> Dictionary:
 		var parts: PackedStringArray = str(key).split("\u001f")
 		var source: String = parts[0]
 		var species: String = parts[1]
-		if int(compartments[source].species_umol[species]) < int(outgoing[key]):
+		if int(compartments[source].species_umol[species]) < int(outgoing[key]) or int(outgoing[key]) > MAX_TOTAL_SPECIES_UMOL:
 			return {"ok": false, "reason": "insufficient-species-inventory"}
 	for key in _sorted_keys(outgoing):
 		var parts: PackedStringArray = str(key).split("\u001f")
@@ -62,7 +81,7 @@ static func pressures(compartment: Dictionary) -> Dictionary:
 	var volume_l: int = int(compartment.get("volume_l", 0))
 	var temperature_mk: int = int(compartment.get("temperature_mk", 0))
 	var species: Dictionary = compartment.get("species_umol", {})
-	if volume_l <= 0 or temperature_mk <= 0 or species.is_empty():
+	if volume_l <= 0 or volume_l > MAX_VOLUME_L or temperature_mk <= 0 or temperature_mk > MAX_TEMPERATURE_MK or not _valid_species_inventory(compartment):
 		return {"ok": false, "reason": "invalid-compartment-state"}
 	var partial := {}
 	var total_umol := 0
