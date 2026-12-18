@@ -57,6 +57,42 @@ func _spare_recovery(t) -> void:
 	t.eq(int(world.environment.systems.stocks.spares), 0, "exactly one spare is consumed")
 	t.eq(world.environment.systems.equipment.recycler.state, "degraded", "unit requires normal maintenance after spare recovery")
 
+
+func _tool_recovery(t) -> void:
+	t.begin("missing maintenance tools block work and reopen when returned")
+	var founding := Scenarios.founding("res://data/founding_station.json")
+	founding.station["workSystem"] = {"migratedEquipment": ["recycler"], "triggerCondition": 800, "repairMargin": 50}
+	founding.station.stocks.maintenance_kits = 0
+	founding.station.stocks.spares = 1
+	founding.station.resupply.everyDays = 0
+	for equipment_spec in founding.station.equipment:
+		if equipment_spec.id == "recycler":
+			equipment_spec.placeKind = "work-eng"
+	var world := World.create("work-tool-recovery", founding)
+	world.environment.systems.equipment.recycler.condition = 800
+	world.environment.systems.equipment.recycler.state = "ok"
+	for id in world.civilization.persons:
+		var person: Dictionary = world.civilization.persons[id]
+		if person.role == "engineer":
+			person.location = "work-eng"
+			person.activity = {"kind": "work", "place": "work-eng", "since": 0}
+			person.decideAt = 1000
+	world.foundation.tick = 499
+	World.tick(world)
+	var task_ids: Array = world.environment.systems.work.tasks.keys()
+	var task_id := String(task_ids[0])
+	var offer_ids: Array = world.civilization.workOffers.keys()
+	offer_ids.sort()
+	World.issue(world, "work-assign", {"offer_id": String(offer_ids[0])})
+	World.tick(world)
+	var task: Dictionary = world.environment.systems.work.tasks[task_id]
+	t.eq(task.state, "blocked", "missing maintenance kit blocks the assigned task")
+	t.eq(task.block_reason, "missing-tool:maintenance_kits", "task records the exact missing tool")
+	world.environment.systems.stocks.maintenance_kits = 1
+	World.tick(world)
+	t.eq(task.state, "offered", "task returns to the offer pool when the kit is restored")
+	t.check(not world.civilization.workOffers.is_empty(), "qualified workers receive a renewed offer")
+
 func run(t) -> void:
 	var founding := Scenarios.founding("res://data/founding_station.json")
 	founding.station["workSystem"] = {"migratedEquipment": ["recycler"], "triggerCondition": 800, "repairMargin": 1}
