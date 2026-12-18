@@ -177,6 +177,8 @@ func _update_hud() -> void:
 	var st: Dictionary = station.stocks
 	if not st.is_empty():
 		parts.append("food %d · water %d · spares %d" % [st.food, st.water, st.spares])
+		if st.has("maintenance_kits"):
+			parts.append("maintenance kits %d" % int(st.maintenance_kits))
 	hud.stats_label.text = " · ".join(parts)
 	var rows := []
 	for a in station.alerts:
