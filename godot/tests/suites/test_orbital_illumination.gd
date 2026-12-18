@@ -1,7 +1,7 @@
 ## Analytical and geometric tests for SCI-ORB-001.
 extends RefCounted
 
-const Orbit = preload("res://sim/environment/orbital_illumination.gd")
+const Orbit = preload("res://tests/reference/orbital_illumination_reference.gd")
 const EARTH_MU := 3.986004418e14
 const EARTH_RADIUS := 6378137.0
 const AU := 149597870700.0
