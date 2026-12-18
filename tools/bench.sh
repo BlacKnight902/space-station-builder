@@ -18,8 +18,30 @@ if ! command -v "$GODOT" >/dev/null 2>&1; then
 fi
 
 mkdir -p "$OUT"
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "Python 3 is required to generate the Markdown report." >&2
+  exit 2
+fi
 COMMIT="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || printf 'unknown')"
 GODOT_VERSION="$("$GODOT" --version)"
+{
+  echo "Captured UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "Kernel: $(uname -a)"
+  if command -v lscpu >/dev/null 2>&1; then
+    lscpu | grep -E 'Architecture|CPU\(s\)|Model name|Thread|Core|Socket' || true
+  fi
+  if command -v free >/dev/null 2>&1; then
+    free -h || true
+  fi
+  if [[ -r /proc/swaps ]]; then
+    echo "Swap devices:"
+    cat /proc/swaps
+  fi
+  if command -v lspci >/dev/null 2>&1; then
+    echo "Display adapters:"
+    lspci -nn | grep -Ei 'VGA|3D controller|Display controller' || true
+  fi
+} > "$OUT/environment.txt"
 HAS_DISPLAY=0
 if [[ -n "${DISPLAY:-}" || -n "${WAYLAND_DISPLAY:-}" ]]; then
   HAS_DISPLAY=1
@@ -98,4 +120,14 @@ cat > "$OUT/manifest.json" <<EOF
 }
 EOF
 
-echo "Benchmark complete. Results: $OUT"
+python3 "$ROOT/tools/bench_report.py" \
+  --simulation "$OUT/simulation.json" \
+  --render "$OUT/render.json" \
+  --manifest "$OUT/manifest.json" \
+  --environment "$OUT/environment.txt" \
+  --raw-dir "$OUT" \
+  --repo-root "$ROOT" \
+  --output "$ROOT/docs/reports/PERFORMANCE.md"
+
+echo "Benchmark complete. Raw results: $OUT"
+echo "Generated report: $ROOT/docs/reports/PERFORMANCE.md"
