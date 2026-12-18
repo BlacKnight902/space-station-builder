@@ -50,6 +50,8 @@ Out-of-envelope or malformed input is rejected with a reason. It is not silently
 | Input | Meaning | Unit/representation | Source/owner |
 |---|---|---|---|
 | station_position_m | Station position from central-body centre | 3-vector, m | Upstream orbital state, Environment |
+| frame_id | Common body-centred inertial frame identifier for all three vectors | Non-empty string | Upstream frame contract |
+| epoch_tdb_seconds | Epoch for all supplied geometric state | Integer seconds past J2000 TDB | Upstream ephemeris/time contract |
 | sun_direction_q | Direction from central body toward Sun | Unit 3-vector, Q1e6 | Ephemeris/boundary input |
 | array_normal_q | Array outward normal | Unit 3-vector, Q1e6 | Station attitude/array pointing |
 | body_radius_m | Spherical occulting-body radius | m | Body constants/profile |
