@@ -78,7 +78,7 @@ def ac14(render: dict[str, Any] | None) -> tuple[str, list[tuple[str, str, str]]
             ok = float(value) >= 60 and int(eight.get("rendered_figures", -1)) == 8 and int(eight.get("actual_simulated_occupants", -1)) == 8
             status = "Pass" if ok else "Fail"
         elif label == "Interior, 30 synthetic figures":
-            ok = float(value) >= 60 and int(thirty.get("rendered_figures", -1)) == 30
+            ok = float(value) >= 60 and int(thirty.get("rendered_figures", -1)) == 30 and bool(thirty.get("synthetic_figures", False))
             status = "Pass" if ok else "Fail"
         elif label == "Overview":
             ok = float(value) >= 60
