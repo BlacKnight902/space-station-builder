@@ -19,7 +19,14 @@ The current station uses location-aggregated labour for routine maintenance and 
 
 ## Tick integration
 
-The existing World composition-root and tick-order contract remain authoritative. The first implementation must define a single work-exchange phase between Civilization's worker/assignment snapshot and Environment's physical step, with accepted results returned to Civilization before its person-facing update. Any change to the exact placement must be reflected in this ADR and covered by deterministic regression tests. The JavaScript reference's existing tick order remains frozen; task-based work is introduced only in Godot-specific station scenarios until an explicit compatibility decision is made.
+The existing World composition-root and tick-order contract remain authoritative. The implementation uses a two-stage World-owned work phase to preserve the legacy Environment step:
+
+1. After due commands, World refreshes tasks and obtains immutable Civilization worker/assignment snapshots plus immutable task snapshots.
+2. The ordinary Environment step runs with its existing occupancy/labour snapshot. Migrated equipment is excluded from aggregate maintenance, preventing double counting.
+3. World freezes the resulting physical conditions, invokes the snapshot-only Environment work executor, validates and deterministically commits accepted proposals, and records causal events.
+4. Civilization receives the accepted results before its person-facing update.
+
+This deliberately places physical proposal generation and commit after the ordinary Environment step, while snapshot preparation occurs before it. The split avoids changing the established one-minute Environment update order and gives the executor the post-step physical state for validation. Tests cover interruption/resumption, deterministic commits, equipment targeting, persistence and legacy aggregate maintenance. The JavaScript reference's existing tick order remains frozen; task-based work is introduced only in explicitly configured Godot station scenarios until an explicit compatibility decision is made.
 
 ## Consequences
 
@@ -30,7 +37,11 @@ The existing World composition-root and tick-order contract remain authoritative
 
 ## Initial contract scope
 
-The first shared contract layer defines lifecycle transitions, offer/assignment/result validation and deterministic result ordering. It does not yet implement task creation, worker qualification, task queues, Environment execution or persistence. Those arrive through the maintenance vertical slice and must be tested before broad migration.
+The initial contract-only layer defined lifecycle transitions, offer/assignment/result validation and deterministic result ordering. The subsequent runtime implementation adds live worker snapshots, task creation, Environment execution, World commits and persistence through the maintenance vertical slice. These additions remain opt-in by scenario; broad migration is not authorized by this ADR alone.
+
+## Implementation status — 18 December 2026
+
+The runtime and maintenance implementation is present on the draft branch `feat/work-exchange-runtime-wp1` and consolidated in PR #9. It includes privacy-minimized worker snapshots, offers and player-authorized assignments, immutable physical proposals, World validation/commit, causal events, save/load continuation and a recycler-only opt-in maintenance fixture. Full CI and independent source review are required before implementation is called validated. This status does not constitute milestone acceptance or release authorization.
 
 ## Validation required
 
