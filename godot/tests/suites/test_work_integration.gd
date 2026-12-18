@@ -141,6 +141,25 @@ func run(t) -> void:
 	t.check(task.assignment_id != null, "task stores the accepted assignment")
 	var accepted_assignment_id := String(task.assignment_id)
 	t.eq(world.civilization.workAssignments[accepted_assignment_id].authorized_by, "player", "assignment records player authority")
+	var recycler_before_wrong_target := int(world.environment.systems.equipment.recycler.condition)
+	var power_before_wrong_target := int(world.environment.systems.equipment.power.condition)
+	var history_before_wrong_target: int = world.civilization.persons[worker_id].workHistory.size()
+	var wrong_target_result := {
+		"id": "R:wrong-equipment",
+		"assignment_id": accepted_assignment_id,
+		"task_id": task_id,
+		"worker_id": worker_id,
+		"tick": world.foundation.tick,
+		"outcome": "progress",
+		"effort": 4,
+		"progress_delta": 4,
+		"physical": {"kind": "equipment-maintenance", "equipment_id": "power", "condition_delta": 1, "progress_remainder": 0},
+		"causes": task.causes.duplicate(),
+	}
+	WorkCoordinator.commit_results(world.environment, world.civilization, [wrong_target_result], world.foundation)
+	t.eq(int(world.environment.systems.equipment.recycler.condition), recycler_before_wrong_target, "misattributed result cannot change its assigned unit")
+	t.eq(int(world.environment.systems.equipment.power.condition), power_before_wrong_target, "misattributed result cannot alter another unit")
+	t.eq(world.civilization.persons[worker_id].workHistory.size(), history_before_wrong_target, "rejected result has no person-facing consequence")
 
 	t.begin("Environment proposal, interruption, resumption and World commit")
 	world.civilization.persons[worker_id].freezeUntil = 503
