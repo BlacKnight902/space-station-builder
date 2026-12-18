@@ -8,7 +8,7 @@ var completed := false
 
 
 static func _physical(state: String = "degraded") -> Dictionary:
-	return {"systems": {"equipment": {"recycler": {"id": "recycler", "place": "C1", "condition": 300, "state": state}}, "stocks": {"spares": 0}}}
+	return {"systems": {"equipment": {"recycler": {"id": "recycler", "place": "C1", "condition": 300, "state": state}}, "stocks": {"spares": 0, "maintenance_kits": 1}}}
 
 
 static func _task(progress: int = 14) -> Dictionary:
@@ -64,6 +64,13 @@ func run(t) -> void:
 	var unqualified := worker.duplicate(true)
 	unqualified.capabilities = []
 	t.eq(Executor.execute(physical, [task], [unqualified], [assignment], 11).size(), 0, "worker must have the required capability")
+	var no_tools := _physical()
+	no_tools.systems.stocks.maintenance_kits = 0
+	var tool_block := Executor.execute(no_tools, [task], [worker], [assignment], 11)
+	t.eq(tool_block.size(), 1, "missing maintenance kit produces a blocked result")
+	if not tool_block.is_empty():
+		t.eq(tool_block[0].outcome, "blocked", "missing tools block work")
+		t.eq(tool_block[0].physical.block_reason, "missing-tool:maintenance_kits", "tool blocker is explicit")
 	var stale := assignment.duplicate(true)
 	stale.task_revision = 2
 	t.eq(Executor.execute(physical, [task], [worker], [stale], 11).size(), 0, "stale task revision cannot execute")
