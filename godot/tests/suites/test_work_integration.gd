@@ -195,6 +195,20 @@ func run(t) -> void:
 	t.eq(int(world.environment.systems.equipment.recycler.condition), recycler_before_wrong_target, "misattributed result cannot change its assigned unit")
 	t.eq(int(world.environment.systems.equipment.power.condition), power_before_wrong_target, "misattributed result cannot alter another unit")
 	t.eq(world.civilization.persons[worker_id].workHistory.size(), history_before_wrong_target, "rejected result has no person-facing consequence")
+	var forged_result := {
+		"id": "R:forged-condition",
+		"assignment_id": accepted_assignment_id,
+		"task_id": task_id,
+		"worker_id": worker_id,
+		"tick": world.foundation.tick,
+		"outcome": "progress",
+		"effort": 0,
+		"progress_delta": 0,
+		"physical": {"kind": "equipment-maintenance", "equipment_id": "recycler", "condition_delta": 100, "progress_remainder": 0, "spares_delta": 0},
+		"causes": task.causes.duplicate(),
+	}
+	WorkCoordinator.commit_results(world.environment, world.civilization, [forged_result], world.foundation)
+	t.eq(int(world.environment.systems.equipment.recycler.condition), recycler_before_wrong_target, "zero-effort forged result cannot mint equipment condition")
 
 	t.begin("Environment proposal, interruption, resumption and World commit")
 	world.civilization.persons[worker_id].freezeUntil = 503
