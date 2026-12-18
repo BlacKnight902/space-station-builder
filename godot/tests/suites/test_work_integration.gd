@@ -240,6 +240,11 @@ func run(t) -> void:
 	t.begin("task, assignment and result persistence")
 	var saved := Persistence.save(world)
 	t.check(not saved.is_empty(), "work-enabled save payload is produced")
+	var json_parser := JSON.new()
+	var parse_status := json_parser.parse(saved)
+	t.check(parse_status == OK, "work-enabled save JSON parses: line %d %s" % [json_parser.get_error_line(), json_parser.get_error_message()])
+	if parse_status == OK:
+		t.check(typeof(json_parser.data) == TYPE_DICTIONARY and json_parser.data.has("state"), "work-enabled save has the expected envelope")
 	var loaded := Persistence.load_text(saved)
 	t.check(loaded.ok, "work-enabled world save loads: " + String(loaded.get("error", "no error detail")))
 	if loaded.ok:
