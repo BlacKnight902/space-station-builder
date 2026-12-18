@@ -3,7 +3,7 @@
 ## It only shows text it is given and emits what the player asked for.
 extends Control
 
-signal action(name: String, arg: Variant)  # pause, speed, step, save, load, overview, follow, order, door, link
+signal action(name: String, arg: Variant)  # pause, speed, step, save, load, overview, follow, order, door, work-assign, link
 
 const BG := Color(0.05, 0.07, 0.09, 0.92)
 const TEXT := Color("d8dee6")
