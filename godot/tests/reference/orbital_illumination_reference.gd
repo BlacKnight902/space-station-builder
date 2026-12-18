@@ -1,5 +1,6 @@
-## Pure orbital, eclipse and ideal solar-array model.
-## All vectors use one body-centred inertial frame; distances are metres, time seconds.
+## Independent double-precision orbital, eclipse and ideal-array reference oracle.
+## All vectors are PackedFloat64Array [x,y,z] in one body-centred inertial frame.
+## This file is test-only and must not be used as authoritative simulation state.
 extends RefCounted
 
 const AU_M := 149597870700.0
@@ -11,6 +12,18 @@ const KEPLER_MAX_ITERATIONS := 50
 
 static func _failure(reason: String) -> Dictionary:
 	return {"ok": false, "reason": reason}
+
+
+static func _subtract(a: PackedFloat64Array, b: PackedFloat64Array) -> PackedFloat64Array:
+	return PackedFloat64Array([a[0] - b[0], a[1] - b[1], a[2] - b[2]])
+
+
+static func _dot(a: PackedFloat64Array, b: PackedFloat64Array) -> float:
+	return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+static func _length(a: PackedFloat64Array) -> float:
+	return sqrt(_dot(a, a))
 
 
 ## Propagates a bound elliptic two-body orbit from classical elements.
@@ -48,20 +61,20 @@ static func propagate(orbit: Dictionary, elapsed_seconds: float) -> Dictionary:
 	var si := sin(inc)
 	var cw := cos(peri)
 	var sw := sin(peri)
-	var position := Vector3(
+	var position := PackedFloat64Array([
 		(cO * cw - sO * sw * ci) * x + (-cO * sw - sO * cw * ci) * y,
 		(sO * cw + cO * sw * ci) * x + (-sO * sw + cO * cw * ci) * y,
 		si * sw * x + si * cw * y
-	)
+	])
 	var radius := a * (1.0 - e * cos(E))
 	var velocity_scale := sqrt(mu * a) / radius
 	var vx := -velocity_scale * sin(E)
 	var vy := velocity_scale * sqrt(1.0 - e * e) * cos(E)
-	var velocity := Vector3(
+	var velocity := PackedFloat64Array([
 		(cO * cw - sO * sw * ci) * vx + (-cO * sw - sO * cw * ci) * vy,
 		(sO * cw + cO * sw * ci) * vx + (-sO * sw + cO * cw * ci) * vy,
 		si * sw * vx + si * cw * vy
-	)
+	])
 	return {
 		"ok": true,
 		"position_m": position,
@@ -88,16 +101,16 @@ static func _solve_kepler(mean_anomaly: float, eccentricity: float) -> Dictionar
 
 ## Fraction of the apparent solar disc not occulted by the central body.
 ## Sun and spacecraft positions are both measured from the central-body origin.
-static func sunlight_fraction(spacecraft_position_m: Vector3, sun_position_m: Vector3, body_radius_m: float, sun_radius_m: float = SOLAR_RADIUS_M) -> float:
-	var sun_from_spacecraft := sun_position_m - spacecraft_position_m
-	var body_from_spacecraft := -spacecraft_position_m
-	var sun_distance := sun_from_spacecraft.length()
-	var body_distance := body_from_spacecraft.length()
+static func sunlight_fraction(spacecraft_position_m: PackedFloat64Array, sun_position_m: PackedFloat64Array, body_radius_m: float, sun_radius_m: float = SOLAR_RADIUS_M) -> float:
+	var sun_from_spacecraft := _subtract(sun_position_m, spacecraft_position_m)
+	var body_from_spacecraft := PackedFloat64Array([-spacecraft_position_m[0], -spacecraft_position_m[1], -spacecraft_position_m[2]])
+	var sun_distance := _length(sun_from_spacecraft)
+	var body_distance := _length(body_from_spacecraft)
 	if sun_distance <= sun_radius_m or body_distance <= body_radius_m or body_distance >= sun_distance:
 		return 1.0 if body_distance >= sun_distance else 0.0
 	var sun_angle := asin(clampf(sun_radius_m / sun_distance, 0.0, 1.0))
 	var body_angle := asin(clampf(body_radius_m / body_distance, 0.0, 1.0))
-	var cosine := clampf(sun_from_spacecraft.dot(body_from_spacecraft) / (sun_distance * body_distance), -1.0, 1.0)
+	var cosine := clampf(_dot(sun_from_spacecraft, body_from_spacecraft) / (sun_distance * body_distance), -1.0, 1.0)
 	var separation := acos(cosine)
 	var overlap := _circle_overlap_area(sun_angle, body_angle, separation)
 	var solar_area := PI * sun_angle * sun_angle
@@ -125,32 +138,34 @@ static func solar_irradiance_w_m2(distance_from_sun_m: float, reference_tsi_w_m2
 	return reference_tsi_w_m2 * pow(reference_distance_m / distance_from_sun_m, 2.0)
 
 
-## Ideal array output; panel normal and sun direction are in the same inertial frame.
-static func array_power_w(irradiance_w_m2: float, active_area_m2: float, efficiency: float, panel_normal: Vector3, sun_direction: Vector3, visible_fraction: float = 1.0) -> Dictionary:
+## Ideal array output; panel normal and sun direction are double-precision inertial vectors.
+static func array_power_w(irradiance_w_m2: float, active_area_m2: float, efficiency: float, panel_normal: PackedFloat64Array, sun_direction: PackedFloat64Array, visible_fraction: float = 1.0) -> Dictionary:
 	if irradiance_w_m2 < 0.0 or active_area_m2 < 0.0:
 		return _failure("negative-irradiance-or-area")
 	if efficiency < 0.0 or efficiency > 1.0:
 		return _failure("efficiency-outside-zero-to-one")
 	if visible_fraction < 0.0 or visible_fraction > 1.0:
 		return _failure("visible-fraction-outside-zero-to-one")
-	if panel_normal.length_squared() <= 0.0 or sun_direction.length_squared() <= 0.0:
+	var panel_length := _length(panel_normal)
+	var sun_length := _length(sun_direction)
+	if panel_length <= 0.0 or sun_length <= 0.0:
 		return _failure("zero-direction-vector")
-	var incidence := maxf(0.0, panel_normal.normalized().dot(sun_direction.normalized()))
+	var incidence := maxf(0.0, _dot(panel_normal, sun_direction) / (panel_length * sun_length))
 	var power := irradiance_w_m2 * active_area_m2 * efficiency * incidence * visible_fraction
 	return {"ok": true, "incidence_cosine": incidence, "incident_plane_irradiance_w_m2": irradiance_w_m2 * incidence * visible_fraction, "electrical_power_w": power}
 
 
-## Evaluates orbital position, occultation and ideal solar-array electrical output.
+## Evaluates orbital position/velocity, occultation and ideal array output.
 ## sun_position_m is a time-tagged external ephemeris boundary in the same frame.
-static func evaluate(orbit: Dictionary, elapsed_seconds: float, sun_position_m: Vector3, body_radius_m: float, active_area_m2: float, efficiency: float, panel_normal: Vector3, reference_tsi_w_m2: float = DEFAULT_TSI_W_M2) -> Dictionary:
+static func evaluate(orbit: Dictionary, elapsed_seconds: float, sun_position_m: PackedFloat64Array, body_radius_m: float, active_area_m2: float, efficiency: float, panel_normal: PackedFloat64Array, reference_tsi_w_m2: float = DEFAULT_TSI_W_M2) -> Dictionary:
 	if body_radius_m <= 0.0:
 		return _failure("invalid-central-body-radius")
 	var state := propagate(orbit, elapsed_seconds)
 	if not state.ok:
 		return state
-	var spacecraft_position: Vector3 = state.position_m
-	var sun_vector := sun_position_m - spacecraft_position
-	var sun_distance := sun_vector.length()
+	var spacecraft_position: PackedFloat64Array = state.position_m
+	var sun_vector := _subtract(sun_position_m, spacecraft_position)
+	var sun_distance := _length(sun_vector)
 	if sun_distance <= 0.0:
 		return _failure("invalid-sun-distance")
 	var visible := sunlight_fraction(spacecraft_position, sun_position_m, body_radius_m)
@@ -160,7 +175,7 @@ static func evaluate(orbit: Dictionary, elapsed_seconds: float, sun_position_m: 
 	var array := array_power_w(irradiance, active_area_m2, efficiency, panel_normal, sun_vector, visible)
 	if not array.ok:
 		return array
-	var result := state.duplicate()
+	var result = state.duplicate()
 	result["sun_distance_m"] = sun_distance
 	result["sunlight_fraction"] = visible
 	result["solar_irradiance_w_m2"] = irradiance
