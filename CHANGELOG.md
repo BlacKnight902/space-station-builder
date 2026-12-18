@@ -7,7 +7,7 @@ its own integer version (`FORMAT_VERSION`); see CONTRIBUTING.md.
 
 Specification accepted by the owner (2026-12-10); implementation programme authorized by the owner (2026-12-17). See `docs/milestones/0.4.0_SPEC.md`.
 
-### Step 1: the session boundary (ADR-0011), implementation delivered; former review hold superseded
+### Step 1: the session boundary (ADR-0011), implementation delivered; O10 owner review pending
 - `sim/world/session.gd`: the only object presentation holds. It advances time in whole ticks, issues commands through the existing pipeline, saves and loads, returns read models, and offers a committed-event feed (`events_since(cursor)`, `latest_cursor()`).
 - `sim/world/read_models.gd`: `station()`, `room(place)`, `equipment(id)`, sized to what a view shows; places, people and equipment keyed by simulation id.
 - The console holds a Session instead of the world dictionary. Behaviour unchanged.
