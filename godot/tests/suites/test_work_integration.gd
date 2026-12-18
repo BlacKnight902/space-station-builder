@@ -31,7 +31,7 @@ func _spare_recovery(t) -> void:
 			person.location = "work-eng"
 			person.activity = {"kind": "work", "place": "work-eng", "since": 0}
 			person.decideAt = 1000
-	world.foundation.tick = 449
+	world.foundation.tick = 499
 	World.tick(world)
 	var task_ids: Array = world.environment.systems.work.tasks.keys()
 	t.eq(task_ids.size(), 1, "failed equipment still creates one maintenance task")
@@ -103,7 +103,7 @@ func run(t) -> void:
 	t.eq(world.civilization.workAssignments[accepted_assignment_id].authorized_by, "player", "assignment records player authority")
 
 	t.begin("Environment proposal, interruption, resumption and World commit")
-	world.civilization.persons[worker_id].freezeUntil = 453
+	world.civilization.persons[worker_id].freezeUntil = 503
 	World.tick(world)
 	t.eq(task.state, "interrupted", "temporary worker unavailability interrupts the assignment")
 	world.civilization.persons[worker_id].freezeUntil = 0
