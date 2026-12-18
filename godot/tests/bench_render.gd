@@ -32,10 +32,14 @@ func _run() -> void:
 	main.clock.paused = true
 
 	var place_id := ""
+	var max_occupants := -1
 	for place in main.station.places:
-		if place.get("kind", "") == "home":
-			place_id = String(place.id)
-			break
+		var candidate_id := String(place.id)
+		var candidate_room: Dictionary = main.rooms.get(candidate_id, {})
+		var occupant_count := int(candidate_room.get("occupants", []).size())
+		if occupant_count > max_occupants:
+			max_occupants = occupant_count
+			place_id = candidate_id
 	if place_id.is_empty() and not main.station.places.is_empty():
 		place_id = String(main.station.places[0].id)
 	if place_id.is_empty():
