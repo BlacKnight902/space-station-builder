@@ -122,7 +122,7 @@ func run(t) -> void:
 
 	t.begin("duplicate result cannot apply twice")
 	var condition_before := int(world.environment.systems.equipment.recycler.condition)
-	var history_before := person.workHistory.size()
+	var history_before: int = person.workHistory.size()
 	var assignment_id := accepted_assignment_id
 	var duplicate := {
 		"id": String(task.applied_results.back()),
