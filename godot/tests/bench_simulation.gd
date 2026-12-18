@@ -51,6 +51,10 @@ func _run() -> void:
 		var world := World.create(seed_text, Scenarios.founding("res://data/founding_lunar_station.json"))
 		_add_synthetic_people(world, population_size)
 		var initial_people := world.civilization.persons.size()
+		if initial_people != population_size:
+			push_error("Population setup mismatch: requested %d, created %d." % [population_size, initial_people])
+			quit(5)
+			return
 		for i in warmup:
 			World.tick(world)
 
