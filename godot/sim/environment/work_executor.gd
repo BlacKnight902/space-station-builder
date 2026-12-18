@@ -62,15 +62,14 @@ static func execute(physical: Dictionary, tasks: Array, workers: Array, assignme
 		var capacity := int(worker.get("effort_capacity", 0))
 		var limit := int(assignment.get("effort_limit", 0))
 		var progress := int(task.get("progress", 0))
-		var required := int(task.get("progress_required", 0))
 		var effort := mini(capacity, limit)
-		effort = mini(effort, maxi(0, required - progress))
 		if effort <= 0:
 			continue
-		var before_condition_points := progress / MAINTENANCE_EFFORT_PER_CONDITION
-		var after_condition_points := (progress + effort) / MAINTENANCE_EFFORT_PER_CONDITION
-		var condition_delta := after_condition_points - before_condition_points
-		var outcome := "completed" if progress + effort >= required else "progress"
+		var total_effort := progress + effort
+		var condition_delta := total_effort / MAINTENANCE_EFFORT_PER_CONDITION
+		var progress_remainder := total_effort % MAINTENANCE_EFFORT_PER_CONDITION
+		var target_condition := int(target.get("target_condition", 1000))
+		var outcome := "completed" if int(equipment.get("condition", 0)) + condition_delta >= target_condition else "progress"
 		var result_id := "R:%s:%s:%d" % [task_id, String(assignment.id), tick]
 		proposals.append({
 			"id": result_id,
@@ -86,6 +85,7 @@ static func execute(physical: Dictionary, tasks: Array, workers: Array, assignme
 				"equipment_id": equipment_id,
 				"effort_delta": effort,
 				"condition_delta": condition_delta,
+				"progress_remainder": progress_remainder,
 			},
 			"causes": task.get("causes", []).duplicate(),
 		})
