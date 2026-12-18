@@ -55,8 +55,18 @@ static func _cmd_order(x: Dictionary, y: Dictionary) -> bool:
 	return x.seq < y.seq
 
 
+static func _profile_phase(profile: Dictionary, phase: String, started_usec: int) -> void:
+	var phases: Dictionary = profile.get("phases_usec", {})
+	phases[phase] = int(phases.get(phase, 0)) + Time.get_ticks_usec() - started_usec
+	profile["phases_usec"] = phases
+
+
 ## One tick: commands, environment, conditions, society, perception, commit.
-static func tick(w: Dictionary) -> Array:
+## Optional profile data is external diagnostics only and never enters world state.
+static func tick(w: Dictionary, profile: Dictionary = {}) -> Array:
+	var profiling: bool = bool(profile.get("enabled", false))
+	var total_started_usec := Time.get_ticks_usec() if profiling else 0
+	var phase_started_usec := total_started_usec
 	var f: Dictionary = w.foundation
 	var civ: Dictionary = w.civilization
 	var work_enabled := WorkCoordinator.enabled(w.environment)
@@ -78,6 +88,9 @@ static func tick(w: Dictionary) -> Array:
 	var results := []
 	for c in cmds:
 		results.append({"command": c, "result": Commands.execute(w, c)})
+	if profiling:
+		_profile_phase(profile, "commands", phase_started_usec)
+		phase_started_usec = Time.get_ticks_usec()
 	var worker_snapshot := []
 	var task_snapshot := []
 	var assignment_snapshot := []
@@ -89,20 +102,45 @@ static func tick(w: Dictionary) -> Array:
 		Civilization.refresh_work_offers(civ, task_snapshot, worker_snapshot, t, f)
 		WorkCoordinator.sync_offer_states(w.environment, civ)
 		assignment_snapshot = Civilization.assignment_snapshots(civ)
+	if profiling:
+		_profile_phase(profile, "work_preparation", phase_started_usec)
+		phase_started_usec = Time.get_ticks_usec()
 	var occ := Population.occupancy(civ)
 	if civ.has("life"):
 		occ["labour"] = Population.labour(civ)
 		occ["meals"] = Population.take_meals(civ)
+	if profiling:
+		_profile_phase(profile, "occupancy", phase_started_usec)
+		phase_started_usec = Time.get_ticks_usec()
 	Env.step(w.environment, Snapshot.frozen(occ), f)
+	if profiling:
+		_profile_phase(profile, "environment_step", phase_started_usec)
+		phase_started_usec = Time.get_ticks_usec()
 	var cond: Dictionary = Snapshot.frozen(Env.conditions(w.environment))
+	if profiling:
+		_profile_phase(profile, "conditions_snapshot", phase_started_usec)
+		phase_started_usec = Time.get_ticks_usec()
 	if work_enabled:
 		var proposals: Array = WorkExecutor.execute(cond, task_snapshot, worker_snapshot, assignment_snapshot, t)
 		WorkCoordinator.commit_results(w.environment, civ, proposals, f)
+	if profiling:
+		_profile_phase(profile, "work_execution_commit", phase_started_usec)
+		phase_started_usec = Time.get_ticks_usec()
 	Civilization.step(civ, cond, f)
+	if profiling:
+		_profile_phase(profile, "civilization_step", phase_started_usec)
+		phase_started_usec = Time.get_ticks_usec()
 	Decisions.decide(civ, cond, f, Population.sorted_ids(civ))
+	if profiling:
+		_profile_phase(profile, "agency", phase_started_usec)
+		phase_started_usec = Time.get_ticks_usec()
 	for ev in f.pending:
 		Civilization.perceive(civ, ev, cond, f)
 	EventLog.commit(f)
+	if profiling:
+		_profile_phase(profile, "perception_history", phase_started_usec)
+		_profile_phase(profile, "total", total_started_usec)
+		profile["ticks"] = int(profile.get("ticks", 0)) + 1
 	return results
 
 
