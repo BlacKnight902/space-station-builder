@@ -55,6 +55,11 @@
 The 12 remaining domain contracts have now been brought to a first specified state. This means scope, state variables, model form, interfaces, evidence basis, uncertainty/omissions and verification/validation gates are documented. It does not mean the models are implemented, verified, scientifically validated or owner-accepted. The first orbital/power/thermal tranche remains partial and not yet integrated into authoritative Environment/World state. No model in this register is scientifically validated solely by this documentation work.
 
 
+## Source-to-claim evidence
+
+- Canonical register: `docs/science/SCIENTIFIC_SOURCE_CLAIM_REGISTER.md`.
+- This register maps each cited external source to the claims it supports, its revision/date, evidence class and limitations. Parameter-level traceability remains open where exact requirements, datasets or calibration data have not yet been extracted.
+
 ## Foundational baselines
 
 The six foundational baselines that were previously only named in architecture records now have canonical repository specifications on this branch:
