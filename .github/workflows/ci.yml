@@ -86,6 +86,7 @@ jobs:
       - name: Export and validate both desktop builds
         run: |
           set -euo pipefail
+          bash -n tools/ci/install_playtest_templates.sh
           OUT="$GITHUB_WORKSPACE/build/playtest"
           mkdir -p "$OUT/linux" "$OUT/windows"
           "$GODOT" --headless --path godot --export-release "Linux/X11" "$OUT/linux/SpaceStationBuilder.x86_64"
