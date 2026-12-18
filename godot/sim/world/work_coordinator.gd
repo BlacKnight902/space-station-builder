@@ -26,8 +26,16 @@ static func refresh_tasks(env: Dictionary, f: Dictionary) -> void:
 		var existing_task: Dictionary = work.tasks[existing_id]
 		if existing_task.get("state", "") == "blocked":
 			var blocked_equipment = env.systems.equipment.get(existing_task.get("equipment_id", ""), null)
-			if blocked_equipment != null and blocked_equipment.state == "failed" and int(env.systems.stocks.get("spares", 0)) > 0 and Work.can_transition("blocked", "open"):
+			var block_reason := String(existing_task.get("block_reason", ""))
+			var can_resume := false
+			if block_reason == "no-spares":
+				can_resume = blocked_equipment != null and blocked_equipment.state == "failed" and int(env.systems.stocks.get("spares", 0)) > 0
+			elif block_reason.begins_with("missing-tool:"):
+				var tool_id := block_reason.substr("missing-tool:".length())
+				can_resume = int(env.systems.stocks.get(tool_id, 0)) > 0
+			if can_resume and Work.can_transition("blocked", "open"):
 				existing_task.state = "open"
+				existing_task.block_reason = ""
 				existing_task.assignment_id = null
 				existing_task.revision = int(existing_task.revision) + 1
 	var equipment_ids: Array = work.get("migrated_equipment", []).duplicate()
@@ -163,6 +171,7 @@ static func commit_results(env: Dictionary, civ: Dictionary, proposals: Array, f
 			Civilization.update_assignment(civ, String(assignment.id), int(task.revision), "completed")
 		elif result.outcome == "blocked":
 			task.state = "blocked"
+			task.block_reason = String(result.physical.get("block_reason", "blocked"))
 			task.assignment_id = null
 			Civilization.update_assignment(civ, String(assignment.id), int(task.revision), "blocked")
 		elif result.outcome == "partial":
@@ -194,6 +203,7 @@ static func summary(env: Dictionary, civ: Dictionary) -> Dictionary:
 				"target_condition": task.target.target_condition,
 				"progress": task.progress,
 				"assignment_id": task.assignment_id,
+				"block_reason": task.get("block_reason", ""),
 				"created_tick": task.created_tick,
 			})
 	if civ.has("workOffers"):
