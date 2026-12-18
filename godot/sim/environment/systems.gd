@@ -231,7 +231,7 @@ static func apply_work_result(env: Dictionary, result: Dictionary, f: Dictionary
 	e.condition = clampi(before + delta, 0, FULL)
 	e.maintainedAt = f.tick
 	var event_id := EventLog.emit(f, {
-		"type": "work.result.committed",
+		"type": "work.task.verified" if physical.get("verified", false) else "work.result.committed",
 		"place": e.place,
 		"subjects": [result.get("worker_id", "")],
 		"causes": result.get("causes", []).duplicate(),
