@@ -238,6 +238,8 @@ func run(t) -> void:
 	t.eq(person.workHistory.size(), history_before, "duplicate commit leaves person history unchanged")
 
 	t.begin("task, assignment and result persistence")
+	var unsupported_paths := _non_canonical_paths(World.state_of(world))
+	t.check(unsupported_paths.is_empty(), "work-enabled state contains only canonical JSON types: " + ", ".join(unsupported_paths))
 	var saved := Persistence.save(world)
 	t.check(not saved.is_empty(), "work-enabled save payload is produced")
 	var json_parser := JSON.new()
@@ -256,3 +258,23 @@ func run(t) -> void:
 	_spare_recovery(t)
 	_tool_recovery(t)
 	completed = true
+
+
+func _non_canonical_paths(value: Variant, path: String = "state") -> Array[String]:
+	var out: Array[String] = []
+	match typeof(value):
+		TYPE_NIL, TYPE_BOOL, TYPE_INT, TYPE_STRING, TYPE_STRING_NAME:
+			pass
+		TYPE_FLOAT:
+			out.append(path + " (float)")
+		TYPE_ARRAY:
+			for index in range(value.size()):
+				out.append_array(_non_canonical_paths(value[index], "%s[%d]" % [path, index]))
+		TYPE_DICTIONARY:
+			for key in value:
+				if typeof(key) != TYPE_STRING:
+					out.append(path + " (non-string dictionary key)")
+				out.append_array(_non_canonical_paths(value[key], path + "." + String(key)))
+		_:
+			out.append(path + " (unsupported type %d)" % typeof(value))
+	return out
