@@ -39,7 +39,7 @@ func run(t) -> void:
 		"limited": {"requested_mw": 600, "priority": 2, "path_capacity_mw": 300},
 		"minimum": {"requested_mw": 500, "priority": 1, "minimum_mw": 400},
 	}
-	var constrained_result := Power.step(1000, constrained, _battery(), 60)
+	var constrained_result := Power.step(500, constrained, _battery(), 60)
 	t.eq(constrained_result.loads.isolated.delivered_mw, 0, "disconnected load receives no power")
 	t.eq(constrained_result.loads.limited.delivered_mw, 300, "path capacity limits delivery")
 	t.eq(constrained_result.loads.minimum.delivered_mw, 0, "minimum service prevents unusable partial delivery")
@@ -64,6 +64,15 @@ func run(t) -> void:
 	var near_full := Power.step(1000, charge_load, _battery(99000, 100000, 900, 900), 60)
 	t.eq(near_full.battery.energy_mj <= 100000, true, "battery never exceeds capacity")
 	t.eq(near_full.battery_charge_stored_mj, 972, "capacity-limited charging stores only available energy")
+
+
+	var lossy_path := {"instrument": {"requested_mw": 900, "priority": 1, "path_efficiency_permille": 900}}
+	var lossy := Power.step(1000, lossy_path, _battery(), 60)
+	t.eq(lossy.loads.instrument.delivered_mw, 900, "path efficiency determines load-side delivery")
+	t.eq(lossy.distribution_loss_mw, 100, "distribution loss is explicitly accounted")
+	var nearly_empty := Power.step(0, discharge_load, _battery(1000, 1000, 1000, 900), 60)
+	t.eq(nearly_empty.battery_discharge_mw, 15, "stored energy limits discharge power")
+	t.eq(nearly_empty.battery.energy_mj, 0, "battery cannot discharge below zero energy")
 
 	t.begin("energy accounting and invalid inputs")
 	var balanced := Power.step(1000, charge_load, _battery(100000, 1000000, 900, 900), 60)
