@@ -39,10 +39,12 @@ func _spare_recovery(t) -> void:
 	var task_id := String(task_ids[0])
 	var offer_ids: Array = world.civilization.workOffers.keys()
 	offer_ids.sort()
+	var maintained_before_block: Variant = world.environment.systems.equipment.recycler.maintainedAt
 	World.issue(world, "work-assign", {"offer_id": String(offer_ids[0])})
 	World.tick(world)
 	var task: Dictionary = world.environment.systems.work.tasks[task_id]
 	t.eq(task.state, "blocked", "no spare blocks physical recovery")
+	t.eq(world.environment.systems.equipment.recycler.maintainedAt, maintained_before_block, "blocked work does not alter maintenance timestamp")
 	t.eq(task.assignment_id, null, "blocked task releases its assignment")
 	t.eq(int(world.environment.systems.stocks.spares), 0, "no spare is consumed when none exists")
 	world.environment.systems.stocks.spares = 1
