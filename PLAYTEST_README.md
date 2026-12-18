@@ -43,8 +43,8 @@ No Godot editor installation is required.
 - **Station:** return from a 3D room to the station overview. Escape also returns.
 - **Click a room:** open its 3D interior.
 - **Click a crew member or equipment:** inspect them and their current state.
-- **Double-click a crew member / Follow:** follow that person between rooms.
-- **Inside a room:** WASD moves/rotates the camera; mouse wheel zooms; right-mouse drag rotates.
+- **Double-click a crew member / Follow / F:** follow that person between rooms.
+- **Inside a room:** W/S or Up/Down dolly along the room rail; A/D or Left/Right look left/right; mouse wheel dollies; right-mouse drag adjusts the view. Escape returns to the station overview.
 - **Orders (Mission Control):** open/close doors, authorize available maintenance offers, set engineer overtime and adjust meal rationing.
 - **Save / Load:** save or restore the current station in the local user-data save slot.
 
