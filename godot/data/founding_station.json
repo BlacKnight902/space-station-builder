@@ -301,7 +301,7 @@
         "id": "recycler",
         "name": "Water recycler",
         "kind": "recycler",
-        "placeKind": "home",
+        "placeKind": "work-eng",
         "wearEvery": 24
       },
       {
