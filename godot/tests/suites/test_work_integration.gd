@@ -148,6 +148,9 @@ func run(t) -> void:
 	t.check(not offers.is_empty(), "available qualified engineers receive offers")
 	var offer_ids: Array = offers.keys()
 	offer_ids.sort()
+	if offer_ids.is_empty():
+		completed = true
+		return
 	var offer_id := String(offer_ids[0])
 	var worker_id := String(offers[offer_id].worker_id)
 	t.check(not World.conditions(world).work.offers.is_empty(), "Mission Control read model exposes offers without personal data")
