@@ -76,8 +76,8 @@ func _tool_recovery(t) -> void:
 	for id in world.civilization.persons:
 		var person: Dictionary = world.civilization.persons[id]
 		if person.role == "engineer":
-			person.location = "work-eng"
-			person.activity = {"kind": "work", "place": "work-eng", "since": 0}
+			person.location = work_place
+			person.activity = {"kind": "work", "place": work_place, "since": 0}
 			person.decideAt = 1000
 	world.foundation.tick = 499
 	World.tick(world)
@@ -114,8 +114,8 @@ func run(t) -> void:
 	for id in world.civilization.persons:
 		var person: Dictionary = world.civilization.persons[id]
 		if person.role == "engineer":
-			person.location = "work-eng"
-			person.activity = {"kind": "work", "place": "work-eng", "since": 0}
+			person.location = work_place
+			person.activity = {"kind": "work", "place": work_place, "since": 0}
 			person.decideAt = 1000
 
 	world.foundation.tick = 449
