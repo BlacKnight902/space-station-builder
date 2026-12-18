@@ -1,6 +1,6 @@
 # SCI-THM-001 — Spacecraft and Habitat Thermal Model
 
-**Status:** Specified for reference-model development · 18 December 2026  
+**Status:** Specified; integer thermal-node/radiation/conduction production module implemented on branch `science/orbital-illumination-v1` · 18 December 2026  
 **Owner:** Environment. External Environment supplies solar/orbital/planetary boundary conditions.  
 **Dependencies:** SCI-ORB-001 for solar geometry and eclipse; SCI-PWR-001 for component electrical dissipation; structure/material model for thermal capacitance, conductance and optical properties.  
 **Evidence:** E1/E2 established heat-transfer laws and spacecraft thermal engineering methods; all equipment/material parameters require traceable source data.
@@ -29,7 +29,7 @@ Environment owns station thermal nodes, thermal connections, radiators, heaters,
 
 ## 4. Thermal network model
 
-Represent the station as physically meaningful thermal nodes: equipment, compartments, structural zones, radiators, batteries and other components whose temperatures have distinct operating limits. Nodes exchange heat through explicit thermal conductances. Do not use render meshes as thermal state.
+Represent the station as physically meaningful thermal nodes: equipment, compartments, structural zones, radiators, batteries and other components whose temperatures have distinct operating limits. Nodes exchange heat through explicit thermal conductances. Do not use render meshes as thermal state. A first integer-only production module now stores thermal energy in mJ, derives temperature in mK, applies aggregate inter-node conductance, computes net radiative exchange with a bounded integer Stefan–Boltzmann approximation, and reports operating-limit violations without clipping. It is not yet integrated into Environment/World.
 
 For node (i):
 [
