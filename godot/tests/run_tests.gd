@@ -20,6 +20,7 @@ const SUITES := {
 	"orbital_illumination": "res://tests/suites/test_orbital_illumination.gd",
 	"solar_power": "res://tests/suites/test_solar_power.gd",
 	"electrical_power": "res://tests/suites/test_electrical_power.gd",
+	"thermal_network": "res://tests/suites/test_thermal_network.gd",
 }
 
 
