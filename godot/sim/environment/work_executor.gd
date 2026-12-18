@@ -15,7 +15,7 @@ static func _assignment_order(a: Dictionary, b: Dictionary) -> bool:
 
 
 ## Returns frozen result proposals for the current tick.
-## Task shape: {id, revision, state, assignment_id, progress, progress_required,
+## Task shape: {id, revision, state, assignment_id, progress, target_condition,
 ## target: {kind, equipment_id, required_capability}, causes}.
 ## Assignment shape is the authorized WorkAssignment contract.
 ## Worker shape is Civilization.worker_snapshots(), never an Individual record.
@@ -60,6 +60,7 @@ static func execute(physical: Dictionary, tasks: Array, workers: Array, assignme
 		if String(target.get("kind", "")) != "equipment-maintenance":
 			continue
 		var target_condition := int(target.get("target_condition", 1000))
+		var progress := int(task.get("progress", 0))
 		if String(equipment.get("state", "")) == "failed":
 			var spares := int(physical.get("systems", {}).get("stocks", {}).get("spares", 0))
 			var recovery_id := "R:%s:%s:%d" % [task_id, String(assignment.id), tick]
@@ -105,7 +106,6 @@ static func execute(physical: Dictionary, tasks: Array, workers: Array, assignme
 			continue
 		var capacity := int(worker.get("effort_capacity", 0))
 		var limit := int(assignment.get("effort_limit", 0))
-		var progress := int(task.get("progress", 0))
 		var effort := mini(capacity, limit)
 		if effort <= 0:
 			continue
