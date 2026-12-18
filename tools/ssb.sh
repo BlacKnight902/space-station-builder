@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # SSB development controller. Run from any directory: tools/ssb.sh <command>.
 set -Eeuo pipefail
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROJECT="$ROOT/godot"
 TOOLS="$ROOT/tools"
-STATE="\${SSB_STATE_DIR:-\${XDG_STATE_HOME:-$HOME/.local/state}/ssb}"
-EXPECTED="\${SSB_GODOT_VERSION:-4.7.2}"
-GODOT="\${GODOT:-}"
+STATE="${SSB_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/ssb}"
+EXPECTED="${SSB_GODOT_VERSION:-4.7.2}"
+GODOT="${GODOT:-}"
 mkdir -p "$STATE/logs"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
 LOG="$STATE/logs/$RUN_ID.log"
-CMD="\${1:-help}"
+CMD="${1:-help}"
 
 log() { printf '[%s] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 die() { log "ERROR: $*"; exit 1; }
@@ -22,8 +22,8 @@ project_check() {
 
 find_godot() {
   if [[ -z "$GODOT" ]]; then
-    if [[ -x "$HOME/Applications/godot/Godot_v\${EXPECTED}-stable_linux.x86_64" ]]; then
-      GODOT="$HOME/Applications/godot/Godot_v\${EXPECTED}-stable_linux.x86_64"
+    if [[ -x "$HOME/Applications/godot/Godot_v${EXPECTED}-stable_linux.x86_64" ]]; then
+      GODOT="$HOME/Applications/godot/Godot_v${EXPECTED}-stable_linux.x86_64"
     elif command -v godot >/dev/null 2>&1; then
       GODOT="$(command -v godot)"
     else
@@ -101,7 +101,7 @@ validate() {
 
 build_project() {
   project_check; find_godot
-  local preset="\${SSB_EXPORT_PRESET:-}" dest="\${SSB_EXPORT_PATH:-}"
+  local preset="${SSB_EXPORT_PRESET:-}" dest="${SSB_EXPORT_PATH:-}"
   [[ -n "$preset" && -n "$dest" ]] || die "Set SSB_EXPORT_PRESET and repository-relative SSB_EXPORT_PATH."
   [[ "$dest" != /* && "$dest" != *".."* ]] || die "Export path must be repository-relative and cannot contain '..'."
   local config="$PROJECT/export_presets.cfg"
@@ -114,7 +114,7 @@ build_project() {
 benchmark() {
   find_godot
   [[ -x "$TOOLS/bench.sh" ]] || die "AC14/AC15 tooling is not installed yet (expected tools/bench.sh). No benchmark was run."
-  (cd "$ROOT" && GODOT="$GODOT" "$TOOLS/bench.sh" "\${@:2}")
+  (cd "$ROOT" && GODOT="$GODOT" "$TOOLS/bench.sh" "$@")
 }
 
 main() {
@@ -122,12 +122,12 @@ main() {
     help|-h|--help) help ;;
     doctor) doctor ;;
     status) status ;;
-    run) project_check; find_godot; exec "$GODOT" --path "$PROJECT" "\${@:2}" ;;
+    run) project_check; find_godot; exec "$GODOT" --path "$PROJECT" "${@:2}" ;;
     import) import_project ;;
     test) shift; test_project "$@" ;;
     validate) validate ;;
     build) build_project ;;
-    benchmark) benchmark ;;
+    benchmark) shift; benchmark "$@" ;;
     full) doctor; status; validate ;;
     *) help; die "Unknown command: $CMD" ;;
   esac
