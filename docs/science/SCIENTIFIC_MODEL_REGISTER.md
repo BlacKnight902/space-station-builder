@@ -19,8 +19,8 @@
 | Model ID | Domain | Authoritative owner | Required dependencies | Specification | Reference implementation | Production implementation | Verification | Scientific validation |
 |---|---|---|---|---|---|---|---|---|
 | SCI-ORB-001 | Elliptic orbital state, finite-disc eclipse, solar irradiance, ideal solar-array output | Environment; external ephemeris boundary supplied by External Environment | Orbital elements, central-body μ/radius, time-tagged Sun vector, panel geometry/efficiency | Specified in this branch | Added under `godot/tests/reference/`; PR #18 | Not implemented | CI pending | Open |
-| SCI-PWR-001 | Electrical generation, bus, loads, storage, dispatch and energy ledger | Environment | SCI-ORB-001, equipment, loads, storage, distribution topology | Unresolved | None | Not implemented | Open | Open |
-| SCI-THM-001 | Thermal nodes, heat transfer/storage, radiation, radiator rejection and thermal control | Environment | Orbit/illumination, material properties, internal dissipation, radiator geometry | Unresolved | None | Not implemented | Open | Open |
+| SCI-PWR-001 | Electrical generation, bus, loads, storage, dispatch and energy ledger | Environment | SCI-ORB-001, equipment, loads, storage, distribution topology | Specified in this branch | None | Not implemented | Open | Open |
+| SCI-THM-001 | Thermal nodes, heat transfer/storage, radiation, radiator rejection and thermal control | Environment | Orbit/illumination, material properties, internal dissipation, radiator geometry | Specified in this branch | None | Not implemented | Open | Open |
 | SCI-ATM-001 | Pressure, gas species/partial pressures, ventilation, contaminants and scrubbing | Environment | Compartment geometry, crew metabolism boundary, equipment | Unresolved | Existing scalar air/pressure gameplay abstraction only | Partial gameplay abstraction | Existing software tests only | Open |
 | SCI-WAT-001 | Water quantity/quality, treatment, recycling and losses | Environment | Occupancy/consumption boundary, power, equipment, waste | Unresolved | None | Partial gameplay abstraction | Existing software tests only | Open |
 | SCI-WST-001 | Waste streams, processing, residuals and resource recovery | Environment | Water, food, hygiene, atmosphere and equipment | Unresolved | None | Unresolved | Open | Open |
@@ -33,6 +33,14 @@
 | SCI-MFG-001 | Manufacturing, materials, process yield, defects and qualification | Environment owns physical production; Civilization owns skills/knowledge | Materials, energy, equipment, labour, quality control | Unresolved | None | Unresolved | Open | Open |
 | SCI-SOC-001 | Demographics, institutions, economics, education and succession | Civilization | Population, health, labour, resource flows, governance | Unresolved | None | Partial gameplay abstraction | Existing software tests only | Open |
 | SCI-NUM-001 | Units, numerical methods, precision, stability, conservation and reproducibility | World / model owners | All numerical scientific models | Existing deterministic software rules; scientific solver policy incomplete | N/A | Partial | Existing regression/lint suites | Open |
+
+## Model records
+
+- SCI-ORB-001: `docs/science/SCI-ORB-001_ORBITAL_STATE_ECLIPSE_SOLAR_ARRAY.md`
+- SCI-PWR-001: `docs/science/SCI-PWR-001_ELECTRICAL_POWER_SYSTEM.md`
+- SCI-THM-001: `docs/science/SCI-THM-001_THERMAL_NETWORK_MODEL.md`
+
+All three specifications are at model-contract stage. Only SCI-ORB-001 has a test-only reference oracle. None has authoritative production implementation or independent scientific validation.
 
 ## First model record: SCI-ORB-001
 
