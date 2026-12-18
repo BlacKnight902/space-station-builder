@@ -63,3 +63,24 @@ reference/
 docs/           architecture, ADRs, reports, milestones
 tools/          test runner, dev server, CI helpers
 ```
+
+## Performance benchmarks (AC14 / AC15)
+
+Run the reproducible benchmark suite from a graphical Linux session on the acceptance machine:
+
+```bash
+./tools/bench.sh
+```
+
+The runner records simulation tick and phase timings at populations 8, 100, 250 and 500; save/load duration, save size, state-hash continuity and memory; then, when an X11 or Wayland display is available, measures the 1280×720 Mobile-renderer interior (8 actual crew), 30 synthetic crew figures, overview, room transitions and process memory.
+
+Results are written to a timestamped directory under `artifacts/bench/` (ignored by Git). Preserve `manifest.json`, `simulation.json` and `render.json` as the raw AC15 evidence. The report template is `docs/reports/0.4.0-performance-report.md`.
+
+Useful overrides:
+
+- `GODOT=/path/to/godot ./tools/bench.sh`
+- `BENCH_RENDER=always ./tools/bench.sh` requires a graphical display.
+- `BENCH_RENDER=never ./tools/bench.sh` runs simulation-only.
+- `BENCH_POPULATIONS=8,100,250,500 BENCH_TICKS=300 BENCH_WARMUP=30 ./tools/bench.sh`
+
+A headless run skips rendering in `auto` mode; it cannot establish the N100 GPU acceptance targets. Benchmark tooling and CI success do not constitute AC15 acceptance until the raw results are reviewed against the targets and the owner records a decision.
