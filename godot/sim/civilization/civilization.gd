@@ -161,6 +161,11 @@ static func assign_work(civ: Dictionary, offer_id: String, task: Dictionary, wor
 	var offer_check := Work.validate_offer(offer, task, worker, tick)
 	if not offer_check.ok:
 		return offer_check
+	if civ.has("workAssignments"):
+		for existing_id in civ.workAssignments:
+			var existing: Dictionary = civ.workAssignments[existing_id]
+			if existing.get("worker_id", "") == worker.get("id", "") and existing.get("state", "") in ["assigned", "in_progress", "interrupted"]:
+				return _no("worker-already-assigned")
 	var assignment_id := Ids.mint(f, "A")
 	var assignment := {
 		"id": assignment_id,
@@ -179,7 +184,9 @@ static func assign_work(civ: Dictionary, offer_id: String, task: Dictionary, wor
 	if not civ.has("workAssignments"):
 		civ["workAssignments"] = {}
 	civ.workAssignments[assignment_id] = assignment
-	civ.workOffers.erase(offer_id)
+	for other_offer_id in civ.workOffers.keys():
+		if civ.workOffers[other_offer_id].get("worker_id", "") == worker.get("id", ""):
+			civ.workOffers.erase(other_offer_id)
 	return {"ok": true, "assignment": assignment.duplicate(true)}
 
 
