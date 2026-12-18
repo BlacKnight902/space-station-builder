@@ -147,7 +147,7 @@ cat > "$OUT/manifest.json" <<EOF
   "created_utc": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
   "simulation": "simulation.json",
   "render": "$RENDER_STATUS",
-  "report": "PERFORMANCE.md",
+  "report": "$REPORT_OUT",
   "parameters": {
     "populations": "$POPULATIONS",
     "ticks": $TICKS,
