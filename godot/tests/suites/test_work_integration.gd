@@ -47,7 +47,7 @@ func _spare_recovery(t) -> void:
 	t.eq(int(world.environment.systems.stocks.spares), 0, "no spare is consumed when none exists")
 	world.environment.systems.stocks.spares = 1
 	World.tick(world)
-	t.eq(task.state, "open", "task reopens when spare stock returns")
+	t.eq(task.state, "offered", "task returns to the offer pool when spare stock returns")
 	t.check(not world.civilization.workOffers.is_empty(), "qualified worker receives a renewed offer")
 	var renewed_ids: Array = world.civilization.workOffers.keys()
 	renewed_ids.sort()
