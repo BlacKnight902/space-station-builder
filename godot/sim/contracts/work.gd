@@ -57,7 +57,7 @@ static func validate_offer(offer: Dictionary, task: Dictionary, worker: Dictiona
 		return _no("offer-expired")
 	if not _integer(offer.get("task_revision", null)) or offer.task_revision != task.get("revision", null):
 		return _no("offer-stale-task")
-	if task.get("state", "") not in ["open", "offered", "blocked", "partial"]:
+	if task.get("state", "") not in ["open", "offered"]:
 		return _no("task-not-assignable")
 	if worker.get("status", "") != "active" or worker.get("available", false) != true:
 		return _no("worker-unavailable")
