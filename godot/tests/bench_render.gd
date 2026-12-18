@@ -30,6 +30,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	main.clock.paused = true
+	var actual_window_size: Vector2i = DisplayServer.window_get_size()
 
 	var place_id := ""
 	for place in main.station.places:
@@ -80,7 +81,8 @@ func _run() -> void:
 		"processor": OS.get_processor_name(),
 		"model": OS.get_model_name(),
 		"renderer": str(ProjectSettings.get_setting("rendering/renderer/rendering_method", "unknown")),
-		"resolution": [WIDTH, HEIGHT],
+		"resolution": [actual_window_size.x, actual_window_size.y],
+		"target_resolution": [WIDTH, HEIGHT],
 		"vsync": "disabled",
 		"warmup_frames": warmup_frames,
 		"sample_frames": sample_frames,
