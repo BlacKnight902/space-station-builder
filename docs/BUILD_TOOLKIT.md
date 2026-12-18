@@ -43,6 +43,6 @@ The benchmark command is deliberately not part of full. AC14 rendering measureme
 
 Logs are written outside the repository by default, under the following location:
 
-    \${XDG_STATE_HOME:-$HOME/.local/state}/ssb/logs/
+    ${XDG_STATE_HOME:-$HOME/.local/state}/ssb/logs/
 
 Set SSB_STATE_DIR to relocate them. Running doctor or validate is not architectural validation or owner acceptance. A successful build is not milestone acceptance.
