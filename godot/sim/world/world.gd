@@ -64,7 +64,7 @@ static func _profile_phase(profile: Dictionary, phase: String, started_usec: int
 ## One tick: commands, environment, conditions, society, perception, commit.
 ## Optional profile data is external diagnostics only and never enters world state.
 static func tick(w: Dictionary, profile: Dictionary = {}) -> Array:
-	var profiling := profile.get("enabled", false) == true
+	var profiling: bool = bool(profile.get("enabled", false))
 	var total_started_usec := Time.get_ticks_usec() if profiling else 0
 	var phase_started_usec := total_started_usec
 	var f: Dictionary = w.foundation
