@@ -36,6 +36,8 @@ func _spare_recovery(t) -> void:
 	World.tick(world)
 	var task_ids: Array = world.environment.systems.work.tasks.keys()
 	t.eq(task_ids.size(), 1, "failed equipment still creates one maintenance task")
+	if task_ids.is_empty():
+		return
 	var task_id := String(task_ids[0])
 	var offer_ids: Array = world.civilization.workOffers.keys()
 	offer_ids.sort()
@@ -92,6 +94,8 @@ func _tool_recovery(t) -> void:
 	World.tick(world)
 	var task_ids: Array = world.environment.systems.work.tasks.keys()
 	t.eq(task_ids.size(), 1, "one maintenance task is created")
+	if task_ids.is_empty():
+		return
 	var task_id := String(task_ids[0])
 	var offer_ids: Array = world.civilization.workOffers.keys()
 	offer_ids.sort()
@@ -115,6 +119,10 @@ func run(t) -> void:
 	t.check(not World.conditions(legacy_world).has("work"), "legacy read model remains unchanged")
 	World.issue(legacy_world, "work-assign", {"offer_id": "O-0001"})
 	var legacy_results := World.tick(legacy_world)
+	if legacy_results.is_empty():
+		t.check(false, "legacy work command returns a rejection result")
+		completed = true
+		return
 	t.eq(legacy_results[0].result.reason, "work-system-disabled", "legacy scenarios reject work commands")
 	var founding := Scenarios.founding("res://data/founding_station.json")
 	founding.station["workSystem"] = {"migratedEquipment": ["recycler"], "triggerCondition": 800, "repairMargin": 1}
@@ -142,6 +150,9 @@ func run(t) -> void:
 	World.tick(world)
 	var tasks := WorkCoordinator.task_snapshots(world.environment)
 	t.eq(tasks.size(), 1, "degraded migrated equipment creates one persistent task")
+	if tasks.is_empty():
+		completed = true
+		return
 	t.eq(tasks[0].state, "offered", "task state reflects live worker offers")
 	var task_id := String(tasks[0].id)
 	var offers: Dictionary = world.civilization.workOffers
