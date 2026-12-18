@@ -67,11 +67,17 @@ func run(t) -> void:
 	var partial := Orbit.sunlight_fraction(partial_position, partial_sun, 100.0)
 	var expected_partial := 1.0 - pow(asin(100.0 / 100000.0) / asin(Orbit.SOLAR_RADIUS_M / (AU - 100000.0)), 2.0)
 	_near(t, partial, expected_partial, 1.0e-8, "occultor inside solar disc leaves annular fraction")
+	var limb_position := Vector3(0.0, 0.0, -100000.0)
+	var limb_angle := 0.0023252435661480133
+	var limb_sun := Vector3(AU * sin(limb_angle), 0.0, AU * cos(limb_angle))
+	var limb_fraction := Orbit.sunlight_fraction(limb_position, limb_sun, 465.0)
+	_near(t, limb_fraction, 0.31505, 0.001, "partial penumbra overlap matches independent circle-overlap reference")
 	_near(t, Orbit.sunlight_fraction(lit_position, Vector3(AU, 0.0, 0.0), EARTH_RADIUS), 1.0, 1.0e-12, "body behind spacecraft cannot occult Sun")
 
 	t.begin("explicit invalid input handling")
 	t.check(not Orbit.propagate({"mu_m3_s2": -1.0, "semi_major_axis_m": 1.0, "eccentricity": 0.0}, 0.0).ok, "negative gravitational parameter rejected")
 	t.check(not Orbit.propagate({"mu_m3_s2": EARTH_MU, "semi_major_axis_m": 1.0, "eccentricity": 1.0}, 0.0).ok, "parabolic boundary rejected by elliptic solver")
+	t.check(not Orbit.propagate({"mu_m3_s2": EARTH_MU, "semi_major_axis_m": 1.0, "eccentricity": 0.0}, 0.0).ok, "missing orbital elements rejected")
 	t.check(not Orbit.array_power_w(100.0, 1.0, 1.2, Vector3.RIGHT, Vector3.RIGHT).ok, "efficiency above one rejected")
 	t.check(not Orbit.array_power_w(100.0, 1.0, 0.2, Vector3.ZERO, Vector3.RIGHT).ok, "zero panel normal rejected")
 	var evaluation := Orbit.evaluate(orbit, 0.0, Vector3(AU, 0.0, 0.0), EARTH_RADIUS, 10.0, 0.3, Vector3.RIGHT)
