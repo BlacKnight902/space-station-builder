@@ -38,6 +38,8 @@ static func refresh_tasks(env: Dictionary, f: Dictionary) -> void:
 				existing_task.block_reason = ""
 				existing_task.assignment_id = null
 				existing_task.revision = int(existing_task.revision) + 1
+				var reopen_event_id = EventLog.emit(f, {"type": "work.task.reopened", "place": existing_task.get("location", null), "subjects": [], "causes": existing_task.get("causes", []).duplicate(), "truth": {"task": existing_task.id, "reason": block_reason}})
+				existing_task.causes.append(String(reopen_event_id))
 	var equipment_ids: Array = work.get("migrated_equipment", []).duplicate()
 	equipment_ids.sort()
 	for equipment_id in equipment_ids:
@@ -138,12 +140,16 @@ static func interrupt_unavailable(env: Dictionary, civ: Dictionary, workers: Arr
 			task.assignment_id = null
 			task.revision = int(task.revision) + 1
 			Civilization.update_assignment(civ, String(assignment_id), int(task.revision), "cancelled")
-			EventLog.emit(f, {"type": "work.assignment.released", "place": task.location, "subjects": [String(assignment.get("worker_id", ""))], "causes": task.get("causes", []).duplicate(), "truth": {"task": task.id, "assignment": assignment_id, "reason": "worker no longer active"}})
+			var release_event_id = EventLog.emit(f, {"type": "work.assignment.released", "place": task.location, "subjects": [String(assignment.get("worker_id", ""))], "causes": task.get("causes", []).duplicate(), "truth": {"task": task.id, "assignment": assignment_id, "reason": "worker no longer active"}})
+			if not task.causes.has(String(release_event_id)):
+				task.causes.append(String(release_event_id))
 		elif worker.get("available", false) != true and assignment.get("state", "") != "interrupted":
 			task.state = "interrupted"
 			task.revision = int(task.revision) + 1
 			Civilization.update_assignment(civ, String(assignment_id), int(task.revision), "interrupted")
-			EventLog.emit(f, {"type": "work.assignment.interrupted", "place": task.location, "subjects": [String(assignment.worker_id)], "causes": task.get("causes", []).duplicate(), "truth": {"task": task.id, "assignment": assignment_id, "reason": "worker temporarily unavailable"}})
+			var interruption_event_id = EventLog.emit(f, {"type": "work.assignment.interrupted", "place": task.location, "subjects": [String(assignment.worker_id)], "causes": task.get("causes", []).duplicate(), "truth": {"task": task.id, "assignment": assignment_id, "reason": "worker temporarily unavailable"}})
+			if not task.causes.has(String(interruption_event_id)):
+				task.causes.append(String(interruption_event_id))
 
 
 ## Validate, order and commit each physical result exactly once.
