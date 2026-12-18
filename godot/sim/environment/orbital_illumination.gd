@@ -70,7 +70,7 @@ static func evaluate(input: Dictionary) -> Dictionary:
 		return _error("zero-direction-vector")
 
 	var radius_squared := body_radius * body_radius
-	var position_squared := position[0] * position[0] + position[1] * position[1] + position[2] * position[2]
+	var position_squared: int = position[0] * position[0] + position[1] * position[1] + position[2] * position[2]
 	if position_squared <= radius_squared:
 		return _error("station-not-outside-occulting-body")
 
@@ -188,7 +188,7 @@ static func _ray_intersects_sphere(position: Array, direction: Array, radius_squ
 	if projection >= 0:
 		return false
 	var position_squared := position[0] * position[0] + position[1] * position[1] + position[2] * position[2]
-	var discriminant := projection * projection - (position_squared - radius_squared)
+	var discriminant: int = projection * projection - (position_squared - radius_squared)
 	return discriminant >= 0
 
 
