@@ -318,6 +318,11 @@
       "water": 150,
       "spares": 3
     },
-    "lowDays": 7
+    "lowDays": 7,
+    "workSystem": {
+      "migratedEquipment": ["recycler"],
+      "triggerCondition": 800,
+      "repairMargin": 50
+    }
   }
 }
