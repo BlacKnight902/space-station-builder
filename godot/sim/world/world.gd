@@ -2,13 +2,15 @@
 ## that talks to both Environment and Civilization, passing each a snapshot of
 ## the other. Commands from the player and from agents share one pipeline.
 
-## Tick order (must match the JavaScript reference exactly):
+## Tick order preserves the frozen reference path when work exchange is disabled:
 ##   1. due player commands + last tick's agent proposals, player first
-##   2. Environment.step with a frozen occupancy snapshot
-##   3. frozen conditions snapshot
-##   4. Civilization.step: knowledge arrives, bodies respond
-##   5. agency: each able person proposes at most one command (for next tick)
-##   6. perception of this tick's events, then commit to history
+##   2. optional work-task preparation and immutable worker/task/assignment snapshots
+##   3. Environment.step with a frozen occupancy snapshot
+##   4. frozen conditions snapshot
+##   5. optional Environment physical proposals; World validates, orders and commits
+##   6. Civilization.step: knowledge arrives, bodies respond
+##   7. agency: each able person proposes at most one command (for next tick)
+##   8. perception of this tick's events, then commit to history
 extends RefCounted
 
 const Foundation = preload("res://sim/foundation/foundation.gd")
