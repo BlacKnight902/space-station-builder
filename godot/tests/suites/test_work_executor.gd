@@ -50,6 +50,8 @@ func run(t) -> void:
 		t.eq(result.physical.condition_delta, 1, "accumulated effort crosses exactly one condition point")
 		t.eq(result.causes, ["E-0001"], "causal references are carried forward")
 	t.check(proposals.is_read_only(), "result collection is immutable")
+	if not proposals.is_empty():
+		t.check(proposals[0].is_read_only() and proposals[0].physical.is_read_only(), "result and physical payload are deeply immutable")
 	t.eq(int(physical.systems.equipment.recycler.condition), 300, "executor does not mutate physical state")
 
 	t.begin("assignment and capability guards")
