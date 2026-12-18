@@ -12,7 +12,7 @@ Run the environment check:
 
     GODOT="$HOME/Applications/godot/Godot_v4.7.2-stable_linux.x86_64" tools/ssb.sh doctor
 
-If Godot is already on PATH, the GODOT assignment is optional. The controller expects Godot 4.7.2 by default.
+If Godot is already on PATH, the GODOT assignment is optional. The controller expects Godot 4.7.2 by default. Python 3.10 or newer is required for benchmark report generation.
 
 On Windows Git Bash, set GODOT to the Windows executable path, for example:
 
