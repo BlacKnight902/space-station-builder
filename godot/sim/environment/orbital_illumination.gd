@@ -28,7 +28,7 @@ const MAX_ARRAY_AREA_M2 := 1000000
 ## Returns an error dictionary for invalid/out-of-envelope inputs. Visibility is
 ## a deterministic 9x9 equal-weight disk sample (81 rays), not an exact integral.
 static func evaluate(input: Dictionary) -> Dictionary:
-	for key in ["station_position_m", "sun_direction_q", "array_normal_q", "body_radius_m", "sun_distance_m", "solar_radius_ratio_ppm", "array_area_m2", "array_efficiency_permille"]:
+	for key in ["station_position_m", "sun_direction_q", "array_normal_q", "frame_id", "epoch_tdb_seconds", "body_radius_m", "sun_distance_m", "solar_radius_ratio_ppm", "array_area_m2", "array_efficiency_permille"]:
 		if not input.has(key):
 			return _error("missing-" + key)
 
@@ -41,6 +41,10 @@ static func evaluate(input: Dictionary) -> Dictionary:
 	for key in ["body_radius_m", "sun_distance_m", "solar_radius_ratio_ppm", "array_area_m2", "array_efficiency_permille"]:
 		if typeof(input[key]) != TYPE_INT:
 			return _error("scalar-inputs-must-be-integers")
+	if typeof(input.frame_id) != TYPE_STRING or String(input.frame_id).strip_edges().is_empty():
+		return _error("missing-frame-id")
+	if typeof(input.epoch_tdb_seconds) != TYPE_INT:
+		return _error("epoch-must-be-integer-tdb-seconds")
 	var body_radius := int(input.body_radius_m)
 	var sun_distance := int(input.sun_distance_m)
 	var solar_ratio := int(input.solar_radius_ratio_ppm)
@@ -108,6 +112,8 @@ static func evaluate(input: Dictionary) -> Dictionary:
 		"incidence_permille": incidence_permille,
 		"array_power_w": power,
 		"method": "integer_ray_sphere_81_sample_solar_disc",
+		"frame_id": input.frame_id,
+		"epoch_tdb_seconds": int(input.epoch_tdb_seconds),
 	}
 
 
@@ -156,7 +162,7 @@ static func _tangent_basis(direction: Array) -> Array:
 	var ax := absi(direction[0])
 	var ay := absi(direction[1])
 	var az := absi(direction[2])
-	var helper := [1, 0, 0] if ax <= ay and ax <= az else ([0, 1, 0] if ay <= az else [0, 0, 1])
+	var helper := [SCALE, 0, 0] if ax <= ay and ax <= az else ([0, SCALE, 0] if ay <= az else [0, 0, SCALE])
 	var first := _normalize_q(_cross_q(direction, helper))
 	if first.is_empty():
 		return []
