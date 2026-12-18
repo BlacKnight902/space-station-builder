@@ -132,6 +132,8 @@ static func interrupt_unavailable(env: Dictionary, civ: Dictionary, workers: Arr
 			continue
 		var worker = worker_by_id.get(String(assignment.get("worker_id", "")), null)
 		if worker == null or worker.get("status", "") != "active":
+			if not Work.can_transition(String(task.get("state", "")), "open"):
+				continue
 			task.state = "open"
 			task.assignment_id = null
 			task.revision = int(task.revision) + 1
