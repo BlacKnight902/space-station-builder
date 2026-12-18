@@ -2,6 +2,8 @@
 ## This does not calculate capacity from arbitrary geometry or material data.
 extends RefCounted
 
+const MAX_LOAD_N := 1000000000000
+
 
 static func evaluate(elements: Dictionary) -> Dictionary:
 	var results := {}
@@ -10,7 +12,7 @@ static func evaluate(elements: Dictionary) -> Dictionary:
 		var element: Dictionary = elements[element_id]
 		var capacity: int = int(element.get("allowable_load_n", -1))
 		var demand: int = int(element.get("applied_load_n", -1))
-		if capacity <= 0 or demand < 0 or not bool(element.get("qualified", false)):
+		if capacity <= 0 or capacity > MAX_LOAD_N or demand < 0 or demand > MAX_LOAD_N or not bool(element.get("qualified", false)):
 			return {"ok": false, "reason": "unqualified-or-invalid-structural-envelope"}
 		if demand == 0:
 			results[element_id] = {"within_capacity": true, "margin_permille": 2147483647}
