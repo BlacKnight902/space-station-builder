@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GODOT="${GODOT:-godot}"
 PYTHON="${PYTHON:-}"
-OUT="${BENCH_OUT:-$ROOT/artifacts/bench/$(date -u +%Y%m%dT%H%M%SZ)}"
+OUT="${BENCH_OUT:-$ROOT/artifacts/bench/$(date -u +%Y%m%dT%H%M%SZ)-$}"
 POPULATIONS="${BENCH_POPULATIONS:-8,100,250,500}"
 TICKS="${BENCH_TICKS:-300}"
 WARMUP="${BENCH_WARMUP:-30}"
@@ -144,6 +144,7 @@ cat > "$OUT/manifest.json" <<EOF
   "platform": "$PLATFORM",
   "host": "$(hostname 2>/dev/null || printf unknown)",
   "godot_version": "$GODOT_VERSION",
+  "run_id": "$(basename "$OUT")",
   "created_utc": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
   "simulation": "simulation.json",
   "render": "$RENDER_STATUS",
