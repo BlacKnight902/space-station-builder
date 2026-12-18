@@ -115,8 +115,10 @@ jobs:
           cp PLAYTEST_README.md "$OUT/linux/README.txt"
           cp PLAYTEST_README.md "$OUT/windows/README.txt"
           printf 'Repository: %s\nCommit: %s\nGodot: %s\nBuild: 0.4.0 playtest candidate (not a release)\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$("$GODOT" --version)" > "$OUT/BUILD_MANIFEST.txt"
-          (cd "$OUT/linux" && sha256sum SpaceStationBuilder.x86_64 SpaceStationBuilder.pck README.txt > SHA256SUMS.txt)
-          (cd "$OUT/windows" && sha256sum SpaceStationBuilder.exe SpaceStationBuilder.pck README.txt > SHA256SUMS.txt)
+          cp "$OUT/BUILD_MANIFEST.txt" "$OUT/linux/BUILD_MANIFEST.txt"
+          cp "$OUT/BUILD_MANIFEST.txt" "$OUT/windows/BUILD_MANIFEST.txt"
+          (cd "$OUT/linux" && sha256sum SpaceStationBuilder.x86_64 SpaceStationBuilder.pck README.txt BUILD_MANIFEST.txt > SHA256SUMS.txt)
+          (cd "$OUT/windows" && sha256sum SpaceStationBuilder.exe SpaceStationBuilder.pck README.txt BUILD_MANIFEST.txt > SHA256SUMS.txt)
       - name: Smoke-test exported Linux executable
         run: |
           set -euo pipefail
