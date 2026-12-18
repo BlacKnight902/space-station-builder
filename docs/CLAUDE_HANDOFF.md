@@ -246,7 +246,7 @@ Read-only inspection of main established:
 
 1. Reconcile main, PR #2, ADR index/files, milestone records, source and exact CI evidence.
 2. Complete 0.4.0 benchmark/report requirements and obtain fresh automated CI.
-3. Prepare the actual N100/GPU benchmark and AC16 owner walkthrough; do not invent local results.
+3. Prepare the actual N100/GPU benchmark and AC16 owner walkthrough; do not invent local results. O10 is separate: use docs/milestones/0.4.0-o10-owner-review.md and record an explicit owner disposition.
 4. Present 0.4.0 only when all acceptance criteria and architectural validation are evidenced.
 5. Continue the approved 0.5.0, 0.6.0, 0.7.0 and later roadmap without reopening settled design decisions.
 
