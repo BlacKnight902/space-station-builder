@@ -9,7 +9,7 @@
 ## 1. Purpose and player decisions
 
 This model converts orbital configuration and a time-dependent solar boundary condition into:
-- Station position in a defined inertial frame.
+- Station position and velocity in a defined inertial frame.
 - Central-body occultation and visible solar-disc fraction.
 - Solar irradiance at station distance.
 - Solar-array incidence and idealized electrical power.
