@@ -28,4 +28,11 @@ func run(t) -> void:
 	t.check(not SolarPower.output_mw(10000001, 10000, 300).ok, "irradiance outside declared numeric envelope rejected")
 	t.check(not SolarPower.output_mw(1000000, -1, 300).ok, "negative area rejected")
 	t.check(not SolarPower.output_mw(1000000, 10000, 1001).ok, "efficiency above 100 percent rejected")
+	t.check(not SolarPower.output_mw(1000000, 10000, 300, 10000000).ok, "out-of-range conversion remainder rejected")
+	var first := SolarPower.output_mw(1000000, 1, 333)
+	var second := SolarPower.output_mw(1000000, 1, 333, first.conversion_remainder)
+	var third := SolarPower.output_mw(1000000, 1, 333, second.conversion_remainder)
+	var fourth := SolarPower.output_mw(1000000, 1, 333, third.conversion_remainder)
+	t.eq(first.electrical_power_mw + second.electrical_power_mw + third.electrical_power_mw + fourth.electrical_power_mw, 133, "carried fractional remainder prevents repeated truncation loss")
+	t.eq(fourth.conversion_remainder, 2000000, "conversion remainder remains bounded and traceable")
 	completed = true
