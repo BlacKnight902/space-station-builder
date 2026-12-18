@@ -75,4 +75,6 @@ Validation: compare selected submodels against NASA-STD-3001 requirements, publi
 
 ## 9. Status
 
+A pure exposure-accounting kernel now accumulates absorbed dose (nGy) and equivalent dose (nSv) from explicit rate, duration and radiation-quality boundary inputs, with carried fractional remainders. It does not predict health effects, clinical risk or exposure limits, and is not integrated into individual state.
+
 Specified at model-contract level. Existing needs/mood/fatigue and crew behaviour systems are not a validated human physiology model. No clinical or long-duration health validation is claimed.
