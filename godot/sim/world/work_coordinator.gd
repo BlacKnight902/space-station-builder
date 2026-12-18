@@ -77,6 +77,38 @@ static func task_snapshots(env: Dictionary) -> Array:
 	return Snapshot.frozen(out)
 
 
+## Interrupt an assignment when its worker is temporarily unavailable.
+## A departed/dead worker releases the task for a new offer; a living worker
+## resumes the same assignment when their rota/health/activity permits.
+static func interrupt_unavailable(env: Dictionary, civ: Dictionary, workers: Array, f: Dictionary) -> void:
+	if not enabled(env) or not civ.has("workAssignments"):
+		return
+	var worker_by_id := {}
+	for worker in workers:
+		worker_by_id[String(worker.get("id", ""))] = worker
+	var assignment_ids: Array = civ.workAssignments.keys()
+	assignment_ids.sort()
+	for assignment_id in assignment_ids:
+		var assignment: Dictionary = civ.workAssignments[assignment_id]
+		if assignment.get("state", "") not in ["assigned", "in_progress", "interrupted"]:
+			continue
+		var task = env.systems.work.tasks.get(assignment.get("task_id", ""), null)
+		if task == null:
+			continue
+		var worker = worker_by_id.get(String(assignment.get("worker_id", "")), null)
+		if worker == null or worker.get("status", "") != "active":
+			task.state = "open"
+			task.assignment_id = null
+			task.revision = int(task.revision) + 1
+			Civilization.update_assignment(civ, String(assignment_id), int(task.revision), "cancelled")
+			EventLog.emit(f, {"type": "work.assignment.released", "place": task.location, "subjects": [String(assignment.get("worker_id", ""))], "causes": task.get("causes", []).duplicate(), "truth": {"task": task.id, "assignment": assignment_id, "reason": "worker no longer active"}})
+		elif worker.get("available", false) != true and assignment.get("state", "") != "interrupted":
+			task.state = "interrupted"
+			task.revision = int(task.revision) + 1
+			Civilization.update_assignment(civ, String(assignment_id), int(task.revision), "interrupted")
+			EventLog.emit(f, {"type": "work.assignment.interrupted", "place": task.location, "subjects": [String(assignment.worker_id)], "causes": task.get("causes", []).duplicate(), "truth": {"task": task.id, "assignment": assignment_id, "reason": "worker temporarily unavailable"}})
+
+
 ## Validate, order and commit each physical result exactly once.
 static func commit_results(env: Dictionary, civ: Dictionary, proposals: Array, f: Dictionary) -> Array:
 	var ordered := proposals.duplicate(true)
