@@ -191,6 +191,19 @@ func _update_hud() -> void:
 	var orders := []
 	for d in station.doors:
 		orders.append({"label": ("Close " if d.open else "Open ") + d.id, "action": "door", "arg": d.id})
+	var work: Dictionary = session.work()
+	var tasks_by_id := {}
+	for task in work.get("tasks", []):
+		tasks_by_id[String(task.id)] = task
+	for offer in work.get("offers", []):
+		var task: Dictionary = tasks_by_id.get(String(offer.task_id), {})
+		if task.is_empty():
+			continue
+		var worker: Dictionary = session.person(String(offer.worker_id))
+		var equipment: Dictionary = session.equipment(String(task.equipment_id))
+		var worker_name := String(worker.get("name", offer.worker_id))
+		var equipment_name := String(equipment.get("name", task.equipment_id))
+		orders.append({"label": "Assign %s → %s" % [worker_name, equipment_name], "action": "work-assign", "arg": String(offer.id)})
 	if m.has("morale"):
 		orders.append({"label": "Engineers: 3 double shifts", "action": "order", "arg": ["overtime", {"role": "engineer", "days": 3}]})
 		orders.append({"label": "Ration to 2 meals", "action": "order", "arg": ["ration", {"meals": 2}]})
@@ -324,6 +337,8 @@ func _on_action(name: String, arg: Variant) -> void:
 			issue(arg[0], arg[1])
 		"door":
 			toggle_door(str(arg))
+		"work-assign":
+			issue("work-assign", {"offer_id": str(arg)})
 		"save":
 			save_game(SAVE_PATH)
 		"load":
@@ -414,6 +429,13 @@ func _equipment_text(id: String) -> String:
 		lines.append(_chain(str(e.event)))
 	else:
 		lines.append("Running normally.")
+	var work: Dictionary = session.work()
+	for task in work.get("tasks", []):
+		if String(task.get("equipment_id", "")) != id:
+			continue
+		lines.append("[b]Maintenance task[/b] · %s · target %d%%" % [String(task.get("state", "unknown")).capitalize(), int(task.get("target_condition", 0)) / 10])
+		if not String(task.get("block_reason", "")).is_empty():
+			lines.append("Blocked: %s" % String(task.block_reason).replace("missing-tool:", "Missing tool: "))
 	return "\n".join(lines)
 
 
