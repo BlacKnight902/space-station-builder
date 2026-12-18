@@ -68,10 +68,15 @@ static func transfer(compartments: Dictionary, transfers: Array) -> Dictionary:
 		var parts: PackedStringArray = str(key).split("\u001f")
 		next[parts[0]].species_umol[parts[1]] -= int(outgoing[key])
 	for key in _sorted_keys(incoming):
+		if int(incoming[key]) > MAX_TOTAL_SPECIES_UMOL:
+			return {"ok": false, "reason": "incoming-species-overflow"}
 		var parts: PackedStringArray = str(key).split("\u001f")
 		if not next[parts[0]].species_umol.has(parts[1]):
 			next[parts[0]].species_umol[parts[1]] = 0
 		next[parts[0]].species_umol[parts[1]] += int(incoming[key])
+	for compartment_id in next:
+		if not _valid_species_inventory(next[compartment_id]):
+			return {"ok": false, "reason": "compartment-species-overflow"}
 	return {"ok": true, "compartments": next}
 
 
