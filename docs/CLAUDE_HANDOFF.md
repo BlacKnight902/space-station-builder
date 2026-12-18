@@ -271,3 +271,8 @@ Read-only inspection of main established:
 5. For each work package, record exact branch/commit, changed files, requirement traceability, tests and raw evidence, known risks, and the separate states implemented/tested/validated/owner-accepted/released.
 
 The ChatGPT session has GitHub API access but no checked-out source tree or executable Godot runtime. It has not run Godot, performed an N100/Windows GPU benchmark or modified simulation source. PR CI is remote automated evidence, not target-hardware evidence. Claude's local environment or a machine with Godot must perform local benchmarks and demonstrations, and report only evidence actually produced. This limitation does not reduce the owner's authorization.
+
+
+## Latest handoff status
+- PR #15 is ready for independent review and passed all automated CI (Linux full headless, JS reference, Windows and Linux ARM64); macOS remains manual-only. The review result is still pending.
+- PR #16 remains draft and stacked on PR #15; current CI run [50313032957](https://github.com/BlacKnight902/space-station-builder/actions/runs/50313032957) is queued. It contains AC14/15 tooling and separate AC16/O10 owner checklists.
