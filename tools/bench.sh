@@ -10,6 +10,25 @@ WARMUP="${BENCH_WARMUP:-30}"
 FRAMES="${BENCH_FRAMES:-300}"
 WARMUP_FRAMES="${BENCH_WARMUP_FRAMES:-120}"
 RENDER_MODE="${BENCH_RENDER:-auto}"
+PLATFORM="$(uname -s 2>/dev/null || printf unknown)"
+
+run_timeout() {
+  local seconds="$1"; shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "$seconds" "$@"
+  else
+    echo "WARNING: timeout utility unavailable; running without a watchdog." >&2
+    "$@"
+  fi
+}
+
+if [[ -z "${BENCH_REPORT:-}" ]]; then
+  REPORT_OUT="$OUT/PERFORMANCE.md"
+elif [[ "$BENCH_REPORT" = /* ]]; then
+  REPORT_OUT="$BENCH_REPORT"
+else
+  REPORT_OUT="$ROOT/$BENCH_REPORT"
+fi
 
 if ! command -v "$GODOT" >/dev/null 2>&1; then
   echo "Godot executable not found: $GODOT" >&2
@@ -41,9 +60,15 @@ GODOT_VERSION="$("$GODOT" --version)"
     echo "Display adapters:"
     lspci -nn | grep -Ei 'VGA|3D controller|Display controller' || true
   fi
+  if [[ "$PLATFORM" == MINGW* || "$PLATFORM" == MSYS* || "$PLATFORM" == CYGWIN* ]]; then
+    if command -v powershell.exe >/dev/null 2>&1; then
+      echo "Windows hardware metadata:"
+      powershell.exe -NoProfile -Command 'Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors; Get-CimInstance Win32_ComputerSystem | Select-Object Manufacturer,Model,TotalPhysicalMemory; Get-CimInstance Win32_VideoController | Select-Object Name,AdapterRAM,DriverVersion' || true
+    fi
+  fi
 } > "$OUT/environment.txt"
 HAS_DISPLAY=0
-if [[ -n "${DISPLAY:-}" || -n "${WAYLAND_DISPLAY:-}" ]]; then
+if [[ -n "${DISPLAY:-}" || -n "${WAYLAND_DISPLAY:-}" || "$PLATFORM" == MINGW* || "$PLATFORM" == MSYS* || "$PLATFORM" == CYGWIN* || "$PLATFORM" == Darwin ]]; then
   HAS_DISPLAY=1
 fi
 
@@ -56,7 +81,7 @@ echo "Output: $OUT"
 "$GODOT" --headless --editor --path "$ROOT/godot" --quit
 
 # Deterministic simulation, persistence, phase timing and memory measurements.
-timeout 1500 "$GODOT" --headless --path "$ROOT/godot" \
+run_timeout 1500 "$GODOT" --headless --path "$ROOT/godot" \
   --script res://tests/bench_simulation.gd -- \
   "--output=$OUT/simulation.json" \
   "--commit=$COMMIT" \
@@ -71,10 +96,10 @@ case "$RENDER_MODE" in
     ;;
   always)
     if [[ "$HAS_DISPLAY" -ne 1 ]]; then
-      echo "BENCH_RENDER=always requires an active X11 or Wayland display." >&2
+      echo "BENCH_RENDER=always requires a desktop display (X11, Wayland, Windows or macOS)." >&2
       exit 3
     fi
-    timeout 900 "$GODOT" --path "$ROOT/godot" \
+    run_timeout 900 "$GODOT" --path "$ROOT/godot" \
       --script res://tests/bench_render.gd -- \
       "--output=$OUT/render.json" \
       "--commit=$COMMIT" \
@@ -84,7 +109,7 @@ case "$RENDER_MODE" in
     ;;
   auto)
     if [[ "$HAS_DISPLAY" -eq 1 ]]; then
-      timeout 900 "$GODOT" --path "$ROOT/godot" \
+      run_timeout 900 "$GODOT" --path "$ROOT/godot" \
         --script res://tests/bench_render.gd -- \
         "--output=$OUT/render.json" \
         "--commit=$COMMIT" \
@@ -105,10 +130,13 @@ cat > "$OUT/manifest.json" <<EOF
 {
   "schema": 1,
   "commit": "$COMMIT",
+  "platform": "$PLATFORM",
+  "host": "$(hostname 2>/dev/null || printf unknown)",
   "godot_version": "$GODOT_VERSION",
   "created_utc": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
   "simulation": "simulation.json",
   "render": "$RENDER_STATUS",
+  "report": "PERFORMANCE.md",
   "parameters": {
     "populations": "$POPULATIONS",
     "ticks": $TICKS,
@@ -127,7 +155,7 @@ python3 "$ROOT/tools/bench_report.py" \
   --environment "$OUT/environment.txt" \
   --raw-dir "$OUT" \
   --repo-root "$ROOT" \
-  --output "$ROOT/docs/reports/PERFORMANCE.md"
+  --output "$REPORT_OUT"
 
 echo "Benchmark complete. Raw results: $OUT"
-echo "Generated report: $ROOT/docs/reports/PERFORMANCE.md"
+echo "Generated report: $REPORT_OUT"
