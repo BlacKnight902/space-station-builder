@@ -1,0 +1,91 @@
+## End-to-end work exchange slice: task creation, offer, command assignment,
+## physical execution, exactly-once commit and save/load continuity.
+extends RefCounted
+
+const World = preload("res://sim/world/world.gd")
+const Scenarios = preload("res://sim/scenarios/scenarios.gd")
+const Persistence = preload("res://sim/persistence/persistence.gd")
+const WorkCoordinator = preload("res://sim/world/work_coordinator.gd")
+
+var fast := false
+var completed := false
+
+
+func run(t) -> void:
+	var founding := Scenarios.founding("res://data/founding_station.json")
+	var world := World.create("work-maintenance-slice", founding)
+	t.begin("work system is installed and migration is explicit")
+	t.check(WorkCoordinator.enabled(world.environment), "founding station enables task maintenance")
+	t.check(world.environment.systems.work.migrated_equipment.has("recycler"), "only the recycler is migrated from aggregate maintenance")
+	world.environment.systems.work.repair_margin = 1
+	world.environment.systems.equipment.recycler.condition = 800
+	world.environment.systems.equipment.recycler.state = "ok"
+	for id in world.civilization.persons:
+		var person: Dictionary = world.civilization.persons[id]
+		if person.role == "engineer":
+			person.location = "work-eng"
+			person.activity = {"kind": "work", "place": "work-eng", "since": 0}
+			person.decideAt = 1000
+
+	world.foundation.tick = 449
+	World.tick(world)
+	var tasks := WorkCoordinator.task_snapshots(world.environment)
+	t.eq(tasks.size(), 1, "degraded migrated equipment creates one persistent task")
+	var task_id := String(tasks[0].id)
+	var offers: Dictionary = world.civilization.workOffers
+	t.check(not offers.is_empty(), "available qualified engineers receive offers")
+	var offer_ids: Array = offers.keys()
+	offer_ids.sort()
+	var offer_id := String(offer_ids[0])
+	var worker_id := String(offers[offer_id].worker_id)
+
+	t.begin("validated command gateway assignment")
+	World.issue(world, "work-assign", {"offer_id": offer_id})
+	World.tick(world)
+	var task: Dictionary = world.environment.systems.work.tasks[task_id]
+	t.eq(task.state, "in_progress", "authorized assignment starts physical work")
+	t.check(task.assignment_id != null, "task stores the accepted assignment")
+	t.eq(world.civilization.workAssignments[task.assignment_id].authorized_by, "player", "assignment records player authority")
+
+	t.begin("Environment proposal and World commit")
+	for i in 3:
+		World.tick(world)
+	t.eq(task.state, "completed", "maintenance task completes at its physical target")
+	t.eq(int(world.environment.systems.equipment.recycler.condition), 801, "validated physical result restores the equipment condition")
+	t.check(task.applied_results.size() >= 1, "accepted results are recorded on the task")
+	var person: Dictionary = world.civilization.persons[worker_id]
+	t.eq(int(person.get("workCompleted", 0)), 1, "Civilization records completion only after World commit")
+	t.check(not person.get("workHistory", []).is_empty(), "person-facing work history references committed events")
+
+	t.begin("duplicate result cannot apply twice")
+	var condition_before := int(world.environment.systems.equipment.recycler.condition)
+	var history_before := person.workHistory.size()
+	var assignment_id := String(task.assignment_id if task.assignment_id != null else "")
+	var duplicate := {
+		"id": String(task.applied_results.back()),
+		"assignment_id": assignment_id,
+		"task_id": task_id,
+		"worker_id": worker_id,
+		"tick": world.foundation.tick,
+		"outcome": "progress",
+		"effort": 4,
+		"progress_delta": 4,
+		"physical": {"equipment_id": "recycler", "condition_delta": 1, "progress_remainder": 0},
+		"causes": [],
+	}
+	if assignment_id != "":
+		WorkCoordinator.commit_results(world.environment, world.civilization, [duplicate], world.foundation)
+	t.eq(int(world.environment.systems.equipment.recycler.condition), condition_before, "duplicate commit leaves physical condition unchanged")
+	t.eq(person.workHistory.size(), history_before, "duplicate commit leaves person history unchanged")
+
+	t.begin("task, assignment and result persistence")
+	var saved := Persistence.save(world)
+	var loaded := Persistence.load_text(saved)
+	t.check(loaded.ok, "work-enabled world save loads")
+	if loaded.ok:
+		t.eq(World.full_hash(loaded.world), World.full_hash(world), "save/load preserves complete work state")
+		World.tick(world)
+		World.tick(loaded.world)
+		t.eq(World.full_hash(loaded.world), World.full_hash(world), "post-load continuation is deterministic")
+
+	completed = true
