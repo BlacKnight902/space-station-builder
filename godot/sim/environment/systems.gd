@@ -54,6 +54,14 @@ static func install(env: Dictionary, spec: Dictionary) -> void:
 		"stocks": spec.stocks.duplicate(), "equipment": eq, "growing": 0, "grown": 0,
 		"stockEvents": {}, "resupply": spec.resupply.duplicate(), "lowDays": int(spec.get("lowDays", 7)),
 	}
+	var work_spec: Dictionary = spec.get("workSystem", {})
+	if not work_spec.is_empty():
+		env.systems["work"] = {
+			"migrated_equipment": work_spec.get("migratedEquipment", []).duplicate(),
+			"trigger_condition": int(work_spec.get("triggerCondition", 800)),
+			"repair_margin": int(work_spec.get("repairMargin", 50)),
+			"tasks": {},
+		}
 
 
 ## Moves the systems to a new environment after relocation, re-placing equipment by kind.
@@ -153,6 +161,8 @@ static func step(env: Dictionary, occ: Dictionary, f: Dictionary) -> void:
 		var target = null
 		for id in _sorted(sys.equipment):
 			var e: Dictionary = sys.equipment[id]
+			if sys.get("work", {}).get("migrated_equipment", []).has(id):
+				continue
 			if e.place == place and e.condition < FULL and (target == null or e.condition < target.condition):
 				target = e
 		if target == null:
@@ -201,6 +211,42 @@ static func step(env: Dictionary, occ: Dictionary, f: Dictionary) -> void:
 			stocks[k] = int(stocks.get(k, 0)) + int(rs.get(k, 0))
 		EventLog.emit(f, {"type": "supply.arrived", "place": env.dock, "truth": {"food": rs.get("food", 0), "water": rs.get("water", 0), "spares": rs.get("spares", 0)}})
 	_stock_events(env, f, people)
+
+
+## Commit a World-validated physical maintenance result. The executor itself
+## only proposes; this function is called after World has accepted the result.
+static func apply_work_result(env: Dictionary, result: Dictionary, f: Dictionary) -> Variant:
+	var physical: Dictionary = result.get("physical", {})
+	var equipment_id := String(physical.get("equipment_id", ""))
+	var e: Dictionary = env.systems.equipment.get(equipment_id, {})
+	if e.is_empty():
+		return null
+	var before := int(e.condition)
+	var delta := int(physical.get("condition_delta", 0))
+	e.condition = clampi(before + delta, 0, FULL)
+	e.maintainedAt = f.tick
+	var event_id := EventLog.emit(f, {
+		"type": "work.result.committed",
+		"place": e.place,
+		"subjects": [result.get("worker_id", "")],
+		"causes": result.get("causes", []).duplicate(),
+		"truth": {
+			"result": result.get("id", ""),
+			"task": result.get("task_id", ""),
+			"assignment": result.get("assignment_id", ""),
+			"equipment": equipment_id,
+			"conditionBefore": before,
+			"conditionAfter": e.condition,
+			"conditionDelta": delta,
+			"effort": int(result.get("effort", 0)),
+			"outcome": result.get("outcome", ""),
+		},
+	})
+	if e.state == "degraded" and e.condition >= DEGRADED + MARGIN:
+		_set_state(e, f, "ok", [event_id], {"restoredByWork": true})
+	elif e.state == "ok" and e.condition < DEGRADED:
+		_set_state(e, f, "degraded", [event_id], {"cause": "condition fell below operating threshold"})
+	return event_id
 
 
 ## stock.low below lowDays of use; stock.empty at 0; stock.restored when back above low.
