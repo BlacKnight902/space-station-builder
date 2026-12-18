@@ -110,7 +110,9 @@ static func execute(w: Dictionary, c: Dictionary) -> Dictionary:
 		var assignment: Dictionary = assigned.assignment
 		task.state = "assigned"
 		task.assignment_id = assignment.id
-		EventLog.emit(f, {"type": "work.assignment.created", "place": task.get("location", null), "subjects": [assignment.worker_id], "causes": task.get("causes", []).duplicate(), "truth": {"task": task.id, "assignment": assignment.id, "authorizedBy": assignment.authorized_by}})
+		var assignment_event_id = EventLog.emit(f, {"type": "work.assignment.created", "place": task.get("location", null), "subjects": [assignment.worker_id], "causes": task.get("causes", []).duplicate(), "truth": {"task": task.id, "assignment": assignment.id, "authorizedBy": assignment.authorized_by}})
+		if not task.causes.has(String(assignment_event_id)):
+			task.causes.append(String(assignment_event_id))
 		return {"ok": true, "assignment_id": assignment.id}
 	var cv := Civilization.validate(civ, c, f.tick)
 	if not cv.ok:
