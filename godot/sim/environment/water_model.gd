@@ -5,6 +5,13 @@ extends RefCounted
 const MAX_MASS_MG := 1000000000000
 
 
+static func _valid_contaminants(contaminants: Dictionary) -> bool:
+	for contaminant_id in contaminants:
+		if typeof(contaminants[contaminant_id]) != TYPE_INT or int(contaminants[contaminant_id]) < 0 or int(contaminants[contaminant_id]) > MAX_MASS_MG:
+			return false
+	return true
+
+
 static func transfer(tanks: Dictionary, source_id: String, target_id: String, water_mg: int, contaminants_mg: Dictionary = {}) -> Dictionary:
 	if not tanks.has(source_id) or not tanks.has(target_id) or source_id == target_id:
 		return {"ok": false, "reason": "invalid-tank-route"}
@@ -12,6 +19,8 @@ static func transfer(tanks: Dictionary, source_id: String, target_id: String, wa
 		return {"ok": false, "reason": "negative-water-transfer"}
 	var source: Dictionary = tanks[source_id]
 	var target: Dictionary = tanks[target_id]
+	if not _valid_contaminants(source.get("contaminants_mg", {})) or not _valid_contaminants(target.get("contaminants_mg", {})):
+		return {"ok": false, "reason": "invalid-contaminant-inventory"}
 	var available: int = int(source.get("water_mg", -1))
 	var capacity: int = int(target.get("capacity_mg", -1))
 	var target_water: int = int(target.get("water_mg", -1))
@@ -42,7 +51,7 @@ static func transfer(tanks: Dictionary, source_id: String, target_id: String, wa
 static func treat(lot: Dictionary, water_recovery_permille: int, contaminant_removal_permille: Dictionary) -> Dictionary:
 	var water: int = int(lot.get("water_mg", -1))
 	var contaminants: Dictionary = lot.get("contaminants_mg", {})
-	if water < 0 or water > MAX_MASS_MG or water_recovery_permille < 0 or water_recovery_permille > 1000:
+	if water < 0 or water > MAX_MASS_MG or water_recovery_permille < 0 or water_recovery_permille > 1000 or not _valid_contaminants(contaminants):
 		return {"ok": false, "reason": "invalid-treatment-input"}
 	var product_water: int = int((water * water_recovery_permille) / 1000)
 	var reject_water: int = water - product_water
