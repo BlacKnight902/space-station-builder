@@ -21,6 +21,9 @@ const SUITES := {
 	"solar_power": "res://tests/suites/test_solar_power.gd",
 	"electrical_power": "res://tests/suites/test_electrical_power.gd",
 	"thermal_network": "res://tests/suites/test_thermal_network.gd",
+	"atmosphere_model": "res://tests/suites/test_atmosphere_model.gd",
+	"water_model": "res://tests/suites/test_water_model.gd",
+	"waste_model": "res://tests/suites/test_waste_model.gd",
 }
 
 
