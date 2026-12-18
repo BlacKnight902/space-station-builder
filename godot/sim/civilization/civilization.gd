@@ -145,6 +145,13 @@ static func refresh_work_offers(civ: Dictionary, tasks: Array, workers: Array, t
 	return Snapshot.frozen(out)
 
 
+static func can_assign_work(task: Dictionary) -> bool:
+	var state := String(task.get("state", ""))
+	if state == "open":
+		return Work.can_transition("open", "offered") and Work.can_transition("offered", "assigned")
+	return Work.can_transition(state, "assigned")
+
+
 ## Accept an offer only through the validated command gateway. The offer and
 ## current worker view are revalidated at acceptance; no stale offer is trusted.
 static func assign_work(civ: Dictionary, offer_id: String, task: Dictionary, workers: Array, tick: int, f: Dictionary) -> Dictionary:
