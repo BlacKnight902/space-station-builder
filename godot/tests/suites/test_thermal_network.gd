@@ -75,4 +75,12 @@ func run(t) -> void:
 	t.check(not Thermal.step({"bad": {"thermal_energy_mj": -1, "capacity_mj_per_k": 1000}}, {}, 60).ok, "negative thermal energy rejected")
 	t.check(not Thermal.step({"bad": _node(300000)}, {"broken": {"a": "bad", "b": "missing", "conductance_mw_per_k": 1}}, 60).ok, "invalid thermal network edge rejected")
 	t.check(not Thermal.step({"bad": _node(300000)}, {}, 0).ok, "zero-duration thermal step rejected")
+	var invalid_limits := _node(300000)
+	invalid_limits.min_temperature_mk = 310000
+	invalid_limits.max_temperature_mk = 300000
+	t.check(not Thermal.step({"bad_limits": invalid_limits}, {}, 60).ok, "inverted operating temperature limits rejected")
+	var stiff_a := _node(300000)
+	var stiff_b := _node(200000)
+	t.check(not Thermal.step({"a": stiff_a, "b": stiff_b}, {"stiff": {"a": "a", "b": "b", "conductance_mw_per_k": 1000000}}, 60).ok, "unstable explicit thermal timestep rejected")
+
 	completed = true
