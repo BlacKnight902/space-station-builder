@@ -31,6 +31,7 @@ const SUITES := {
 	"manufacturing_model": "res://tests/suites/test_manufacturing_model.gd",
 	"crop_resource_model": "res://tests/suites/test_crop_resource_model.gd",
 	"exposure_model": "res://tests/suites/test_exposure_model.gd",
+	"institution_model": "res://tests/suites/test_institution_model.gd",
 }
 
 
