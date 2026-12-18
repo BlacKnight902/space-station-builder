@@ -159,6 +159,8 @@ static func commit_results(env: Dictionary, civ: Dictionary, proposals: Array, f
 		var validation := Work.validate_result(result, assignment, task, f.tick)
 		if not validation.ok:
 			continue
+		if String(result.physical.get("equipment_id", "")) != String(task.get("equipment_id", "")):
+			continue
 		var event_id = Env.commit_work_result(env, result, f)
 		if event_id == null:
 			continue
