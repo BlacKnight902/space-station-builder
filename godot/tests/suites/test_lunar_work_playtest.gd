@@ -4,6 +4,7 @@ extends RefCounted
 const World = preload("res://sim/world/world.gd")
 const Scenarios = preload("res://sim/scenarios/scenarios.gd")
 const WorkCoordinator = preload("res://sim/world/work_coordinator.gd")
+const Environment = preload("res://sim/environment/environment.gd")
 
 var fast := false
 var completed := false
@@ -45,8 +46,22 @@ func run(t) -> void:
 	t.eq(world.civilization.persons[engineer_id].activity.place, recycler.place, "engineer receives the equipment-specific work activity")
 	t.eq(world.civilization.persons[engineer_id].location, "work-eng", "activity selection does not teleport the engineer")
 
-	World.tick(world)
-	t.eq(world.civilization.persons[engineer_id].location, recycler.place, "engineer physically walks through the connected station to the recycler")
+	var previous_location := String(world.civilization.persons[engineer_id].location)
+	var moved_steps := 0
+	var reached_maintenance_post := false
+	for _step in range(30):
+		World.tick(world)
+		var current_location := String(world.civilization.persons[engineer_id].location)
+		if current_location != previous_location:
+			var traversed_door: Variant = Environment.door_between(world.environment, previous_location, current_location)
+			t.check(traversed_door != null and traversed_door.open, "each movement follows an adjacent open hatch")
+			moved_steps += 1
+			previous_location = current_location
+		if current_location == recycler.place:
+			reached_maintenance_post = true
+			break
+	t.check(moved_steps > 0, "engineer moves through the station rather than teleporting")
+	t.check(reached_maintenance_post, "engineer reaches the recycler maintenance post")
 	var work: Dictionary = World.conditions(world).get("work", {})
 	t.check(not work.get("offers", []).is_empty(), "Mission Control receives an eligible maintenance offer")
 	var offer_id := ""
