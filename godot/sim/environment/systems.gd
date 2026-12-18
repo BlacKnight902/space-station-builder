@@ -72,6 +72,11 @@ static func carry(old_env: Dictionary, new_env: Dictionary) -> void:
 	for id in _sorted(sys.equipment):
 		var e: Dictionary = sys.equipment[id]
 		e.place = _place_of(new_env, e.kind, e.placeKind)
+	if sys.has("work"):
+		for task_id in sys.work.tasks:
+			var task: Dictionary = sys.work.tasks[task_id]
+			if sys.equipment.has(task.get("equipment_id", "")):
+				task.location = sys.equipment[task.equipment_id].place
 	new_env["systems"] = sys
 
 
