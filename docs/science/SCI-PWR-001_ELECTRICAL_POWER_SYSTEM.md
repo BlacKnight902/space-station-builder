@@ -1,6 +1,6 @@
 # SCI-PWR-001 — Electrical Power Generation, Storage and Distribution
 
-**Status:** Specified; narrow integer-only solar-array conversion implemented on branch `science/orbital-illumination-v1` · 18 December 2026  
+**Status:** Specified; integer-only solar-array conversion, aggregate bus allocation and battery energy ledger implemented on branch `science/orbital-illumination-v1` · 18 December 2026  
 **Owner:** Environment. World retains deterministic orchestration; Mission Control owns commands and policy, not physical electrical state.  
 **Dependencies:** SCI-ORB-001 for available solar-array generation; SCI-THM-001 for battery/electronics thermal consequences.  
 **Evidence:** E1/E2 engineering principles; selected technology parameters remain mission/design-specific and must be sourced individually.
@@ -18,7 +18,7 @@ Environment owns:
 - Loads, operating modes, priority classes, minimum service and shed/restart rules.
 - Electrical energy accounting and electrical losses.
 
-External Environment supplies orbital/illumination boundary data. SCI-ORB-001's ideal array output is an upstream generation potential, not yet station-bus power. A production integer-only conversion function now converts already incident plane irradiance (mW/m²), active cell area (cm²) and efficiency (permille) into milliwatts. It does not calculate the upstream irradiance geometry and does not imply bus delivery. Civilization supplies frozen demand requests from people and activities; it does not mutate electrical equipment. World orders the update and commits the result.
+External Environment supplies orbital/illumination boundary data. SCI-ORB-001's ideal array output is an upstream generation potential, not yet station-bus power. Production integer-only modules now (a) convert already incident plane irradiance (mW/m²), active cell area (cm²) and efficiency (permille) into milliwatts, and (b) allocate bus power to loads through aggregate path capacity/efficiency, charge/discharge a bounded battery store, and close an energy ledger in mJ. They do not calculate upstream orbital/illumination geometry or represent a complete multi-bus network. Civilization supplies frozen demand requests from people and activities; it does not mutate electrical equipment. World orders the update and commits the result.
 
 ## 3. Quantities and units
 
@@ -135,4 +135,4 @@ Synthetic tests verify code against the specification. They do not validate a ch
 
 ## 11. Status
 
-Specified; one narrow production calculation (array irradiance-to-electrical-power conversion) implemented and covered by integer reference tests. The full power system, bus, storage, dispatch, reliability, verification and independent scientific validation remain open. SCI-PWR-001 cannot be closed until SCI-ORB-001 is integrated or its outputs are provided through a validated boundary, SCI-THM-001 receives waste heat, and a defined reference electrical architecture is selected.
+Specified; production integer modules implement array conversion from supplied incident flux, one aggregate bus, deterministic priority load allocation, per-load path capacity/efficiency, battery charge/discharge limits and an energy ledger. These modules are not yet integrated into Environment/World. Multi-bus topology, circuit protection/fault isolation, voltage/current dynamics, chemistry-specific ageing, thermal coupling, system reliability, independent engineering reference validation and owner acceptance remain open. SCI-PWR-001 cannot be closed until SCI-ORB-001 is integrated or its outputs are provided through a validated boundary, SCI-THM-001 receives waste heat, and a defined reference electrical architecture is selected.
