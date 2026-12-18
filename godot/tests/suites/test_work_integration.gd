@@ -20,7 +20,8 @@ func run(t) -> void:
 	var world := World.create("work-maintenance-slice", founding)
 	t.begin("work system is installed and migration is explicit")
 	t.check(WorkCoordinator.enabled(world.environment), "founding station enables task maintenance")
-	t.check(world.environment.systems.work.migrated_equipment.has("recycler"), "only the recycler is migrated from aggregate maintenance")
+	t.check(world.environment.systems.work.migrated_equipment.has("recycler"), "the recycler is migrated from aggregate maintenance")
+	t.check(not world.environment.systems.work.migrated_equipment.has("power") and not world.environment.systems.work.migrated_equipment.has("scrubber"), "power and scrubber retain legacy aggregate maintenance")
 	world.environment.systems.work.repair_margin = 1
 	world.environment.systems.equipment.recycler.condition = 800
 	world.environment.systems.equipment.recycler.state = "ok"
@@ -42,6 +43,7 @@ func run(t) -> void:
 	offer_ids.sort()
 	var offer_id := String(offer_ids[0])
 	var worker_id := String(offers[offer_id].worker_id)
+	t.check(not World.conditions(world).work.offers.is_empty(), "Mission Control read model exposes offers without personal data")
 
 	t.begin("validated command gateway assignment")
 	World.issue(world, "work-assign", {"offer_id": offer_id})
