@@ -190,4 +190,6 @@ func run(t) -> void:
 		World.tick(loaded.world)
 		t.eq(World.full_hash(loaded.world), World.full_hash(world), "post-load continuation is deterministic")
 
+	_spare_recovery(t)
+	_tool_recovery(t)
 	completed = true
