@@ -40,6 +40,8 @@ func run(t) -> void:
 	var quarter := Orbit.propagate(orbit, state.period_seconds / 4.0)
 	_near(t, quarter.position_m.x, 0.0, 0.02, "quarter-period x")
 	_near(t, quarter.position_m.y, orbit.semi_major_axis_m, 0.02, "quarter-period y")
+	_near(t, quarter.velocity_m_s.x, -sqrt(EARTH_MU / orbit.semi_major_axis_m), 1.0e-8, "quarter-period velocity x")
+	_near(t, quarter.velocity_m_s.y, 0.0, 1.0e-8, "quarter-period velocity y")
 	var full := Orbit.propagate(orbit, state.period_seconds)
 	_near(t, full.position_m.distance_to(state.position_m), 0.0, 0.02, "one-period position return")
 	_near(t, full.velocity_m_s.distance_to(state.velocity_m_s), 0.0, 1.0e-8, "one-period velocity return")
