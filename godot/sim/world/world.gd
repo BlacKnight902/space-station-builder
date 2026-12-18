@@ -22,6 +22,8 @@ const Civilization = preload("res://sim/civilization/civilization.gd")
 const Population = preload("res://sim/civilization/population.gd")
 const Scenarios = preload("res://sim/scenarios/scenarios.gd")
 const Snapshot = preload("res://sim/contracts/snapshot.gd")
+const WorkExecutor = preload("res://sim/environment/work_executor.gd")
+const WorkCoordinator = preload("res://sim/world/work_coordinator.gd")
 
 
 
@@ -65,12 +67,25 @@ static func tick(w: Dictionary) -> Array:
 	var results := []
 	for c in cmds:
 		results.append({"command": c, "result": Commands.execute(w, c)})
+	var work_enabled := WorkCoordinator.enabled(w.environment)
+	var worker_snapshot := []
+	var task_snapshot := []
+	var assignment_snapshot := []
+	if work_enabled:
+		WorkCoordinator.refresh_tasks(w.environment, f)
+		worker_snapshot = Civilization.worker_snapshots(civ, t)
+		task_snapshot = WorkCoordinator.task_snapshots(w.environment)
+		Civilization.refresh_work_offers(civ, task_snapshot, worker_snapshot, t, f)
+		assignment_snapshot = Civilization.assignment_snapshots(civ)
 	var occ := Population.occupancy(civ)
 	if civ.has("life"):
 		occ["labour"] = Population.labour(civ)
 		occ["meals"] = Population.take_meals(civ)
 	Env.step(w.environment, Snapshot.frozen(occ), f)
 	var cond: Dictionary = Snapshot.frozen(Env.conditions(w.environment))
+	if work_enabled:
+		var proposals := WorkExecutor.execute(cond, task_snapshot, worker_snapshot, assignment_snapshot, t)
+		WorkCoordinator.commit_results(w.environment, civ, proposals, f)
 	Civilization.step(civ, cond, f)
 	Decisions.decide(civ, cond, f, Population.sorted_ids(civ))
 	for ev in f.pending:
@@ -86,7 +101,10 @@ static func run(w: Dictionary, to_tick: int) -> Dictionary:
 
 
 static func conditions(w: Dictionary) -> Dictionary:
-	return Env.conditions(w.environment)
+	var out := Env.conditions(w.environment)
+	if WorkCoordinator.enabled(w.environment):
+		out["work"] = WorkCoordinator.summary(w.environment, w.civilization)
+	return out
 
 
 static func quick_hash(w: Dictionary) -> String:
