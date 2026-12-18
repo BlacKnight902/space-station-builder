@@ -9,6 +9,7 @@ const Work = preload("res://sim/contracts/work.gd")
 const Snapshot = preload("res://sim/contracts/snapshot.gd")
 const Env = preload("res://sim/environment/environment.gd")
 const Civilization = preload("res://sim/civilization/civilization.gd")
+const Systems = preload("res://sim/environment/systems.gd")
 
 
 static func enabled(env: Dictionary) -> bool:
@@ -45,11 +46,12 @@ static func refresh_tasks(env: Dictionary, f: Dictionary) -> void:
 			continue
 		var task_id := Ids.mint(f, "T")
 		var causes := [equipment.event] if equipment.event != null else []
+		var target_condition := mini(1000, maxi(int(equipment.condition) + int(work.get("repair_margin", 50)), Systems.DEGRADED + Systems.MARGIN))
 		var event_id := EventLog.emit(f, {
 			"type": "work.task.created",
 			"place": equipment.place,
 			"causes": causes,
-			"truth": {"task": task_id, "equipment": equipment_id, "condition": equipment.condition, "targetCondition": mini(1000, int(equipment.condition) + int(work.get("repair_margin", 50)))},
+			"truth": {"task": task_id, "equipment": equipment_id, "condition": equipment.condition, "targetCondition": target_condition},
 		})
 		work.tasks[task_id] = {
 			"id": task_id,
@@ -62,7 +64,7 @@ static func refresh_tasks(env: Dictionary, f: Dictionary) -> void:
 				"kind": "equipment-maintenance",
 				"equipment_id": equipment_id,
 				"required_capability": "maintenance",
-				"target_condition": mini(1000, int(equipment.condition) + int(work.get("repair_margin", 50))),
+				"target_condition": target_condition,
 			},
 			"progress": 0,
 			"applied_results": [],
