@@ -301,7 +301,7 @@
         "id": "recycler",
         "name": "Water recycler",
         "kind": "recycler",
-        "placeKind": "work-eng",
+        "placeKind": "home",
         "wearEvery": 24
       },
       {
@@ -318,11 +318,6 @@
       "water": 150,
       "spares": 3
     },
-    "lowDays": 7,
-    "workSystem": {
-      "migratedEquipment": ["recycler"],
-      "triggerCondition": 800,
-      "repairMargin": 50
-    }
+    "lowDays": 7
   }
 }
