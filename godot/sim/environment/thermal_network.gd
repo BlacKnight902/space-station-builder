@@ -64,6 +64,10 @@ static func step(nodes: Dictionary, edges: Dictionary, delta_seconds: int) -> Di
 		var emissivity := int(node.get("emissivity_permille", 0))
 		var view_factor := int(node.get("radiator_view_factor_permille", 0))
 		var sink := int(node.get("sink_temperature_mk", 3000))
+		var minimum_temperature := int(node.get("min_temperature_mk", 1))
+		var maximum_temperature := int(node.get("max_temperature_mk", MAX_TEMPERATURE_MK))
+		if minimum_temperature < 0 or maximum_temperature > MAX_TEMPERATURE_MK or minimum_temperature > maximum_temperature:
+			return _failure("operating-temperature-limits-invalid:" + str(id))
 		if area < 0 or area > MAX_AREA_CM2 or emissivity < 0 or emissivity > 1000 or view_factor < 0 or view_factor > 1000:
 			return _failure("radiator-parameter-out-of-range:" + str(id))
 		if sink < 0 or sink > MAX_TEMPERATURE_MK:
@@ -92,6 +96,8 @@ static func step(nodes: Dictionary, edges: Dictionary, delta_seconds: int) -> Di
 			return _failure("invalid-thermal-edge:" + str(edge_id))
 		total_conductance[a] = int(total_conductance[a]) + conductance
 		total_conductance[b] = int(total_conductance[b]) + conductance
+		if int(total_conductance[a]) > MAX_POWER_MW or int(total_conductance[b]) > MAX_POWER_MW:
+			return _failure("thermal-conductance-out-of-range:" + str(edge_id))
 	for edge_id in edge_ids:
 		var edge: Dictionary = edges[edge_id]
 		var a = edge.a
