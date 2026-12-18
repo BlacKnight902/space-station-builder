@@ -47,7 +47,7 @@ func run(t) -> void:
 
 	World.tick(world)
 	t.eq(world.civilization.persons[engineer_id].location, recycler.place, "engineer physically walks through the connected station to the recycler")
-	var work := World.conditions(world).get("work", {})
+	var work: Dictionary = World.conditions(world).get("work", {})
 	t.check(not work.get("offers", []).is_empty(), "Mission Control receives an eligible maintenance offer")
 	var offer_id := ""
 	for offer in work.get("offers", []):
