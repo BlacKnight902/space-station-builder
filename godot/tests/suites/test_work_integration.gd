@@ -165,12 +165,22 @@ func run(t) -> void:
 	var offer_id := String(offer_ids[0])
 	var worker_id := String(offers[offer_id].worker_id)
 	t.check(not World.conditions(world).work.offers.is_empty(), "Mission Control read model exposes offers without personal data")
+	var power := world.environment.systems.equipment.power
+	power.place = work_place
+	power.condition = 800
+	power.state = "degraded"
+	power.progress = 0
+	for id in world.civilization.persons:
+		var person: Dictionary = world.civilization.persons[id]
+		if id != worker_id and person.role == "engineer":
+			person.activity = {"kind": "private", "place": person.location, "since": 0}
 
 	t.begin("validated command gateway assignment")
 	World.issue(world, "work-assign", {"offer_id": offer_id})
 	World.tick(world)
 	var task: Dictionary = world.environment.systems.work.tasks[task_id]
 	t.eq(task.state, "in_progress", "authorized assignment starts physical work")
+	t.eq(int(power.progress), 0, "assigned worker effort is reserved from aggregate maintenance during the task")
 	t.check(task.assignment_id != null, "task stores the accepted assignment")
 	var accepted_assignment_id := String(task.assignment_id)
 	t.eq(world.civilization.workAssignments[accepted_assignment_id].authorized_by, "player", "assignment records player authority")
@@ -225,6 +235,8 @@ func run(t) -> void:
 	t.eq(task.state, "partial", "physical work reaches its target but awaits verification")
 	World.tick(world)
 	t.eq(task.state, "completed", "separate verification closes the maintenance task")
+	World.tick(world)
+	t.eq(int(power.progress), 4, "aggregate maintenance receives the worker again after task closure")
 	t.eq(int(world.environment.systems.equipment.recycler.condition), 801, "validated physical result restores the equipment condition")
 	t.check(task.applied_results.size() >= 1, "accepted results are recorded on the task")
 	var person: Dictionary = world.civilization.persons[worker_id]
