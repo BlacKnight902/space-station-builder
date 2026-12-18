@@ -4,10 +4,11 @@ extends RefCounted
 
 const MAX_DOSE_NGY := 1000000000000000
 const MAX_RATE_NGY_PER_HOUR := 1000000000000
+const MAX_QUALITY_FACTOR_PERMILLE := 100000
 
 
 static func step(state: Dictionary, rate_nGy_per_hour: int, quality_factor_permille: int, duration_s: int) -> Dictionary:
-	if rate_nGy_per_hour < 0 or rate_nGy_per_hour > MAX_RATE_NGY_PER_HOUR or quality_factor_permille < 0 or quality_factor_permille > 1000000 or duration_s <= 0 or duration_s > 86400:
+	if rate_nGy_per_hour < 0 or rate_nGy_per_hour > MAX_RATE_NGY_PER_HOUR or quality_factor_permille < 0 or quality_factor_permille > MAX_QUALITY_FACTOR_PERMILLE or duration_s <= 0 or duration_s > 86400:
 		return {"ok": false, "reason": "invalid-exposure-input"}
 	var absorbed: int = int(state.get("absorbed_dose_nGy", 0))
 	var equivalent: int = int(state.get("equivalent_dose_nSv", 0))
