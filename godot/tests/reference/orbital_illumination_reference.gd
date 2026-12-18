@@ -17,6 +17,9 @@ static func _failure(reason: String) -> Dictionary:
 ## Required keys: mu_m3_s2, semi_major_axis_m, eccentricity, inclination_rad,
 ## raan_rad, argument_of_periapsis_rad, mean_anomaly_epoch_rad, epoch_seconds.
 static func propagate(orbit: Dictionary, elapsed_seconds: float) -> Dictionary:
+	for required_key in ["mu_m3_s2", "semi_major_axis_m", "eccentricity", "inclination_rad", "raan_rad", "argument_of_periapsis_rad", "mean_anomaly_epoch_rad", "epoch_seconds"]:
+		if not orbit.has(required_key):
+			return _failure("missing-orbit-element:" + required_key)
 	var mu := float(orbit.get("mu_m3_s2", 0.0))
 	var a := float(orbit.get("semi_major_axis_m", 0.0))
 	var e := float(orbit.get("eccentricity", -1.0))
@@ -130,6 +133,8 @@ static func array_power_w(irradiance_w_m2: float, active_area_m2: float, efficie
 ## Evaluates orbital position, occultation and ideal solar-array electrical output.
 ## sun_position_m is a time-tagged external ephemeris boundary in the same frame.
 static func evaluate(orbit: Dictionary, elapsed_seconds: float, sun_position_m: Vector3, body_radius_m: float, active_area_m2: float, efficiency: float, panel_normal: Vector3, reference_tsi_w_m2: float = DEFAULT_TSI_W_M2) -> Dictionary:
+	if body_radius_m <= 0.0:
+		return _failure("invalid-central-body-radius")
 	var state := propagate(orbit, elapsed_seconds)
 	if not state.ok:
 		return state
