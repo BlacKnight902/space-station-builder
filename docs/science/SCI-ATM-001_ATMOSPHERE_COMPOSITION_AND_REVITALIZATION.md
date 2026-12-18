@@ -33,6 +33,8 @@ For each compartment:
 - Compartment integrity/leak conductance and isolation state.
 - Ventilation edge flow, mol/s, direction and capacity.
 
+The current pure integer kernel represents gas inventory in µmol and derives pressure in mPa from volume in L and temperature in mK. Environment adapters must convert mPa to Pa explicitly; the kernel does not yet define the authoritative compartment state schema.
+
 Minimum tracked species are O₂, N₂, CO₂ and H₂O vapour. Additional trace species, particulates and microbial burden are separate typed inventories where evidence and gameplay require them. Do not hide trace contaminants inside a generic “air quality” scalar.
 
 ## 4. Governing relations
