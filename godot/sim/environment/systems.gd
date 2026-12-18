@@ -228,10 +228,21 @@ static func apply_work_result(env: Dictionary, result: Dictionary, f: Dictionary
 		return null
 	var before := int(e.condition)
 	var delta := int(physical.get("condition_delta", 0))
-	e.condition = clampi(before + delta, 0, FULL)
+	var spares_delta := int(physical.get("spares_delta", 0))
+	if spares_delta < 0 and int(env.systems.stocks.get("spares", 0)) < -spares_delta:
+		return null
+	if spares_delta != 0:
+		env.systems.stocks.spares = maxi(0, int(env.systems.stocks.get("spares", 0)) + spares_delta)
+	if physical.has("condition_set") and physical.get("condition_set") != null:
+		e.condition = clampi(int(physical.condition_set), 0, FULL)
+	else:
+		e.condition = clampi(before + delta, 0, FULL)
 	e.maintainedAt = f.tick
+	if physical.get("spare_used", false):
+		_set_state(e, f, "repaired", [e.event] if e.event != null else [], {"spareUsed": true})
+	var result_event_type := "work.result.blocked" if result.get("outcome", "") == "blocked" else ("work.task.verified" if physical.get("verified", false) else "work.result.committed")
 	var event_id := EventLog.emit(f, {
-		"type": "work.task.verified" if physical.get("verified", false) else "work.result.committed",
+		"type": result_event_type,
 		"place": e.place,
 		"subjects": [result.get("worker_id", "")],
 		"causes": result.get("causes", []).duplicate(),
@@ -243,6 +254,8 @@ static func apply_work_result(env: Dictionary, result: Dictionary, f: Dictionary
 			"conditionBefore": before,
 			"conditionAfter": e.condition,
 			"conditionDelta": delta,
+			"sparesDelta": spares_delta,
+			"blockReason": physical.get("block_reason", ""),
 			"effort": int(result.get("effort", 0)),
 			"outcome": result.get("outcome", ""),
 		},
