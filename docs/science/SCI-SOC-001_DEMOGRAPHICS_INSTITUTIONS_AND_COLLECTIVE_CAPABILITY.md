@@ -72,4 +72,6 @@ Validation: compare demographic submodels against suitable demographic methods a
 
 ## 9. Status
 
+A pure institutional capacity kernel now bounds task throughput by the minimum of qualified people-hours, equipment, materials, energy, information and authority. A separate population ledger accounts explicit births, deaths, arrivals and departures. These are accounting primitives only: no fertility/mortality rates, social behaviour or institutional performance claims are calibrated, and neither kernel is integrated into Civilization state.
+
 Specified at model-contract level. Existing population, household, relationship and institution systems are partial foundations, not a validated demographic/institutional capability model.
