@@ -141,7 +141,7 @@ Invalid inputs (non-positive (\mu), non-positive semi-major axis, non-elliptic e
 - Stable arithmetic order and no engine random calls.
 - Double-precision scalar calculations as provided by Godot's GDScript float implementation.
 - Tests compare against analytical/independent reference values with documented tolerances; do not require bit-identical transcendental results across architectures.
-- This reference model is not admitted into authoritative World state. The production model must obey the repository's integer/fixed-point and deterministic simulation rules. Do not copy this floating-point oracle into `sim/`.
+- This reference model is not admitted into authoritative World state. The production model must obey the repository's integer/fixed-point and deterministic simulation rules. The array conversion carries its fractional numerator remainder between ticks so repeated integer conversion does not systematically discard sub-milliwatt output. Do not copy this floating-point oracle into `sim/`.
 
 ## 9. Validation and acceptance cases
 
