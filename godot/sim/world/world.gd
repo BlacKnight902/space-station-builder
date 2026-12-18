@@ -74,6 +74,7 @@ static func tick(w: Dictionary) -> Array:
 	if work_enabled:
 		WorkCoordinator.refresh_tasks(w.environment, f)
 		worker_snapshot = Civilization.worker_snapshots(civ, t)
+		WorkCoordinator.interrupt_unavailable(w.environment, civ, worker_snapshot, f)
 		task_snapshot = WorkCoordinator.task_snapshots(w.environment)
 		Civilization.refresh_work_offers(civ, task_snapshot, worker_snapshot, t, f)
 		assignment_snapshot = Civilization.assignment_snapshots(civ)
