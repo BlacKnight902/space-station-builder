@@ -59,6 +59,11 @@ static func validate_offer(offer: Dictionary, task: Dictionary, worker: Dictiona
 		return _no("offer-stale-task")
 	if task.get("state", "") not in ["open", "offered"]:
 		return _no("task-not-assignable")
+	var required_capability := String(task.get("target", {}).get("required_capability", ""))
+	if not required_capability.is_empty() and not worker.get("capabilities", []).has(required_capability):
+		return _no("worker-not-qualified")
+	if not String(task.get("location", "")).is_empty() and worker.get("location", "") != task.location:
+		return _no("worker-not-at-task")
 	if worker.get("status", "") != "active" or worker.get("available", false) != true:
 		return _no("worker-unavailable")
 	if not _integer(offer.get("effort_limit", null)) or offer.effort_limit <= 0:
@@ -96,6 +101,10 @@ static func validate_result(result: Dictionary, assignment: Dictionary, task: Di
 		return _no("result-subject-mismatch")
 	if task.get("id", null) != result.task_id:
 		return _no("result-task-mismatch")
+	if assignment.get("state", "") not in ["assigned", "in_progress", "interrupted"]:
+		return _no("result-assignment-not-active")
+	if task.get("state", "") not in ["assigned", "in_progress", "interrupted", "partial"]:
+		return _no("result-task-not-active")
 	if task.get("assignment_id", null) != assignment.get("id", null):
 		return _no("result-stale-assignment")
 	if task.get("revision", null) != assignment.get("task_revision", null):
@@ -108,6 +117,10 @@ static func validate_result(result: Dictionary, assignment: Dictionary, task: Di
 		return _no("result-invalid-effort")
 	if not _integer(result.get("progress_delta", null)) or result.progress_delta < 0:
 		return _no("result-invalid-progress")
+	if result.effort > int(assignment.get("effort_limit", 0)):
+		return _no("result-exceeds-assigned-effort")
+	if result.progress_delta != result.effort:
+		return _no("result-effort-progress-mismatch")
 	if typeof(result.get("physical", null)) != TYPE_DICTIONARY or typeof(result.get("causes", null)) != TYPE_ARRAY:
 		return _no("result-invalid-payload")
 	if task.get("applied_results", []).has(result.id):
