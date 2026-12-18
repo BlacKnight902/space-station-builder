@@ -23,13 +23,20 @@ func run(t) -> void:
 	var recycler: Dictionary = world.environment.systems.equipment.recycler
 	recycler.condition = 800
 	recycler.state = "ok"
+	var conditions: Dictionary = World.conditions(world)
+	var engineering_place_id := ""
+	for place_id in conditions.places:
+		if String(conditions.places[place_id].kind) == "work-eng":
+			engineering_place_id = String(place_id)
+			break
+	t.check(not engineering_place_id.is_empty(), "founding profile contains an engineering workplace")
 	var engineer_id := ""
 	for id in world.civilization.persons:
 		var person: Dictionary = world.civilization.persons[id]
 		if person.role == "engineer" and engineer_id.is_empty():
 			engineer_id = String(id)
-			person.location = "work-eng"
-			person.activity = {"kind": "work", "place": "work-eng", "since": 0}
+			person.location = engineering_place_id
+			person.activity = {"kind": "work", "place": engineering_place_id, "since": 0}
 			person.decideAt = 0
 			person.nextMove = 0
 	t.check(not engineer_id.is_empty(), "founding crew includes an engineer")
@@ -39,12 +46,12 @@ func run(t) -> void:
 
 	world.foundation.tick = 499
 	World.tick(world)
-	t.eq(world.civilization.persons[engineer_id].location, "work-eng", "engineer starts at the normal engineering workplace")
+	t.eq(world.civilization.persons[engineer_id].location, engineering_place_id, "engineer starts at the normal engineering workplace")
 	t.check(world.civilization.workOffers.is_empty(), "remote engineer is not offered a task before reaching the maintenance post")
 
 	World.tick(world)
 	t.eq(world.civilization.persons[engineer_id].activity.place, recycler.place, "engineer receives the equipment-specific work activity")
-	t.eq(world.civilization.persons[engineer_id].location, "work-eng", "activity selection does not teleport the engineer")
+	t.eq(world.civilization.persons[engineer_id].location, engineering_place_id, "activity selection does not teleport the engineer")
 
 	var previous_location := String(world.civilization.persons[engineer_id].location)
 	var moved_steps := 0
