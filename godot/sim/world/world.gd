@@ -2,13 +2,15 @@
 ## that talks to both Environment and Civilization, passing each a snapshot of
 ## the other. Commands from the player and from agents share one pipeline.
 
-## Tick order (must match the JavaScript reference exactly):
+## Tick order preserves the frozen reference path when work exchange is disabled:
 ##   1. due player commands + last tick's agent proposals, player first
-##   2. Environment.step with a frozen occupancy snapshot
-##   3. frozen conditions snapshot
-##   4. Civilization.step: knowledge arrives, bodies respond
-##   5. agency: each able person proposes at most one command (for next tick)
-##   6. perception of this tick's events, then commit to history
+##   2. optional work-task preparation and immutable worker/task/assignment snapshots
+##   3. Environment.step with a frozen occupancy snapshot
+##   4. frozen conditions snapshot
+##   5. optional Environment physical proposals; World validates, orders and commits
+##   6. Civilization.step: knowledge arrives, bodies respond
+##   7. agency: each able person proposes at most one command (for next tick)
+##   8. perception of this tick's events, then commit to history
 extends RefCounted
 
 const Foundation = preload("res://sim/foundation/foundation.gd")
@@ -22,6 +24,8 @@ const Civilization = preload("res://sim/civilization/civilization.gd")
 const Population = preload("res://sim/civilization/population.gd")
 const Scenarios = preload("res://sim/scenarios/scenarios.gd")
 const Snapshot = preload("res://sim/contracts/snapshot.gd")
+const WorkExecutor = preload("res://sim/environment/work_executor.gd")
+const WorkCoordinator = preload("res://sim/world/work_coordinator.gd")
 
 
 
@@ -35,6 +39,9 @@ static func create(seed_text: String, founding: Dictionary = {}) -> Dictionary:
 	if founding.has("station"):
 		Systems.install(env, founding.station)
 	var civ := Civilization.create(f, Env.conditions(env), founding)
+	if WorkCoordinator.enabled(env):
+		civ["workOffers"] = {}
+		civ["workAssignments"] = {}
 	return {"format": Foundation.FORMAT_VERSION, "foundation": f, "environment": env, "civilization": civ}
 
 
@@ -52,6 +59,12 @@ static func _cmd_order(x: Dictionary, y: Dictionary) -> bool:
 static func tick(w: Dictionary) -> Array:
 	var f: Dictionary = w.foundation
 	var civ: Dictionary = w.civilization
+	var work_enabled := WorkCoordinator.enabled(w.environment)
+	if work_enabled:
+		if not civ.has("workOffers"):
+			civ["workOffers"] = {}
+		if not civ.has("workAssignments"):
+			civ["workAssignments"] = {}
 	f.tick += 1
 	var t: int = f.tick
 	var cmds := []
@@ -65,12 +78,30 @@ static func tick(w: Dictionary) -> Array:
 	var results := []
 	for c in cmds:
 		results.append({"command": c, "result": Commands.execute(w, c)})
+	var worker_snapshot := []
+	var task_snapshot := []
+	var assignment_snapshot := []
+	if work_enabled:
+		WorkCoordinator.refresh_tasks(w.environment, f)
+		worker_snapshot = Civilization.worker_snapshots(civ, t)
+		WorkCoordinator.interrupt_unavailable(w.environment, civ, worker_snapshot, f)
+		task_snapshot = WorkCoordinator.task_snapshots(w.environment)
+		Civilization.refresh_work_offers(civ, task_snapshot, worker_snapshot, t, f)
+		WorkCoordinator.sync_offer_states(w.environment, civ)
+		assignment_snapshot = Civilization.assignment_snapshots(civ)
 	var occ := Population.occupancy(civ)
 	if civ.has("life"):
-		occ["labour"] = Population.labour(civ)
+		var assigned_workers := {}
+		for assignment in assignment_snapshot:
+			if assignment.get("state", "") in ["assigned", "in_progress", "interrupted"]:
+				assigned_workers[String(assignment.get("worker_id", ""))] = true
+		occ["labour"] = Population.labour(civ, assigned_workers)
 		occ["meals"] = Population.take_meals(civ)
 	Env.step(w.environment, Snapshot.frozen(occ), f)
 	var cond: Dictionary = Snapshot.frozen(Env.conditions(w.environment))
+	if work_enabled:
+		var proposals: Array = WorkExecutor.execute(cond, task_snapshot, worker_snapshot, assignment_snapshot, t)
+		WorkCoordinator.commit_results(w.environment, civ, proposals, f)
 	Civilization.step(civ, cond, f)
 	Decisions.decide(civ, cond, f, Population.sorted_ids(civ))
 	for ev in f.pending:
@@ -86,7 +117,10 @@ static func run(w: Dictionary, to_tick: int) -> Dictionary:
 
 
 static func conditions(w: Dictionary) -> Dictionary:
-	return Env.conditions(w.environment)
+	var out := Env.conditions(w.environment)
+	if WorkCoordinator.enabled(w.environment):
+		out["work"] = WorkCoordinator.summary(w.environment, w.civilization)
+	return out
 
 
 static func quick_hash(w: Dictionary) -> String:
