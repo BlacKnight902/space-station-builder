@@ -100,6 +100,13 @@ func _tool_recovery(t) -> void:
 	t.check(not world.civilization.workOffers.is_empty(), "qualified workers receive a renewed offer")
 
 func run(t) -> void:
+	var legacy_world := World.create("work-disabled-legacy", Scenarios.founding("res://data/founding_station.json"))
+	t.begin("legacy scenario remains outside the work system")
+	t.check(not legacy_world.civilization.has("workOffers") and not legacy_world.civilization.has("workAssignments"), "legacy scenarios do not acquire work persistence fields")
+	t.check(not World.conditions(legacy_world).has("work"), "legacy read model remains unchanged")
+	World.issue(legacy_world, "work-assign", {"offer_id": "O-0001"})
+	var legacy_results := World.tick(legacy_world)
+	t.eq(legacy_results[0].result.reason, "work-system-disabled", "legacy scenarios reject work commands")
 	var founding := Scenarios.founding("res://data/founding_station.json")
 	founding.station["workSystem"] = {"migratedEquipment": ["recycler"], "triggerCondition": 800, "repairMargin": 1}
 	founding.station.stocks.maintenance_kits = 1
