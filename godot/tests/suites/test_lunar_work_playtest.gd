@@ -4,7 +4,7 @@ extends RefCounted
 const World = preload("res://sim/world/world.gd")
 const Scenarios = preload("res://sim/scenarios/scenarios.gd")
 const WorkCoordinator = preload("res://sim/world/work_coordinator.gd")
-const Environment = preload("res://sim/environment/environment.gd")
+const EnvModel = preload("res://sim/environment/environment.gd")
 
 var fast := false
 var completed := false
@@ -53,7 +53,7 @@ func run(t) -> void:
 		World.tick(world)
 		var current_location := String(world.civilization.persons[engineer_id].location)
 		if current_location != previous_location:
-			var traversed_door: Variant = Environment.door_between(world.environment, previous_location, current_location)
+			var traversed_door: Variant = EnvModel.door_between(world.environment, previous_location, current_location)
 			t.check(traversed_door != null and traversed_door.open, "each movement follows an adjacent open hatch")
 			moved_steps += 1
 			previous_location = current_location
