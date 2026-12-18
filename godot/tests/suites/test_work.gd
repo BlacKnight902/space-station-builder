@@ -18,8 +18,8 @@ func run(t) -> void:
 	t.check(not Work.can_transition("completed", "open"), "completed task is terminal")
 	t.check(not Work.can_transition("unknown", "open"), "unknown state rejected")
 
-	var task := {"id": "T-0001", "revision": 1, "state": "open", "assignment_id": null, "applied_results": []}
-	var worker := {"id": "P-0001", "status": "active", "available": true, "location": "C1"}
+	var task := {"id": "T-0001", "revision": 1, "state": "open", "assignment_id": null, "location": "C1", "target": {"required_capability": "maintenance"}, "applied_results": []}
+	var worker := {"id": "P-0001", "status": "active", "available": true, "location": "C1", "capabilities": ["maintenance"]}
 	var offer := {"id": "O-0001", "task_id": "T-0001", "worker_id": "P-0001", "offered_tick": 10, "expires_tick": 20, "task_revision": 1, "effort_limit": 8}
 	t.begin("offer validation")
 	t.check(Work.validate_offer(offer, task, worker, 12).ok, "valid offer accepted")
@@ -35,9 +35,15 @@ func run(t) -> void:
 	var wrong_worker := worker.duplicate(true)
 	wrong_worker.id = "P-0002"
 	t.eq(Work.validate_offer(offer, task, wrong_worker, 12).reason, "offer-worker-mismatch", "misattributed offer rejected")
+	var unqualified := worker.duplicate(true)
+	unqualified.capabilities = []
+	t.eq(Work.validate_offer(offer, task, unqualified, 12).reason, "worker-not-qualified", "unqualified worker rejected")
+	var wrong_location := worker.duplicate(true)
+	wrong_location.location = "C2"
+	t.eq(Work.validate_offer(offer, task, wrong_location, 12).reason, "worker-not-at-task", "worker at another location rejected")
 
 	t.begin("assignment validation")
-	var assignment := {"id": "A-0001", "offer_id": "O-0001", "task_id": "T-0001", "worker_id": "P-0001", "authorized_by": "player", "assigned_tick": 12, "task_revision": 1}
+	var assignment := {"id": "A-0001", "offer_id": "O-0001", "task_id": "T-0001", "worker_id": "P-0001", "authorized_by": "player", "assigned_tick": 12, "task_revision": 1, "state": "assigned", "effort_limit": 8}
 	t.check(Work.validate_assignment(assignment, offer, 12).ok, "valid authorized assignment accepted")
 	var wrong_authority := assignment.duplicate(true)
 	wrong_authority.authorized_by = ""
@@ -49,8 +55,12 @@ func run(t) -> void:
 	t.begin("result validation")
 	task.state = "in_progress"
 	task.assignment_id = "A-0001"
-	var result := {"id": "R-0001", "assignment_id": "A-0001", "task_id": "T-0001", "worker_id": "P-0001", "tick": 13, "outcome": "progress", "effort": 4, "progress_delta": 2, "physical": {"condition_delta": 1}, "causes": []}
+	var result := {"id": "R-0001", "assignment_id": "A-0001", "task_id": "T-0001", "worker_id": "P-0001", "tick": 13, "outcome": "progress", "effort": 4, "progress_delta": 4, "physical": {"condition_delta": 1}, "causes": []}
 	t.check(Work.validate_result(result, assignment, task, 13).ok, "valid physical result accepted")
+	var excessive_effort := result.duplicate(true)
+	excessive_effort.effort = 9
+	excessive_effort.progress_delta = 9
+	t.eq(Work.validate_result(excessive_effort, assignment, task, 13).reason, "result-exceeds-assigned-effort", "result cannot exceed authorized effort")
 	var duplicate_task := task.duplicate(true)
 	duplicate_task.applied_results = ["R-0001"]
 	t.eq(Work.validate_result(result, assignment, duplicate_task, 13).reason, "duplicate-result", "duplicate result rejected")
