@@ -5,7 +5,7 @@ its own integer version (`FORMAT_VERSION`); see CONTRIBUTING.md.
 
 ## Unreleased: 0.4.0 "the station becomes a place", in progress
 
-Specification accepted and implementation authorized by the owner (2026-12-10); see `docs/milestones/0.4.0_SPEC.md`.
+Specification accepted and implementation authorized by the owner (2026-12-10); programme implementation mandate expanded on 2026-12-17. The O10 owner review after step 1 remains pending; see `docs/milestones/0.4.0_SPEC.md`.
 
 ### Step 1: the session boundary (ADR-0011), awaiting owner review
 - `sim/world/session.gd`: the only object presentation holds. It advances time in whole ticks, issues commands through the existing pipeline, saves and loads, returns read models, and offers a committed-event feed (`events_since(cursor)`, `latest_cursor()`).
