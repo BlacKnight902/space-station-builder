@@ -258,6 +258,8 @@ static func apply_work_result(env: Dictionary, result: Dictionary, f: Dictionary
 			"conditionAfter": e.condition,
 			"conditionDelta": delta,
 			"sparesDelta": spares_delta,
+			"spareUsed": bool(physical.get("spare_used", false)),
+			"conditionSet": physical.get("condition_set", null),
 			"blockReason": physical.get("block_reason", ""),
 			"effort": int(result.get("effort", 0)),
 			"outcome": result.get("outcome", ""),
