@@ -48,6 +48,38 @@ static func _no(reason: String) -> Dictionary:
 	return {"ok": false, "reason": reason}
 
 
+## Build the live, privacy-minimized worker view consumed by World.
+## Only operational identity, availability, location, role capability and a
+## coarse work-effort value cross the domain boundary. Needs, mood, health,
+## memory, relationships, personality and private activity are never copied.
+static func worker_snapshots(civ: Dictionary, tick: int) -> Array:
+	var out := []
+	for id in Population.sorted_ids(civ):
+		var p: Dictionary = civ.persons[id]
+		var activity: Dictionary = p.get("activity", {})
+		var location := String(p.get("location", ""))
+		var role := String(p.get("role", ""))
+		var capabilities := []
+		if role == "engineer":
+			capabilities.append("maintenance")
+		var on_shift := false
+		if civ.has("life"):
+			on_shift = Rota.block(civ, p, tick).get("kind", "") == "work"
+		var at_assigned_work: bool = bool(activity.get("kind", "") == "work" and activity.get("place", "") == location)
+		var available: bool = Individual.able(p) and int(p.get("freezeUntil", 0)) <= tick and on_shift and at_assigned_work
+		var effort_capacity := Needs.effort(p) if available and p.has("needs") else (4 if available else 0)
+		out.append({
+			"id": id,
+			"status": String(p.get("status", "unknown")),
+			"available": available,
+			"location": location,
+			"role": role,
+			"capabilities": capabilities,
+			"effort_capacity": effort_capacity,
+		})
+	return Snapshot.frozen(out)
+
+
 ## Checks the actor of a command: who they are and whether they can act now.
 static func validate(civ: Dictionary, cmd: Dictionary, tick: int) -> Dictionary:
 	var a: Dictionary = cmd.get("args", {})
