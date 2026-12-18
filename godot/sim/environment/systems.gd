@@ -250,7 +250,8 @@ static func apply_work_result(env: Dictionary, result: Dictionary, f: Dictionary
 		e.condition = clampi(int(physical.condition_set), 0, FULL)
 	else:
 		e.condition = clampi(before + delta, 0, FULL)
-	e.maintainedAt = f.tick
+	if result.get("outcome", "") != "blocked":
+		e.maintainedAt = f.tick
 	if physical.get("spare_used", false):
 		_set_state(e, f, "repaired", [e.event] if e.event != null else [], {"spareUsed": true})
 	var result_causes: Array = result.get("causes", []).duplicate()
