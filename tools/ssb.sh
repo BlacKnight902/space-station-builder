@@ -74,7 +74,8 @@ doctor() {
   local version
   version="$("$GODOT" --version 2>&1 | head -n 1)"
   [[ "$version" == *"$EXPECTED"* ]] || die "Expected Godot $EXPECTED; found $version"
-  for tool in git node python3; do command -v "$tool" >/dev/null || die "Missing required command: $tool"; done
+  for tool in git node; do command -v "$tool" >/dev/null || die "Missing required command: $tool"; done
+  if ! command -v python3 >/dev/null 2>&1 && ! command -v python >/dev/null 2>&1; then die "Missing required command: Python 3"; fi
   command -v sha256sum >/dev/null || command -v shasum >/dev/null || die "Need sha256sum or shasum"
   [[ -x "$TOOLS/test.sh" ]] || die "tools/test.sh missing or not executable"
   [[ -f "$ROOT/PRESERVED.sha256" ]] || die "PRESERVED.sha256 missing"
