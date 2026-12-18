@@ -6,10 +6,23 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GODOT="${GODOT:-$HOME/Applications/godot/Godot_v4.7.2-stable_linux.x86_64}"
 
+timeout_bin() {
+  if command -v timeout >/dev/null 2>&1 && timeout --version 2>&1 | grep -qi "GNU coreutils"; then
+    printf "%s" "timeout"
+    return 0
+  fi
+  if command -v gtimeout >/dev/null 2>&1 && gtimeout --version 2>&1 | grep -qi "GNU coreutils"; then
+    printf "%s" "gtimeout"
+    return 0
+  fi
+  return 1
+}
+
 run_timeout() {
   local seconds="$1"; shift
-  if command -v timeout >/dev/null 2>&1; then
-    timeout "$seconds" "$@"
+  local timer
+  if timer="$(timeout_bin)"; then
+    "$timer" "$seconds" "$@"
   else
     echo "WARNING: timeout utility unavailable; running without a watchdog." >&2
     "$@"
