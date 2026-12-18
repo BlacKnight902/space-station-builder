@@ -41,7 +41,7 @@ jobs:
       - name: Compile every script
         run: timeout 120 "$GODOT" --headless --path godot -s tests/compile_all.gd
       - name: Scientific model suites
-        run: timeout 120 "$GODOT" --headless --path godot -s tests/run_tests.gd -- --suite=orbital_illumination,solar_power,electrical_power,thermal_network
+        run: timeout 120 "$GODOT" --headless --path godot -s tests/run_tests.gd -- --suite=orbital_illumination,solar_power,electrical_power,thermal_network,atmosphere_model,water_model,waste_model
       - name: All suites
         run: timeout 1500 "$GODOT" --headless --path godot -s tests/run_tests.gd
       - uses: actions/upload-artifact@v7
