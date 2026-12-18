@@ -43,7 +43,7 @@ func run(t) -> void:
 	if not proposals.is_empty():
 		var result: Dictionary = proposals[0]
 		t.eq(result.id, "R:T-0001:A-0001:11", "result identity is deterministic")
-		t.eq(result.outcome, "completed", "proposal reports task completion at required progress")
+		t.eq(result.outcome, "partial", "reaching the physical target awaits a separate verification result")
 		t.eq(result.effort, 4, "effort is bounded by worker capacity and assignment limit")
 		t.eq(result.progress_delta, 4, "progress delta equals accepted effort")
 		t.eq(result.physical.equipment_id, "recycler", "proposal identifies the physical target")
@@ -53,6 +53,18 @@ func run(t) -> void:
 	if not proposals.is_empty():
 		t.check(proposals[0].is_read_only() and proposals[0].physical.is_read_only(), "result and physical payload are deeply immutable")
 	t.eq(int(physical.systems.equipment.recycler.condition), 300, "executor does not mutate physical state")
+
+	t.begin("separate verification proposal")
+	var verify_task := _task(0)
+	verify_task.state = "partial"
+	var verify_physical := _physical("ok")
+	verify_physical.systems.equipment.recycler.condition = 301
+	var verified: Array = Executor.execute(verify_physical, [verify_task], [worker], [assignment], 12)
+	t.eq(verified.size(), 1, "reached target produces a verification proposal")
+	if not verified.is_empty():
+		t.eq(verified[0].outcome, "completed", "verification closes the task")
+		t.check(verified[0].physical.verified, "verification is explicitly recorded")
+		t.eq(verified[0].effort, 0, "verification does not consume maintenance effort")
 
 	t.begin("assignment and capability guards")
 	var unavailable := worker.duplicate(true)
