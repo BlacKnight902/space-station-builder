@@ -132,6 +132,13 @@ static func commit_results(env: Dictionary, civ: Dictionary, proposals: Array, f
 			task.state = "completed"
 			task.assignment_id = null
 			Civilization.update_assignment(civ, String(assignment.id), int(task.revision), "completed")
+		elif result.outcome == "blocked":
+			task.state = "blocked"
+			task.assignment_id = null
+			Civilization.update_assignment(civ, String(assignment.id), int(task.revision), "blocked")
+		elif result.outcome == "partial":
+			task.state = "partial"
+			Civilization.update_assignment(civ, String(assignment.id), int(task.revision), "in_progress")
 		else:
 			task.state = "in_progress"
 			Civilization.update_assignment(civ, String(assignment.id), int(task.revision), "in_progress")
