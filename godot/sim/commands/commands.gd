@@ -89,6 +89,33 @@ static func execute(w: Dictionary, c: Dictionary) -> Dictionary:
 			return _reject(w, c, "player-only", [c.issuer])
 		var r := Civilization.order_overtime(civ, f, a) if c.type == "overtime" else Civilization.order_ration(civ, f, a)
 		return r if r.ok else _reject(w, c, r.reason, [])
+	if c.type == "work-assign":
+		if not w.environment.get("systems", {}).has("work"):
+			return _reject(w, c, "work-system-disabled", [])
+		if c.issuer != "player":
+			return _reject(w, c, "player-only", [c.issuer])
+		if not w.environment.has("systems") or not w.environment.systems.has("work"):
+			return _reject(w, c, "work-system-disabled", [])
+		var offer_id := String(a.get("offer_id", ""))
+		var offer = civ.get("workOffers", {}).get(offer_id, null)
+		if offer == null:
+			return _reject(w, c, "unknown-work-offer", [])
+		var task = w.environment.systems.work.tasks.get(offer.get("task_id", ""), null)
+		if task == null:
+			return _reject(w, c, "unknown-work-task", [])
+		if not Civilization.can_assign_work(task):
+			return _reject(w, c, "task-not-assignable", [])
+		var worker_views := Civilization.worker_snapshots(civ, f.tick)
+		var assigned := Civilization.assign_work(civ, offer_id, task, worker_views, f.tick, f)
+		if not assigned.ok:
+			return _reject(w, c, assigned.reason, [String(offer.get("worker_id", ""))])
+		var assignment: Dictionary = assigned.assignment
+		task.state = "assigned"
+		task.assignment_id = assignment.id
+		var assignment_event_id = EventLog.emit(f, {"type": "work.assignment.created", "place": task.get("location", null), "subjects": [assignment.worker_id], "causes": task.get("causes", []).duplicate(), "truth": {"task": task.id, "assignment": assignment.id, "authorizedBy": assignment.authorized_by}})
+		if not task.causes.has(String(assignment_event_id)):
+			task.causes.append(String(assignment_event_id))
+		return {"ok": true, "assignment_id": assignment.id}
 	var cv := Civilization.validate(civ, c, f.tick)
 	if not cv.ok:
 		var subj := []
