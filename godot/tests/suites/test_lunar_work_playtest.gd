@@ -30,7 +30,7 @@ func run(t) -> void:
 			engineer_id = String(id)
 			person.location = "work-eng"
 			person.activity = {"kind": "work", "place": "work-eng", "since": 0}
-			person.decideAt = 1000
+			person.decideAt = 0
 			person.nextMove = 0
 	t.check(not engineer_id.is_empty(), "founding crew includes an engineer")
 	if engineer_id.is_empty():
