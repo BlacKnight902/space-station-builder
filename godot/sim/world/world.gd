@@ -86,7 +86,7 @@ static func tick(w: Dictionary) -> Array:
 	Env.step(w.environment, Snapshot.frozen(occ), f)
 	var cond: Dictionary = Snapshot.frozen(Env.conditions(w.environment))
 	if work_enabled:
-		var proposals := WorkExecutor.execute(cond, task_snapshot, worker_snapshot, assignment_snapshot, t)
+		var proposals: Array = WorkExecutor.execute(cond, task_snapshot, worker_snapshot, assignment_snapshot, t)
 		WorkCoordinator.commit_results(w.environment, civ, proposals, f)
 	Civilization.step(civ, cond, f)
 	Decisions.decide(civ, cond, f, Population.sorted_ids(civ))
