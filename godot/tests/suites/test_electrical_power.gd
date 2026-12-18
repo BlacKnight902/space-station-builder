@@ -77,7 +77,7 @@ func run(t) -> void:
 	t.begin("energy accounting and invalid inputs")
 	var balanced := Power.step(1000, charge_load, _battery(100000, 1000000, 900, 900), 60)
 	var left := 1000 * 60 + 100000
-	var right := balanced.total_delivered_mw * 60 + balanced.distribution_loss_mw * 60 + balanced.curtailed_mw * 60 + balanced.battery.energy_mj + balanced.battery_charge_loss_mj + balanced.battery_discharge_loss_mj
+	var right: int = int(balanced.total_delivered_mw) * 60 + int(balanced.distribution_loss_mw) * 60 + int(balanced.curtailed_mw) * 60 + int(balanced.battery.energy_mj) + int(balanced.battery_charge_loss_mj) + int(balanced.battery_discharge_loss_mj)
 	t.eq(left, right, "generation plus opening storage equals loads, losses, curtailment and closing storage")
 	t.check(not Power.step(-1, {}, _battery(), 60).ok, "negative generation rejected")
 	t.check(not Power.step(1, {}, _battery(), 0).ok, "zero-duration step rejected")
