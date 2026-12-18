@@ -112,15 +112,18 @@ func _run() -> void:
 
 
 func _sample_room(room: Node3D, figure_count: int, warmup_frames: int, sample_frames: int, synthetic: bool) -> Dictionary:
-	_clear_figures(room)
 	if synthetic:
+		_clear_figures(room)
 		_add_figures(room, figure_count)
 	else:
 		# The founding lunar scenario starts its eight named crew in the home room.
 		# Keep the actual simulation figures for the 8-person acceptance run.
 		pass
 	await process_frame
-	return await _sample_frames(warmup_frames, sample_frames)
+	var sample: Dictionary = await _sample_frames(warmup_frames, sample_frames)
+	sample["rendered_figures"] = room.figures.size()
+	sample["synthetic_figures"] = synthetic
+	return sample
 
 
 func _clear_figures(room: Node3D) -> void:
