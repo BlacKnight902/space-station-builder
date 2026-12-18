@@ -11,6 +11,7 @@ const Physiology = preload("res://sim/individual/physiology.gd")
 const Needs = preload("res://sim/individual/needs.gd")
 const Rota = preload("res://sim/civilization/rota.gd")
 const Foundation = preload("res://sim/foundation/foundation.gd")
+const Snapshot = preload("res://sim/contracts/snapshot.gd")
 
 
 ## founding: see data/founding_breach_slice.json
