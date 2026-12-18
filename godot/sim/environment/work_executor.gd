@@ -86,6 +86,23 @@ static func execute(physical: Dictionary, tasks: Array, workers: Array, assignme
 			continue
 		var target_condition := int(target.get("target_condition", 1000))
 		var progress := int(task.get("progress", 0))
+		var required_tool := String(target.get("required_tool", ""))
+		if not required_tool.is_empty() and int(physical.get("systems", {}).get("stocks", {}).get(required_tool, 0)) <= 0:
+			var tool_block_id := "R:%s:%s:%d" % [task_id, String(assignment.id), tick]
+			proposals.append({
+				"id": tool_block_id,
+				"assignment_id": String(assignment.id),
+				"task_id": task_id,
+				"worker_id": worker_id,
+				"tick": tick,
+				"outcome": "blocked",
+				"effort": 0,
+				"progress_delta": 0,
+				"physical": {"kind": "equipment-maintenance", "equipment_id": equipment_id, "condition_delta": 0, "progress_remainder": progress, "block_reason": "missing-tool:" + required_tool},
+				"causes": task.get("causes", []).duplicate(),
+			})
+			proposed_tasks[task_id] = true
+			continue
 		if String(equipment.get("state", "")) == "failed":
 			var spares := int(physical.get("systems", {}).get("stocks", {}).get("spares", 0))
 			var recovery_id := "R:%s:%s:%d" % [task_id, String(assignment.id), tick]
