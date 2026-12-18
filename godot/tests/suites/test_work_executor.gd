@@ -11,7 +11,7 @@ static func _physical(state: String = "degraded") -> Dictionary:
 	return {"systems": {"equipment": {"recycler": {"id": "recycler", "place": "C1", "condition": 300, "state": state}}}}
 
 
-static func _task(progress: int = 14, required: int = 18) -> Dictionary:
+static func _task(progress: int = 14) -> Dictionary:
 	return {
 		"id": "T-0001",
 		"revision": 1,
