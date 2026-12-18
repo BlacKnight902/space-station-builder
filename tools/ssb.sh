@@ -15,10 +15,23 @@ CMD="${1:-help}"
 log() { printf '[%s] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 die() { log "ERROR: $*"; exit 1; }
 
+timeout_bin() {
+  if command -v timeout >/dev/null 2>&1 && timeout --version 2>&1 | grep -qi "GNU coreutils"; then
+    printf "%s" "timeout"
+    return 0
+  fi
+  if command -v gtimeout >/dev/null 2>&1 && gtimeout --version 2>&1 | grep -qi "GNU coreutils"; then
+    printf "%s" "gtimeout"
+    return 0
+  fi
+  return 1
+}
+
 run_timeout() {
   local seconds="$1"; shift
-  if command -v timeout >/dev/null 2>&1; then
-    timeout "$seconds" "$@"
+  local timer
+  if timer="$(timeout_bin)"; then
+    "$timer" "$seconds" "$@"
   else
     log "WARNING: timeout utility unavailable; running without a watchdog."
     "$@"
@@ -79,7 +92,7 @@ doctor() {
   command -v sha256sum >/dev/null || command -v shasum >/dev/null || die "Need sha256sum or shasum"
   [[ -x "$TOOLS/test.sh" ]] || die "tools/test.sh missing or not executable"
   [[ -f "$ROOT/PRESERVED.sha256" ]] || die "PRESERVED.sha256 missing"
-  if ! command -v timeout >/dev/null 2>&1; then log "No timeout utility found; bounded commands will run without a watchdog."; fi
+  if ! timeout_bin >/dev/null 2>&1; then log "No GNU timeout/gtimeout found; bounded commands will run without a watchdog."; fi
   log "Environment OK: Godot $version"
 }
 
