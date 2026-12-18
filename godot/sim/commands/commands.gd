@@ -9,6 +9,7 @@ const Profiles = preload("res://sim/environment/profiles.gd")
 const Systems = preload("res://sim/environment/systems.gd")
 const Civilization = preload("res://sim/civilization/civilization.gd")
 const Population = preload("res://sim/civilization/population.gd")
+const Work = preload("res://sim/contracts/work.gd")
 
 const ENV_CMDS := ["door", "move", "carry", "repair"]
 
@@ -89,6 +90,34 @@ static func execute(w: Dictionary, c: Dictionary) -> Dictionary:
 			return _reject(w, c, "player-only", [c.issuer])
 		var r := Civilization.order_overtime(civ, f, a) if c.type == "overtime" else Civilization.order_ration(civ, f, a)
 		return r if r.ok else _reject(w, c, r.reason, [])
+	if c.type == "work-assign":
+		if c.issuer != "player":
+			return _reject(w, c, "player-only", [c.issuer])
+		if not w.environment.has("systems") or not w.environment.systems.has("work"):
+			return _reject(w, c, "work-system-disabled", [])
+		var offer_id := String(a.get("offer_id", ""))
+		var offer = civ.get("workOffers", {}).get(offer_id, null)
+		if offer == null:
+			return _reject(w, c, "unknown-work-offer", [])
+		var task = w.environment.systems.work.tasks.get(offer.get("task_id", ""), null)
+		if task == null:
+			return _reject(w, c, "unknown-work-task", [])
+		var can_assign := false
+		if task.get("state", "") == "open":
+			can_assign = Work.can_transition("open", "offered") and Work.can_transition("offered", "assigned")
+		else:
+			can_assign = Work.can_transition(String(task.get("state", "")), "assigned")
+		if not can_assign:
+			return _reject(w, c, "task-not-assignable", [])
+		var worker_views := Civilization.worker_snapshots(civ, f.tick)
+		var assigned := Civilization.assign_work(civ, offer_id, task, worker_views, f.tick, f)
+		if not assigned.ok:
+			return _reject(w, c, assigned.reason, [String(offer.get("worker_id", ""))])
+		var assignment: Dictionary = assigned.assignment
+		task.state = "assigned"
+		task.assignment_id = assignment.id
+		EventLog.emit(f, {"type": "work.assignment.created", "place": task.get("location", null), "subjects": [assignment.worker_id], "causes": task.get("causes", []).duplicate(), "truth": {"task": task.id, "assignment": assignment.id, "authorizedBy": assignment.authorized_by}})
+		return {"ok": true, "assignment_id": assignment.id}
 	var cv := Civilization.validate(civ, c, f.tick)
 	if not cv.ok:
 		var subj := []
