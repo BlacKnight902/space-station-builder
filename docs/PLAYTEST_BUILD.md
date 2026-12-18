@@ -45,7 +45,7 @@ mkdir -p build/linux build/windows
 "$GODOT" --headless --path godot --export-release "Windows Desktop" "$PWD/build/windows/SpaceStationBuilder.exe"
 ```
 
-The canonical CI workflow is `.github/workflows/playtest-build.yml`. It downloads and verifies official Godot artifacts, then caches only the required platform release templates. It does not publish a GitHub Release.
+The canonical CI workflow is `.github/workflows/ci.yml`; the export job is gated to this playtest-candidate pull request. It downloads and verifies official Godot artifacts, then caches only the required platform release templates. It does not publish a GitHub Release.
 
 ## Build acceptance gates
 
