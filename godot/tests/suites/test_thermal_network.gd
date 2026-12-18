@@ -40,12 +40,19 @@ func run(t) -> void:
 	radiator.radiator_view_factor_permille = 1000
 	radiator.sink_temperature_mk = 3000
 	var radiation := Thermal.radiation_power_mw(radiator, 300000)
-	t.check(radiation > 400000 and radiation < 420000, "one square metre at 300 K radiates approximately 413 W at emissivity 0.9", str(radiation))
+	t.check(radiation > 413000 and radiation < 414000, "one square metre at 300 K radiates approximately 413 W at emissivity 0.9", str(radiation))
 	var hot := Thermal.radiation_power_mw(radiator, 400000)
 	t.check(hot > radiation, "radiative rejection rises with absolute temperature")
 	var shaded := radiator.duplicate(true)
 	shaded.radiator_view_factor_permille = 0
 	t.eq(Thermal.radiation_power_mw(shaded, 300000), 0, "zero space view factor blocks radiator rejection")
+
+
+	var radiating_node := radiator.duplicate(true)
+	var before_energy := int(radiating_node.thermal_energy_mj)
+	var radiating_step := Thermal.step({"radiator": radiating_node}, {}, 60)
+	t.check(radiating_step.ok, "radiative node advances within explicit stability bound")
+	t.eq(radiating_step.nodes.radiator.thermal_energy_mj, before_energy - radiation * 60, "radiated heat leaves the thermal energy ledger")
 
 	t.begin("conduction conserves internal energy")
 	var cold := _node(200000)
