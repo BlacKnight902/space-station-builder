@@ -11,7 +11,7 @@ func run(t) -> void:
 	t.begin("water and contaminant transfer")
 	var tanks := {
 		"source": {"water_mg": 1000000, "capacity_mg": 2000000, "contaminants_mg": {"salt": 1000, "organic": 500}},
-		"target": {"water_mg": 0, "capacity_mg": 1000000, "contaminants_mg": {}},
+		"target": {"water_mg": 0, "capacity_mg": 500000, "contaminants_mg": {}},
 	}
 	var moved := Water.transfer(tanks, "source", "target", 400000, {"salt": 300, "organic": 200})
 	t.check(moved.ok, "valid quality-bearing transfer accepted")
@@ -29,7 +29,7 @@ func run(t) -> void:
 	t.eq(treated.product.water_mg, 900000, "configured recovery fraction applied")
 
 	t.begin("capacity and invalid treatment rejected")
-	t.check(not Water.transfer(tanks, "source", "target", 900000, {}).ok, "tank capacity overflow rejected")
+	t.check(not Water.transfer(tanks, "source", "target", 600000, {}).ok, "tank capacity overflow rejected")
 	t.check(not Water.transfer(tanks, "source", "target", 1000001, {}).ok, "transfer beyond source inventory rejected")
 	t.check(not Water.treat(lot, 1001, {}).ok, "recovery above 100 percent rejected")
 	t.check(not Water.treat(lot, 900, {"salt": 1001}).ok, "contaminant removal above 100 percent rejected")
