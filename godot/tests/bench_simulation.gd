@@ -47,7 +47,7 @@ func _run() -> void:
 	}
 
 	for population_size in populations:
-		var seed_text := "%s-%d" % [seed_prefix, population_size]
+		var seed_text := seed_prefix
 		var world := World.create(seed_text, Scenarios.founding("res://data/founding_lunar_station.json"))
 		_add_synthetic_people(world, population_size)
 		var initial_people := world.civilization.persons.size()
