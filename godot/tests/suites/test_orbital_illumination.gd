@@ -75,12 +75,15 @@ func run(t) -> void:
 	_near(t, Orbit.sunlight_fraction(lit_position, Vector3(AU, 0.0, 0.0), EARTH_RADIUS), 1.0, 1.0e-12, "body behind spacecraft cannot occult Sun")
 
 	t.begin("explicit invalid input handling")
-	t.check(not Orbit.propagate({"mu_m3_s2": -1.0, "semi_major_axis_m": 1.0, "eccentricity": 0.0}, 0.0).ok, "negative gravitational parameter rejected")
-	t.check(not Orbit.propagate({"mu_m3_s2": EARTH_MU, "semi_major_axis_m": 1.0, "eccentricity": 1.0}, 0.0).ok, "parabolic boundary rejected by elliptic solver")
+	var bad_mu := _orbit()
+	bad_mu["mu_m3_s2"] = -1.0
+	t.check(not Orbit.propagate(bad_mu, 0.0).ok, "negative gravitational parameter rejected")
+	t.check(not Orbit.propagate(_orbit(1.0), 0.0).ok, "parabolic boundary rejected by elliptic solver")
 	t.check(not Orbit.propagate({"mu_m3_s2": EARTH_MU, "semi_major_axis_m": 1.0, "eccentricity": 0.0}, 0.0).ok, "missing orbital elements rejected")
 	t.check(not Orbit.array_power_w(100.0, 1.0, 1.2, Vector3.RIGHT, Vector3.RIGHT).ok, "efficiency above one rejected")
 	t.check(not Orbit.array_power_w(100.0, 1.0, 0.2, Vector3.ZERO, Vector3.RIGHT).ok, "zero panel normal rejected")
 	var evaluation := Orbit.evaluate(orbit, 0.0, Vector3(AU, 0.0, 0.0), EARTH_RADIUS, 10.0, 0.3, Vector3.RIGHT)
 	t.check(evaluation.ok, "integrated orbit/eclipse/array evaluation succeeds")
 	t.check(evaluation.has("sunlight_fraction") and evaluation.has("array"), "integrated result exposes physical outputs")
+	t.check(not Orbit.evaluate(orbit, 0.0, Vector3(AU, 0.0, 0.0), 0.0, 10.0, 0.3, Vector3.RIGHT).ok, "non-positive central-body radius rejected")
 	completed = true
