@@ -13,6 +13,10 @@ var completed := false
 
 func run(t) -> void:
 	var founding := Scenarios.founding("res://data/founding_station.json")
+	founding.station["workSystem"] = {"migratedEquipment": ["recycler"], "triggerCondition": 800, "repairMargin": 1}
+	for equipment_spec in founding.station.equipment:
+		if equipment_spec.id == "recycler":
+			equipment_spec.placeKind = "work-eng"
 	var world := World.create("work-maintenance-slice", founding)
 	t.begin("work system is installed and migration is explicit")
 	t.check(WorkCoordinator.enabled(world.environment), "founding station enables task maintenance")
