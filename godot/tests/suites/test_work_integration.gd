@@ -16,6 +16,7 @@ func _spare_recovery(t) -> void:
 	t.begin("failed equipment blocks without spares and reopens when stock returns")
 	var founding := Scenarios.founding("res://data/founding_station.json")
 	founding.station["workSystem"] = {"migratedEquipment": ["recycler"], "triggerCondition": 800, "repairMargin": 50}
+	founding.station.stocks.maintenance_kits = 1
 	founding.station.resupply.everyDays = 0
 	for equipment_spec in founding.station.equipment:
 		if equipment_spec.id == "recycler":
@@ -59,6 +60,7 @@ func _spare_recovery(t) -> void:
 func run(t) -> void:
 	var founding := Scenarios.founding("res://data/founding_station.json")
 	founding.station["workSystem"] = {"migratedEquipment": ["recycler"], "triggerCondition": 800, "repairMargin": 1}
+	founding.station.stocks.maintenance_kits = 1
 	for equipment_spec in founding.station.equipment:
 		if equipment_spec.id == "recycler":
 			equipment_spec.placeKind = "work-eng"
