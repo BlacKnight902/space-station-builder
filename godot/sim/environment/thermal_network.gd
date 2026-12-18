@@ -31,7 +31,7 @@ static func radiation_power_mw(node: Dictionary, temperature_mk: int) -> int:
 	var sink2 := sink10 * sink10
 	var delta_fourth := temp2 * temp2 - sink2 * sink2
 	var scaled_fourth := int(delta_fourth / RADIATION_SCALE)
-	var emissive_term := int((scaled_fourth * emissivity) / 1000)
+	var emissive_term := scaled_fourth * emissivity
 	var area_term := emissive_term * area
 	var power := int((area_term * 567) / RADIATION_DENOMINATOR)
 	return int((power * view_factor) / 1000)
@@ -81,7 +81,7 @@ static func step(nodes: Dictionary, edges: Dictionary, delta_seconds: int) -> Di
 		if area > 0 and emissivity > 0 and view_factor > 0 and temperature > 1000:
 			conductance = maxi(0, radiation - radiation_power_mw(node, temperature - 1000))
 		total_conductance[id] = conductance
-	for edge_id in edges.keys():
+	for edge_id in edge_ids:
 		var edge: Dictionary = edges[edge_id]
 		var a = edge.get("a")
 		var b = edge.get("b")
@@ -103,6 +103,8 @@ static func step(nodes: Dictionary, edges: Dictionary, delta_seconds: int) -> Di
 		net_power[a] = int(net_power[a]) + flow_mw
 		net_power[b] = int(net_power[b]) - flow_mw
 	for id in ids:
+		if abs(int(net_power[id])) > MAX_POWER_MW:
+			return _failure("net-thermal-power-out-of-range:" + str(id))
 		var node: Dictionary = states[id]
 		var capacity := int(node.capacity_mj_per_k)
 		if delta_seconds * int(total_conductance[id]) * 2 > capacity:
