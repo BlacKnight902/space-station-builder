@@ -229,6 +229,17 @@ static func apply_work_result(env: Dictionary, result: Dictionary, f: Dictionary
 	var before := int(e.condition)
 	var delta := int(physical.get("condition_delta", 0))
 	var spares_delta := int(physical.get("spares_delta", 0))
+	var progress_remainder := int(physical.get("progress_remainder", 0))
+	if delta < 0 or delta > FULL or spares_delta not in [-1, 0] or progress_remainder < 0 or progress_remainder >= 16:
+		return null
+	if physical.has("condition_set") and physical.get("condition_set") != null and (int(physical.condition_set) < 0 or int(physical.condition_set) > FULL):
+		return null
+	if result.get("outcome", "") == "blocked" and String(physical.get("block_reason", "")).is_empty():
+		return null
+	if physical.get("spare_used", false) and (result.get("outcome", "") != "partial" or spares_delta != -1 or int(physical.get("condition_set", -1)) != 100):
+		return null
+	if physical.get("verified", false) and (result.get("outcome", "") != "completed" or delta != 0 or int(result.get("effort", 0)) != 0):
+		return null
 	if spares_delta < 0 and int(env.systems.stocks.get("spares", 0)) < -spares_delta:
 		return null
 	if spares_delta != 0:
