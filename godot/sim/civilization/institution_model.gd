@@ -19,7 +19,7 @@ static func task_capacity(limits: Dictionary) -> Dictionary:
 
 
 static func population_balance(population: int, births: int, deaths: int, arrivals: int, departures: int) -> Dictionary:
-	if population < 0 or population > MAX_COUNT or births < 0 or deaths < 0 or arrivals < 0 or departures < 0:
+	if population < 0 or population > MAX_COUNT or births < 0 or births > MAX_COUNT or deaths < 0 or deaths > MAX_COUNT or arrivals < 0 or arrivals > MAX_COUNT or departures < 0 or departures > MAX_COUNT:
 		return {"ok": false, "reason": "invalid-population-flow"}
 	var next_population: int = population + births - deaths + arrivals - departures
 	if next_population < 0 or next_population > MAX_COUNT:
