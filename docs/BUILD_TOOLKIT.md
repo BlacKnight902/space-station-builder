@@ -45,7 +45,7 @@ For an export, first configure a preset in godot/export_presets.cfg. Then set SS
 
 The benchmark command is deliberately not part of full. AC14 rendering measurements must run on the target N100 machine at 1280x720 with the Mobile renderer. AC15 simulation scaling measurements are recorded separately from GPU rendering. Neither can be replaced by a headless CI run or a different computer.
 
-The benchmark runner creates a unique directory under artifacts/bench/ for each run. It preserves manifest metadata, environment capture, raw simulation/render JSON and a per-run PERFORMANCE.md report. It does not overwrite the canonical docs/reports/PERFORMANCE.md by default. To intentionally write a single run to the canonical report, set:
+The benchmark runner creates a unique directory under artifacts/bench/ for each run. It preserves manifest metadata, environment capture, raw simulation/render JSON and a per-run PERFORMANCE.md report. It does not overwrite the canonical docs/reports/PERFORMANCE.md by default. Run each target machine with the default output and preserve both run directories. The BENCH_REPORT override writes one selected run to the target path and overwrites an existing report; do not use the same canonical path for both machines or the second run will replace the first. Consolidate the N100 and Windows run evidence only after both raw run directories have been collected. To intentionally write one selected run to the canonical report, set:
 
     BENCH_REPORT=docs/reports/PERFORMANCE.md tools/ssb.sh benchmark
 
