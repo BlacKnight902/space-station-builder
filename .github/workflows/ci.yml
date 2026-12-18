@@ -120,7 +120,9 @@ jobs:
           cp "$OUT/BUILD_MANIFEST.txt" "$OUT/linux/BUILD_MANIFEST.txt"
           cp "$OUT/BUILD_MANIFEST.txt" "$OUT/windows/BUILD_MANIFEST.txt"
           (cd "$OUT/linux" && sha256sum SpaceStationBuilder.x86_64 SpaceStationBuilder.pck README.txt OWNER_WALKTHROUGH.md BUILD_MANIFEST.txt > SHA256SUMS.txt)
-          (cd "$OUT/windows" && sha256sum SpaceStationBuilder.exe SpaceStationBuilder.pck README.txt BUILD_MANIFEST.txt > SHA256SUMS.txt)
+          (cd "$OUT/windows" && sha256sum SpaceStationBuilder.exe SpaceStationBuilder.pck README.txt OWNER_WALKTHROUGH.md BUILD_MANIFEST.txt > SHA256SUMS.txt)
+          (cd "$OUT/linux" && sha256sum -c SHA256SUMS.txt)
+          (cd "$OUT/windows" && sha256sum -c SHA256SUMS.txt)
       - name: Smoke-test exported Linux executable
         run: |
           set -euo pipefail
@@ -137,6 +139,8 @@ jobs:
           OUT="$GITHUB_WORKSPACE/build/playtest"
           (cd "$OUT/linux" && zip -q -r "$OUT/SSB-0.4.0-playtest-pre1-linux-x86_64.zip" .)
           (cd "$OUT/windows" && zip -q -r "$OUT/SSB-0.4.0-playtest-pre1-windows-x86_64.zip" .)
+          unzip -t "$OUT/SSB-0.4.0-playtest-pre1-linux-x86_64.zip"
+          unzip -t "$OUT/SSB-0.4.0-playtest-pre1-windows-x86_64.zip"
           ls -lh "$OUT"/*.zip
       - uses: actions/upload-artifact@v7
         with:
