@@ -1,0 +1,80 @@
+## Analytical and geometric tests for SCI-ORB-001.
+extends RefCounted
+
+const Orbit = preload("res://sim/environment/orbital_illumination.gd")
+const EARTH_MU := 3.986004418e14
+const EARTH_RADIUS := 6378137.0
+const AU := 149597870700.0
+
+var fast := false
+var completed := false
+
+
+func _orbit(eccentricity: float = 0.0) -> Dictionary:
+	return {
+		"mu_m3_s2": EARTH_MU,
+		"semi_major_axis_m": EARTH_RADIUS + 400000.0,
+		"eccentricity": eccentricity,
+		"inclination_rad": 0.0,
+		"raan_rad": 0.0,
+		"argument_of_periapsis_rad": 0.0,
+		"mean_anomaly_epoch_rad": 0.0,
+		"epoch_seconds": 0.0,
+	}
+
+
+func _near(t, got: float, want: float, tolerance: float, label: String) -> void:
+	t.check(absf(got - want) <= tolerance, label, "got %.12f want %.12f tolerance %.3g" % [got, want, tolerance])
+
+
+func run(t) -> void:
+	var orbit := _orbit()
+	var state := Orbit.propagate(orbit, 0.0)
+	t.begin("circular orbit propagation")
+	t.check(state.ok, "valid circular orbit propagates")
+	_near(t, state.position_m.x, orbit.semi_major_axis_m, 0.01, "epoch position x")
+	_near(t, state.position_m.y, 0.0, 0.01, "epoch position y")
+	_near(t, state.position_m.z, 0.0, 0.01, "epoch position z")
+	var quarter := Orbit.propagate(orbit, state.period_seconds / 4.0)
+	_near(t, quarter.position_m.x, 0.0, 0.02, "quarter-period x")
+	_near(t, quarter.position_m.y, orbit.semi_major_axis_m, 0.02, "quarter-period y")
+	var full := Orbit.propagate(orbit, state.period_seconds)
+	_near(t, full.position_m.distance_to(state.position_m), 0.0, 0.02, "one-period return")
+	_near(t, state.period_seconds, TAU * sqrt(pow(orbit.semi_major_axis_m, 3.0) / EARTH_MU), 1.0e-8, "Kepler period")
+
+	t.begin("elliptical orbit")
+	var ellipse := Orbit.propagate(_orbit(0.2), 0.0)
+	_near(t, ellipse.position_m.length(), orbit.semi_major_axis_m * 0.8, 0.02, "periapsis radius")
+	var ellipse_half := Orbit.propagate(_orbit(0.2), ellipse.period_seconds / 2.0)
+	_near(t, ellipse_half.position_m.length(), orbit.semi_major_axis_m * 1.2, 0.05, "apoapsis radius")
+
+	t.begin("solar inverse-square law and array incidence")
+	_near(t, Orbit.solar_irradiance_w_m2(AU), 1361.6, 1.0e-9, "reference irradiance at one AU")
+	_near(t, Orbit.solar_irradiance_w_m2(2.0 * AU), 340.4, 1.0e-9, "quarter irradiance at two AU")
+	var face := Orbit.array_power_w(1361.6, 10.0, 0.3, Vector3.RIGHT, Vector3.RIGHT)
+	_near(t, face.electrical_power_w, 4084.8, 1.0e-9, "sun-facing ideal array output")
+	var back := Orbit.array_power_w(1361.6, 10.0, 0.3, Vector3.LEFT, Vector3.RIGHT)
+	_near(t, back.electrical_power_w, 0.0, 1.0e-9, "back-facing array output")
+
+	t.begin("finite solar-disc occultation")
+	var sun := Vector3(AU, 0.0, 0.0)
+	var lit_position := Vector3(7000000.0, 0.0, 0.0)
+	_near(t, Orbit.sunlight_fraction(lit_position, sun, EARTH_RADIUS), 1.0, 1.0e-12, "sunlit-side full disc")
+	var shadow_position := Vector3(-7000000.0, 0.0, 0.0)
+	_near(t, Orbit.sunlight_fraction(shadow_position, sun, EARTH_RADIUS), 0.0, 1.0e-12, "central-body total eclipse")
+	var partial_position := Vector3(0.0, 0.0, -100000.0)
+	var partial_sun := Vector3(0.0, 0.0, AU)
+	var partial := Orbit.sunlight_fraction(partial_position, partial_sun, 100.0)
+	var expected_partial := 1.0 - pow(asin(100.0 / 100000.0) / asin(Orbit.SOLAR_RADIUS_M / (AU - 100000.0)), 2.0)
+	_near(t, partial, expected_partial, 1.0e-8, "occultor inside solar disc leaves annular fraction")
+	_near(t, Orbit.sunlight_fraction(lit_position, Vector3(-AU, 0.0, 0.0), EARTH_RADIUS), 1.0, 1.0e-12, "body behind spacecraft cannot occult Sun")
+
+	t.begin("explicit invalid input handling")
+	t.check(not Orbit.propagate({"mu_m3_s2": -1.0, "semi_major_axis_m": 1.0, "eccentricity": 0.0}, 0.0).ok, "negative gravitational parameter rejected")
+	t.check(not Orbit.propagate({"mu_m3_s2": EARTH_MU, "semi_major_axis_m": 1.0, "eccentricity": 1.0}, 0.0).ok, "parabolic boundary rejected by elliptic solver")
+	t.check(not Orbit.array_power_w(100.0, 1.0, 1.2, Vector3.RIGHT, Vector3.RIGHT).ok, "efficiency above one rejected")
+	t.check(not Orbit.array_power_w(100.0, 1.0, 0.2, Vector3.ZERO, Vector3.RIGHT).ok, "zero panel normal rejected")
+	var evaluation := Orbit.evaluate(orbit, 0.0, Vector3(AU, 0.0, 0.0), EARTH_RADIUS, 10.0, 0.3, Vector3.RIGHT)
+	t.check(evaluation.ok, "integrated orbit/eclipse/array evaluation succeeds")
+	t.check(evaluation.has("sunlight_fraction") and evaluation.has("array"), "integrated result exposes physical outputs")
+	completed = true
