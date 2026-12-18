@@ -62,6 +62,17 @@ func run(t) -> void:
 	t.eq(back_facing.incidence_permille, 0, "back-facing array has no direct incidence")
 	t.eq(back_facing.array_power_w, 0, "back-facing array produces no direct power")
 
+
+	t.begin("reference frame and epoch provenance")
+	t.eq(full.frame_id, "EARTH_CENTERED_J2000", "result preserves the input frame identifier")
+	t.eq(full.epoch_tdb_seconds, 850000000, "result preserves the input TDB epoch")
+	var missing_frame := base.duplicate(true)
+	missing_frame.frame_id = ""
+	t.eq(Model.evaluate(missing_frame).reason, "missing-frame-id", "empty frame identifier is rejected")
+	var bad_epoch := base.duplicate(true)
+	bad_epoch.epoch_tdb_seconds = "J2000"
+	t.eq(Model.evaluate(bad_epoch).reason, "epoch-must-be-integer-tdb-seconds", "non-numeric epoch is rejected")
+
 	t.begin("input envelope and invalid states")
 	var inside := base.duplicate(true)
 	inside.station_position_m = [0, 0, 0]
@@ -72,6 +83,11 @@ func run(t) -> void:
 	var zero_direction := base.duplicate(true)
 	zero_direction.sun_direction_q = [0, 0, 0]
 	t.eq(Model.evaluate(zero_direction).reason, "zero-direction-vector", "zero solar direction is rejected")
+
+	var bad_position := base.duplicate(true)
+	bad_position.station_position_m = [100000001, 0, 0]
+	t.eq(Model.evaluate(bad_position).reason, "station-position-outside-envelope", "position beyond numerical envelope is rejected")
+
 	var bad_distance := base.duplicate(true)
 	bad_distance.sun_distance_m = 0
 	t.eq(Model.evaluate(bad_distance).reason, "sun-distance-outside-0.1-to-10-au-envelope", "invalid solar distance is rejected")
