@@ -54,7 +54,7 @@ def ac14(render: dict[str, Any] | None) -> tuple[str, list[tuple[str, str, str]]
     memory = render.get("memory", {})
     peak = memory.get("process_peak_rss_bytes", -1)
     if not isinstance(peak, (int, float)) or peak < 0:
-        peak = memory.get("static_bytes", -1)
+        peak = -1
     renderer = str(render.get("renderer", "unknown")).lower()
     resolution = render.get("resolution", [])
     checks = [
@@ -164,13 +164,14 @@ def generate(args: argparse.Namespace) -> str:
         required = {8, 100, 250, 500}
         actual = {int(row.get("initial_population", -1)) for row in results}
         hashes_ok = all(row.get("load_ok") and row.get("load_hash_matches") for row in results)
-        complete = required.issubset(actual) and hashes_ok
+        phases_ok = all(all(key in row.get("phase_ms_per_tick", {}) for key, _ in PHASES) for row in results)
+        complete = required.issubset(actual) and hashes_ok and phases_ok
         lines.append(f"**Status:** {'Recorded; save/load hash checks passed' if complete else 'Incomplete or save/load verification failed'}. Owner review remains pending.")
         phase_headers = " | ".join(label for _, label in PHASES)
         lines.extend([
             "",
             f"| Population | Average ms/tick | {phase_headers} | Save ms | Load ms | Save size | RSS | Peak RSS | Hash match |",
-            "|" + "---:|" * (3 + len(PHASES) + 6),
+            "|" + "---:|" * (2 + len(PHASES) + 6),
         ])
         for row in sorted(results, key=lambda item: int(item.get("initial_population", 0))):
             phases = row.get("phase_ms_per_tick", {})
