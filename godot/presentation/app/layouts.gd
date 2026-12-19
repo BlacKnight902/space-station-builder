@@ -64,15 +64,20 @@ static func _generic(station: Dictionary, place: String, i: int, n: int) -> Dict
 static func assign(room: Dictionary, place_layout: Dictionary, route: Dictionary) -> Dictionary:
 	var out := {}
 	var used := {}
+	var used_bunks := {}
 	var anchors: Dictionary = place_layout.get("anchors", {})
+	var bunks: Array = place_layout.get("bunks", [])
+	var occupants: Array = room.get("occupants", []).duplicate()
+	occupants.sort_custom(func(a, b): return str(a.id) < str(b.id))
 	var overflow := 0
 	var travellers := {}
-	for o in room.get("occupants", []):
+	for o in occupants:
 		var kind := "stand"
 		if o.has("activity"):
 			kind = "travel" if o.travelling else str(o.activity)
 		var toward = null
 		var pos = null
+		var bed_data := {}
 		if kind == "travel":
 			toward = route.get(PlaceRef.key(o.target), null)
 			var side: String = place_layout.get("hatches", {}).get(toward, "")
@@ -81,6 +86,19 @@ static func assign(room: Dictionary, place_layout: Dictionary, route: Dictionary
 				travellers[toward] = n + 1
 				pos = [-0.6 + 0.6 * (n % 3), (3.3 - 0.5 * (n / 3)) * (1.0 if side == "east" else -1.0)]
 			else:
+				kind = "stand"
+		if pos == null and kind == "sleep" and not bunks.is_empty():
+			for bunk in bunks:
+				var bunk_id := str(bunk.get("id", ""))
+				if not used_bunks.has(bunk_id):
+					used_bunks[bunk_id] = true
+					var bed_pos: Array = bunk.get("pos", [0.0, 0.0])
+					var bed_yaw := float(bunk.get("yaw", 0.0))
+					var foot_offset := Vector2(0.0, -0.86).rotated(bed_yaw)
+					pos = [float(bed_pos[0]) + foot_offset.x, float(bed_pos[1]) + foot_offset.y]
+					bed_data = {"bed_id": bunk_id, "bed_y": float(bunk.get("sleep_y", 0.69)), "bed_yaw": bed_yaw}
+					break
+			if pos == null:
 				kind = "stand"
 		if pos == null:
 			for a in anchors.get(kind, []) + anchors.get("stand", []):
@@ -93,6 +111,7 @@ static func assign(room: Dictionary, place_layout: Dictionary, route: Dictionary
 			pos = [-1.0 + 0.5 * (overflow % 5), -3.0 + 0.6 * (overflow / 5)]
 			overflow += 1
 		out[o.id] = {"pos": pos, "clip": CLIPS.get(kind, "idle"), "kind": kind, "toward": toward}
+		out[o.id].merge(bed_data, true)
 	return out
 
 
