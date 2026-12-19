@@ -67,9 +67,11 @@ static func assign(room: Dictionary, place_layout: Dictionary, route: Dictionary
 	var used_bunks := {}
 	var anchors: Dictionary = place_layout.get("anchors", {})
 	var bunks: Array = place_layout.get("bunks", [])
+	var occupants: Array = room.get("occupants", []).duplicate()
+	occupants.sort_custom(func(a, b): return str(a.id) < str(b.id))
 	var overflow := 0
 	var travellers := {}
-	for o in room.get("occupants", []):
+	for o in occupants:
 		var kind := "stand"
 		if o.has("activity"):
 			kind = "travel" if o.travelling else str(o.activity)
