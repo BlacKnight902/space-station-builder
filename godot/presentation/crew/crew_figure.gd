@@ -47,6 +47,7 @@ func build(id: String, display_name: String, person_role: String) -> void:
 
 	_rig = Node3D.new()
 	_rig.name = "Rig"
+	_rig.scale = Vector3.ONE * (0.92 + float((h / 13) % 10) / 60.0)
 	add_child(_rig)
 	_skeleton = Skeleton3D.new()
 	_skeleton.name = "Skeleton"
