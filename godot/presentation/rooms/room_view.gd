@@ -152,18 +152,33 @@ func _common() -> void:
 
 
 func _habitat() -> void:
-	for side in [-1, 1]:
-		for i in 4:
-			var z := -0.6 + i * 1.0
-			var x: float = side * (width / 2 - 0.45)
-			for level in 2:
-				Parts.box(self, Vector3(x, 0.25 + level * 1.05, z), Vector3(0.85, 0.12, 0.9), Parts.mat("steel"))
-				Parts.box(self, Vector3(x, 0.36 + level * 1.05, z), Vector3(0.8, 0.1, 0.85), Parts.mat("fabric"))
-			Parts.box(self, Vector3(x - side * 0.44, 1.2, z), Vector3(0.02, 2.0, 0.85), Parts.mat("fabric_warm"))
+	var bunks: Array = layout_place.get("bunks", [])
+	if bunks.is_empty():
+		var legacy_sleep: Array = layout_place.get("anchors", {}).get("sleep", [])
+		for i in legacy_sleep.size():
+			bunks.append({"id": "B%02d" % (i + 1), "pos": legacy_sleep[i], "yaw": 0.0, "sleep_y": 0.69})
+	for bunk in bunks:
+		_bunk(bunk)
 	Parts.box(self, Vector3(1.2, 0.5, 3.4), Vector3(0.9, 0.1, 1.8), Parts.mat("white"))
 	Parts.box(self, Vector3(1.2, 0.25, 3.4), Vector3(0.6, 0.5, 1.4), Parts.mat("steel"))
 	Parts.box(self, Vector3(-1.4, 0.9, 3.6), Vector3(0.9, 1.8, 0.5), Parts.mat("white"))
 	Parts.label(self, Vector3(-1.4, 1.95, 3.34), "MEDBAY", 30)
+
+
+func _bunk(data: Dictionary) -> void:
+	var at: Array = data.get("pos", [0.0, 0.0])
+	var unit := Node3D.new()
+	unit.name = "Bunk_" + str(data.get("id", "unlabelled"))
+	unit.position = Vector3(float(at[0]), 0, float(at[1]))
+	unit.rotation.y = float(data.get("yaw", 0.0))
+	add_child(unit)
+	Parts.box(unit, Vector3(0, 0.28, 0), Vector3(0.86, 0.16, 1.92), Parts.mat("steel"), "Frame")
+	Parts.box(unit, Vector3(0, 0.44, 0), Vector3(0.8, 0.18, 1.84), Parts.mat("fabric"), "Mattress")
+	Parts.box(unit, Vector3(0, 0.56, 0.66), Vector3(0.44, 0.08, 0.34), Parts.mat("fabric_warm"), "Pillow")
+	for side in [-1, 1]:
+		Parts.box(unit, Vector3(side * 0.4, 0.68, 0), Vector3(0.055, 0.34, 1.84), Parts.mat("steel"), "SafetyRail")
+	Parts.box(unit, Vector3(0, 0.68, 0.92), Vector3(0.82, 0.34, 0.07), Parts.mat("steel"), "HeadGuard")
+	Parts.label(unit, Vector3(0, 0.9, -0.78), str(data.get("id", "BUNK")), 16)
 
 
 func _generic() -> void:
@@ -242,7 +257,7 @@ func sync(room: Dictionary, station: Dictionary, placing: Dictionary, arrivals: 
 			f.build(o.id, o.name, o.role)
 			f.gravity = gravity
 			figures[o.id] = f
-		f.show_state(Vector2(p.pos[0], p.pos[1]), p.clip, int(o.health), 0.0)
+		f.show_state(Vector2(p.pos[0], p.pos[1]), p.clip, int(o.health), 0.0, float(p.get("bed_y", 0.69)), float(p.get("bed_yaw", 0.0)))
 		if fresh:
 			var from = arrivals.get(o.id)
 			var door = routes.get(from) if from != null else null
