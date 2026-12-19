@@ -167,18 +167,24 @@ func _habitat() -> void:
 
 func _bunk(data: Dictionary) -> void:
 	var at: Array = data.get("pos", [0.0, 0.0])
+	var level := int(data.get("level", 0))
+	var base_y := 0.28 + level * 1.05
 	var unit := Node3D.new()
-	unit.name = "Bunk_" + str(data.get("id", "unlabelled"))
+	unit.name = "Berth_" + str(data.get("id", "unlabelled"))
 	unit.position = Vector3(float(at[0]), 0, float(at[1]))
 	unit.rotation.y = float(data.get("yaw", 0.0))
 	add_child(unit)
-	Parts.box(unit, Vector3(0, 0.28, 0), Vector3(0.86, 0.16, 1.92), Parts.mat("steel"), "Frame")
-	Parts.box(unit, Vector3(0, 0.44, 0), Vector3(0.8, 0.18, 1.84), Parts.mat("fabric"), "Mattress")
-	Parts.box(unit, Vector3(0, 0.56, 0.66), Vector3(0.44, 0.08, 0.34), Parts.mat("fabric_warm"), "Pillow")
+	if level == 0:
+		for side in [-1, 1]:
+			for end in [-1, 1]:
+				Parts.box(unit, Vector3(side * 0.4, 1.15, end * 0.88), Vector3(0.07, 2.2, 0.07), Parts.mat("steel"), "SupportPost")
+	Parts.box(unit, Vector3(0, base_y, 0), Vector3(0.86, 0.16, 1.92), Parts.mat("steel"), "Frame")
+	Parts.box(unit, Vector3(0, base_y + 0.16, 0), Vector3(0.8, 0.18, 1.84), Parts.mat("fabric"), "Mattress")
+	Parts.box(unit, Vector3(0, base_y + 0.28, 0.66), Vector3(0.44, 0.08, 0.34), Parts.mat("fabric_warm"), "Pillow")
 	for side in [-1, 1]:
-		Parts.box(unit, Vector3(side * 0.4, 0.68, 0), Vector3(0.055, 0.34, 1.84), Parts.mat("steel"), "SafetyRail")
-	Parts.box(unit, Vector3(0, 0.68, 0.92), Vector3(0.82, 0.34, 0.07), Parts.mat("steel"), "HeadGuard")
-	Parts.label(unit, Vector3(0, 0.9, -0.78), str(data.get("id", "BUNK")), 16)
+		Parts.box(unit, Vector3(side * 0.4, base_y + 0.4, 0), Vector3(0.055, 0.34, 1.84), Parts.mat("steel"), "SafetyRail")
+	Parts.box(unit, Vector3(0, base_y + 0.4, 0.92), Vector3(0.82, 0.34, 0.07), Parts.mat("steel"), "HeadGuard")
+	Parts.label(unit, Vector3(0, base_y + 0.62, -0.78), str(data.get("id", "BERTH")), 16)
 
 
 func _generic() -> void:
