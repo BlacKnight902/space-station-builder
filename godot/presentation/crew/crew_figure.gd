@@ -25,7 +25,7 @@ var _bones: Dictionary = {}
 var _label: Label3D
 var _ring: MeshInstance3D
 var _hurt := false
-var _bed_y := 0.69
+var _bed_y := 0.72
 var _bed_yaw := 0.0
 
 
@@ -84,17 +84,17 @@ func _add_bone(bone_name: String, parent_name: String, rest_position: Vector3) -
 
 
 func _build_skeleton() -> void:
-	_add_bone("root", "", Vector3.ZERO)
-	_add_bone("spine", "root", Vector3(0, 0.95, 0))
+	_add_bone("root", "", Vector3(0, 0.95, 0))
+	_add_bone("spine", "root", Vector3.ZERO)
 	_add_bone("head", "spine", Vector3(0, 0.66, 0))
 	_add_bone("arm_l", "spine", Vector3(-0.25, 0.52, 0))
 	_add_bone("arm_r", "spine", Vector3(0.25, 0.52, 0))
 	_add_bone("forearm_l", "arm_l", Vector3(0, -0.5, 0))
 	_add_bone("forearm_r", "arm_r", Vector3(0, -0.5, 0))
-	_add_bone("leg_l", "root", Vector3(-0.1, 0.95, 0))
-	_add_bone("leg_r", "root", Vector3(0.1, 0.95, 0))
-	_add_bone("shin_l", "leg_l", Vector3(0, -0.9, 0))
-	_add_bone("shin_r", "leg_r", Vector3(0, -0.9, 0))
+	_add_bone("leg_l", "root", Vector3(-0.1, 0, 0))
+	_add_bone("leg_r", "root", Vector3(0.1, 0, 0))
+	_add_bone("shin_l", "leg_l", Vector3(0, -0.5, 0))
+	_add_bone("shin_r", "leg_r", Vector3(0, -0.5, 0))
 
 
 func _attachment(bone_name: String) -> BoneAttachment3D:
@@ -137,15 +137,15 @@ func _build_bone_meshes(suit: Material, skin: Material, hair: Material, hash_val
 		Parts.sphere(forearm, Vector3(0, -0.43, 0), 0.065, skin)
 
 		var leg := _attachment("leg_" + side)
-		_capsule(leg, Vector3(0, -0.4, 0), 0.08, 0.82, suit)
+		_capsule(leg, Vector3(0, -0.24, 0), 0.08, 0.5, suit)
 		var shin := _attachment("shin_" + side)
-		_capsule(shin, Vector3(0, -0.36, 0), 0.07, 0.72, suit)
-		Parts.box(shin, Vector3(0, -0.72, 0.04), Vector3(0.15, 0.12, 0.28), Parts.mat("battery"))
+		_capsule(shin, Vector3(0, -0.22, 0), 0.07, 0.46, suit)
+		Parts.box(shin, Vector3(0, -0.45, 0.04), Vector3(0.15, 0.12, 0.28), Parts.mat("battery"))
 
 
 ## Place at a room-local foot-end point. For sleep, the supplied bed height and
 ## yaw orient the rig against its assigned bunk; treatment remains independent.
-func show_state(pos: Vector2, new_clip: String, health: int, face_z: float, bed_y: float = 0.69, bed_yaw: float = 0.0) -> void:
+func show_state(pos: Vector2, new_clip: String, health: int, face_z: float, bed_y: float = 0.72, bed_yaw: float = 0.0) -> void:
 	target = Vector3(pos.x, 0, pos.y)
 	clip = new_clip
 	_hurt = health < 70
