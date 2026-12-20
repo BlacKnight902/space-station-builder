@@ -1,12 +1,48 @@
 # Space Station Builder — Claude Development Handoff
 
-**Last consolidated:** 2026-12-17  
+**Last consolidated:** 2026-12-20  
 **Canonical repository:** https://github.com/BlacKnight902/space-station-builder  
 **Engine:** Godot 4.7.2  
 **Living Notion record:** https://app.notion.com/p/438bbafc88eb81f0a6dbe395877b02d1  
 **Related specifications:** [Base-game systems architecture](architecture/BASE_GAME_SYSTEMS_ARCHITECTURE.md) · [First-tranche subsystem contracts](architecture/SUBSYSTEM_CONTRACTS_BASE_GAME.md) · [Mission Control specification in Notion](https://app.notion.com/p/438bbafc88eb811a9309ea72b548249d)
 
 This file is the repository-local context brief for Claude and other agents. It is intentionally self-contained for core decisions and working state. The Notion handoff is the richer living record; consult it when connected, but do not assume Notion access. Repository source, ADRs, milestone records and reproducible test artifacts are authoritative for actual implementation state.
+
+## Current integration state — 20 December 2026
+
+This section supersedes the older repository/PR status snapshots later in this file. Older entries remain historical evidence, not current state.
+
+### Authorization and canonical source
+- The owner explicitly authorized implementation commits, pull requests and merges on the currently public GitHub repository on 20 December 2026. This clears the earlier repository-visibility approval gate. It does not waive local-worktree backup, O10, AC16, hardware testing, scientific validation or milestone acceptance.
+- Canonical repository: `BlacKnight902/space-station-builder`. Current `main`: `b27dac5f77297e8835666941c2bca62e220746b6`.
+- PR #15 merged into `main` at `1769c522e6d820aae8f193e88de09fc8b92b73b8`. Its deterministic work exchange and maintenance vertical slice is now part of main.
+- PR #16 merged into `main` at `b27dac5f77297e8835666941c2bca62e220746b6`. It adds external-only AC14/AC15 benchmark tooling, phase profiling and the AC16 walkthrough record. PR CI run [50651434991](https://github.com/BlacKnight902/space-station-builder/actions/runs/50651434991) passed Linux x86-64, Windows and Linux ARM64; macOS was skipped as manual-only. Main push validation [50652118334](https://github.com/BlacKnight902/space-station-builder/actions/runs/50652118334) passed Linux and was still running cross-platform checks at this handoff snapshot.
+- The benchmark runner's default output path now includes the process ID and refuses to overwrite an existing output directory (commit `f54de79d39290b14f331ea8a6795499aab84b2c0`). CI syntax checks pass. No N100/Windows hardware benchmark has been run; AC14/AC15 remain unmeasured.
+
+### Playtest candidate
+- PR #19, `feat/first-playtest-build`, is still Draft and unmerged at head `e41b1039fd9f055c8699a711c29b8f77179dcb2d`, targeting `main`. It packages the 0.4.0 connected lunar-station operations slice: water-recycler work exchange, Mission Control authorization, equipment task state, Linux/Windows export presets and smoke/package checks.
+- Candidate CI run [50652199845](https://github.com/BlacKnight902/space-station-builder/actions/runs/50652199845) passed the full Linux Godot suite, JavaScript reference checks, benchmark syntax, Windows/Linux ARM64 determinism, both exports, Linux headless startup and ZIP/checksum validation.
+- Artifact `SSB-0.4.0-playtest-pre1-d6a049d5b8cd3e82da2a74f26d90ed6af6b61547` is artifact ID `17376588861`, approximately 66.7 MB, created 20 December 2026 and expiring 3 January 2027. This is an interim candidate based on main before PR #21. It is attached to a workflow run in a public repository, so repository readers can download it; it is not a private distribution or a public release.
+- The build begins with an established four-room station and eight crew. It is not the empty-foundation construction loop or the complete base game. The candidate does not establish milestone acceptance, release status or owner walkthrough completion.
+
+### Other active PRs
+- PR #21 adds double-tier habitat bunks and a procedural skeletal crew rig. Its layout test now distinguishes upper/lower berths using 3D height and unique berth IDs. The updated-base CI run [50652641199](https://github.com/BlacKnight902/space-station-builder/actions/runs/50652641199) was in progress at this snapshot. Owner visual acceptance remains separate.
+- PR #17's GDScript type-inference blocker was fixed. CI run [50651955349](https://github.com/BlacKnight902/space-station-builder/actions/runs/50651955349) passed Linux, Windows and Linux ARM64. Keep this scientific orbital-illumination model separate until independent reference comparison, sampling-error characterization and scientific validation are complete.
+- PR #18's whole-game scientific kernels/specifications pass their software checks but remain unvalidated and unintegrated. Do not treat test success as scientific validation.
+- PR #17, #18 and #21 remain separate from the accepted 0.4.0 candidate scope until their own gates are satisfied.
+
+### Local worktree and hardware gates
+- The local `~/ssb-play` repository contains branch `claude/follow-fixes` at `c17b5c8`, with untracked baselines, backups, prototype files, bundles and a rail-camera script. The local `~/Projects/ssb-test` repository contains `claude/realism-phase2` at `b347d78`. These are not yet reconciled with current GitHub main, and verified full backups of the latest local state have not been confirmed. Do not overwrite, clean, merge or port this local work until its Git bundles and untracked archive are verified.
+- The N100 Lubuntu diagnostics showed 3.5 GiB RAM, about 245 MiB available, 2.2 GiB swap fully used and 1.7 GiB zram fully used. Do not launch Godot/editor benchmarks in this state; reduce memory pressure first.
+- The configured Godot executable is 4.7.2, while the observed running desktop process was Godot 4.8. Use the pinned 4.7.2 binary for project work and verify the active process before testing.
+
+### Next execution sequence
+1. Finish PR #21's updated-base CI. If it passes, merge the visual improvement as implementation, not owner visual acceptance.
+2. Retarget PR #19 to the resulting main, run the candidate export pipeline again so the final artifact includes PR #21, then merge the candidate. Keep O10, AC16 and owner acceptance pending.
+3. Complete WP-0 local backup/source reconciliation. Then port and reconcile the local grid-builder/materials work and power/resource work against current main in separate worktrees. The next gameplay proof remains: build the first habitable compartment from an unfinished foundation, including construction, services, resource accounting, labour, commissioning, occupancy and autonomous operation.
+4. Keep hardware measurements, graphical playtests, scientific validation and owner acceptance distinct from CI/software correctness.
+
+The separate Notion record referencing a January 2027 work-package taxonomy is future-dated relative to this 20 December 2026 snapshot; do not treat it as current sequencing until reconciled with the accepted Whole-Game Systems Integration Blueprint.
 
 ## 1. How to work on this project
 
