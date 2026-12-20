@@ -1,7 +1,7 @@
 # Space Station Builder — 0.4.0 Playtest Candidate
 
 **Build:** 0.4.0-playtest-pre1  
-**Status:** Private owner/playtest candidate. Not a public release and not milestone acceptance.  
+**Status:** Non-release owner/playtest candidate. This repository is public, so the Actions artifact is accessible to repository readers; do not treat it as a private distribution.  
 **Engine:** Godot 4.7.2 standard, Mobile renderer.  
 **Targets:** Linux x86_64 and Windows x86_64.
 
