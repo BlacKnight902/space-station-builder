@@ -9,7 +9,7 @@ This repository holds two implementations of the same simulation:
 | **Godot 4.7.2** | [godot/](godot/) | The game. Simulation (godot/sim) runs and is tested with no rendering or UI. |
 | **JavaScript reference** | [reference/js/](reference/js/) | The original browser prototype ("Station slice v1"), preserved unchanged. It is the behavioural oracle for differential tests. |
 
-**Current milestone status:** 0.1.0–0.3.0 are owner-accepted. The owner authorized implementation of the defined SSB milestone programme on 17 December 2026 for final review. This does not establish that 0.4.0 O10 (owner review after step 1) was completed or waived; that checkpoint remains pending. The owner has separately authorized the specific work-exchange/maintenance and AC14–AC16 implementation tasks now in progress. Main's governance baseline is `c35bb12bacca06f072c36f3e2402c40f51dc7441`. Draft PR #9 contains the work-exchange runtime/maintenance slice; benchmark drafts #10 and #12 were closed unmerged because their stacked base became stale; the benchmark tooling is being rebuilt from the latest PR #9 head. No active benchmark PR is yet accepted. CI, N100/Windows measurements, architectural validation, O10 review, AC16 execution and final owner acceptance remain separate gates. Do not treat authorization, draft code or historical CI as milestone acceptance. See [docs/MILESTONES.md](docs/MILESTONES.md) for gate-by-gate status and evidence.
+**Current milestone status:** 0.1.0–0.3.0 are owner-accepted. The owner authorized implementation of the defined SSB milestone programme on 17 December 2026 for final review. O10 (the 0.4.0 owner review after step 1) remains pending; no explicit completion or waiver is recorded. The owner separately authorized work-exchange/maintenance and AC14–AC16 implementation. Current main includes governance correction PR #11 and build-controller PR #13. PR #15 is ready for independent review but remains unmerged; PR #16 is also ready for independent review, stacked on PR #15. It contains AC14/AC15 benchmark tooling and the AC16/O10 owner checklists. CI, N100/Windows measurements, architectural validation, O10 review, AC16 execution and final owner acceptance remain separate gates. Do not treat authorization, draft code or historical CI as milestone acceptance. See [docs/MILESTONES.md](docs/MILESTONES.md) for gate-by-gate status and evidence.
 
 ## Run it
 
@@ -39,7 +39,7 @@ GODOT=/path/to/godot tools/test.sh selects another Godot binary. CI runs the con
 
 ## Build controller
 
-Use the unified local command entry point with `bash tools/ssb.sh doctor`, `bash tools/ssb.sh test`, or `bash tools/ssb.sh full`. See [the build-controller guide](docs/BUILD_TOOLKIT.md) for the full command list and export/benchmark boundaries.
+Use the unified local command entry point with `bash tools/ssb.sh doctor`, `bash tools/ssb.sh test`, or `bash tools/ssb.sh full`. Once the benchmark tooling PR merges, `bash tools/ssb.sh benchmark` will run the reproducible AC14/AC15 suite. See [the build-controller guide](docs/BUILD_TOOLKIT.md) for the full command list and export/benchmark boundaries.
 
 ## Documentation
 

@@ -237,7 +237,7 @@ Read-only inspection of main established:
 - HEAD: 981c5f3fa23eb614c960b48b7df63855bb413faa.
 - CI run 48737091261 (2026-12-11) succeeded for Linux x86-64 full Godot suite and JS reference checks; Windows and Linux ARM64 configured determinism jobs succeeded; macOS was skipped. Historical evidence only.
 - 0.4.0 Session, read models, SaveStore, lunar founding data, layouts, app shell, room/crew presentation and headless suites are present in inspected source, suggesting most steps 1–7 exist but require fresh verification.
-- tools/bench.sh and docs/reports/PERFORMANCE.md were not found on main; AC14/AC15 benchmark work remains outstanding. AC16 owner walkthrough remains outstanding.
+- tools/bench.sh and docs/reports/PERFORMANCE.md are present on stacked PR #16 but are not yet on main. AC14/AC15 measurements and the AC16 owner walkthrough remain outstanding.
 - VERSION and presentation/app/version.gd remain 0.3.0; CHANGELOG describes 0.4.0 as unreleased/in progress.
 - docs/MILESTONES.md still contained the superseded owner-review hold and M2 authorization language at inspection.
 - PR #2 (docs/base-game-systems-architecture) was open, seven commits ahead and zero behind main before the latest documentation synchronization.
@@ -246,7 +246,7 @@ Read-only inspection of main established:
 
 1. Reconcile main, PR #2, ADR index/files, milestone records, source and exact CI evidence.
 2. Complete 0.4.0 benchmark/report requirements and obtain fresh automated CI.
-3. Prepare the actual N100/GPU benchmark and AC16 owner walkthrough; do not invent local results.
+3. Prepare the actual N100/GPU benchmark and AC16 owner walkthrough; do not invent local results. O10 is separate: use docs/milestones/0.4.0-o10-owner-review.md and record an explicit owner disposition.
 4. Present 0.4.0 only when all acceptance criteria and architectural validation are evidenced.
 5. Continue the approved 0.5.0, 0.6.0, 0.7.0 and later roadmap without reopening settled design decisions.
 
@@ -256,8 +256,8 @@ Read-only inspection of main established:
 - ADR-0011, ADR-0012 and ADR-0013 are owner-accepted. ADR-0014 points 1–3 are accepted; point 4 remains proposed. ADR-0015 is owner-accepted and present on draft PR #9; it is not yet part of main.
 - The owner approved the defined milestone programme and authorized implementation for final review. This does not prove that 0.4.0 O10 (owner review after step 1) was completed or waived. The user later said they were ready to perform owner reviews; no explicit O10 completion or waiver is recorded. O10 remains pending. The owner has separately authorized the specific 18 December work-exchange/maintenance and AC14–AC16 tasks, which may proceed under that direct authorization. Do not infer a general O10 waiver.
 - Draft PR #9, branch `feat/work-exchange-runtime-wp1`, contains the shared work contracts, live Civilization worker/assignment snapshots, Environment's proposal-only physical executor, World validation/commit, task persistence and the opt-in recycler maintenance slice. Its current CI run is still validating the work-enabled save path; a malformed JSON save was found and a recursive state scan plus parser diagnostics have been added. No full-suite pass or merge is claimed.
-- Benchmark PR #10 was closed unmerged after its profiling implementation violated deterministic simulation lint. PR #12 was also closed unmerged because its base was stale after PR #9 advanced. The benchmark files are retained on `feat/ac14-ac15-benchmarks-reconciled`; a clean branch is being rebuilt from the current PR #9 head. No current benchmark PR or N100/Windows GPU measurements are claimed.
-- AC14/AC15 are therefore **tooling implemented in draft**, not measured or accepted. AC16 has a prepared checklist, but the owner walkthrough has not been performed. Architectural validation, O10 owner review, final milestone acceptance and release authorization remain separate.
+- Benchmark PR #10 was closed unmerged after its profiling implementation violated deterministic simulation lint; PR #12 was closed after its base became stale. The benchmark files were rebuilt into PR #16 on branch `feat/ac14-ac15-benchmarks-stacked`, stacked on runtime PR #15 and now ready for independent review. The branch includes external-only phase profiling, simulation and rendering harnesses, report generation, the AC16 checklist and CI syntax checks. No N100/Windows GPU measurements or performance pass are claimed.
+- AC14/AC15 tooling is implemented in **PR #16**, ready for review but not measured or accepted. AC16 has a prepared checklist in the same PR, but the owner walkthrough has not been performed. Architectural validation, O10 owner review, final milestone acceptance and release authorization remain separate.
 - The January 17 Claude Execution Pack is the current programme-level work-package taxonomy: WP0 source reconciliation; WP1 resource contracts; WP2 construction lifecycle; WP3 equipment maintenance/reliability; WP4 crew duties/skills/institutional capacity; WP5 Mission Control; WP6 research/validated knowledge/industrial capability; WP7 integrated survival-to-development validation; WP8 presentation/usability/performance. The older Task, Activity & Research Work-System plan is a detailed subsystem implementation plan. Its former WP1/WP2/WP3 labels must not be confused with the January 17 programme's WP numbering. The current work-exchange PR is an enabling contract/runtime slice for the programme's WP3 and WP4, not proof those broader packages are complete.
 - Cosmic Dawn and Reionization remains an owner-approved flagship application of the general astronomy/research lifecycle in the Whole-Game Systems Integration Blueprint. It is not a base-game dependency or the only research programme.
 - The historical crew-duty and long-duration simulation results remain historical claims unless their raw artifacts and exact commits are reverified against the current source. Local Claude/Codex worktree and unpushed changes remain unverified; no claim of a clean or unused local checkout is made.
@@ -265,9 +265,27 @@ Read-only inspection of main established:
 ### Updated execution order
 
 1. Complete the PR #9 save/load diagnosis, full CI, source review and deterministic continuation evidence. Keep the PR draft until evidence is complete.
-2. Rebuild the benchmark branch from the latest PR #9 head, run CI and review it. Do not claim AC14/AC15 until the N100 and Windows GPU runs are recorded in `docs/reports/PERFORMANCE.md`.
+2. Complete PR #16 CI and review. After PR #15 merges, rebase the benchmark branch onto main. Do not claim AC14/AC15 until the N100 and Windows GPU runs are recorded in `docs/reports/PERFORMANCE.md`.
 3. Have the owner perform the AC16 walkthrough using `docs/milestones/0.4.0-owner-walkthrough.md`, and obtain an explicit O10 disposition. The current specific implementation authorization does not replace either review.
 4. Continue the January 17 programme sequence using its WP0–WP8 taxonomy, while mapping the already authorized work-exchange/maintenance slice to WP3/WP4 and keeping the research and Mission Control priorities intact.
 5. For each work package, record exact branch/commit, changed files, requirement traceability, tests and raw evidence, known risks, and the separate states implemented/tested/validated/owner-accepted/released.
 
 The ChatGPT session has GitHub API access but no checked-out source tree or executable Godot runtime. It has not run Godot, performed an N100/Windows GPU benchmark or modified simulation source. PR CI is remote automated evidence, not target-hardware evidence. Claude's local environment or a machine with Godot must perform local benchmarks and demonstrations, and report only evidence actually produced. This limitation does not reduce the owner's authorization.
+
+
+## Latest handoff status
+- PR #15 is ready for independent review and passed all automated CI (Linux full headless, JS reference, Windows and Linux ARM64); macOS remains manual-only. The review result is still pending.
+- PR #16 is ready for independent review, stacked on PR #15 and unmerged. CI run [50315991951](https://github.com/BlacKnight902/space-station-builder/actions/runs/50315991951) passed Linux full headless (1,018 checks), JavaScript reference, benchmark/controller syntax, Windows and Linux ARM64; macOS is manual-only. It contains AC14/15 tooling and separate AC16/O10 owner checklists.
+
+
+## Owner-accepted scientific realism boundary — 18 December 2026
+
+The owner accepted the scientific-realism/model-boundary amendment in Whole-Game Systems Integration Blueprint v0.2 §14 and the crosswalk in Architecture Gap Closure & Owner Review Pack. The six governing foundations are EVD-001, SPI-001, CRA-001, RSA-001, HIC-001 and VCS-001. Evidence class is independent of implementation status; software tests do not establish scientific validity.
+
+Read-only Notion retrieval found the model-record schema (§14.6) and global initial abstraction policy (§14.8), but no dedicated SSB scientific model register or domain-specific omission entries in the canonical Knowledge & Documents index. Do not invent records, create a replacement register or duplicate the standard. A separate read-only retrieval task is assigned in the Notion Claude Handoff.
+
+PR #15's work exchange is operational software architecture. The recycler slice uses abstract condition/effort/spare game units, not calibrated physical repair rates or failure probabilities. Worker snapshots are not a complete HIC-001 skills/qualification model; the recycler slice is not a complete RSA-001 reliability model or CRA-001 resource ledger. No E1–E5 class or scientific validation is claimed. Technical CI verifies implementation behaviour only.
+
+PR #16 AC14/AC15 reports software performance/reproducibility on recorded hardware only; they do not validate physical simulation models or upgrade an EVD-001 class. The generated report states this explicitly.
+
+Continue technical CI and software-correctness work. Hold scientific review/expansion of maintenance and physical resource models, and hold January WP1/WP2 physical infrastructure implementation, until existing affected-domain model and omission records are retrieved. Do not change canonical source, tick order, save format, accepted ADRs, milestone status or release state by interpreting this standard.

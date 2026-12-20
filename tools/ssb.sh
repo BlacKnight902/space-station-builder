@@ -15,6 +15,29 @@ CMD="${1:-help}"
 log() { printf '[%s] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 die() { log "ERROR: $*"; exit 1; }
 
+timeout_bin() {
+  if command -v timeout >/dev/null 2>&1 && timeout --version 2>&1 | grep -qi "GNU coreutils"; then
+    printf "%s" "timeout"
+    return 0
+  fi
+  if command -v gtimeout >/dev/null 2>&1 && gtimeout --version 2>&1 | grep -qi "GNU coreutils"; then
+    printf "%s" "gtimeout"
+    return 0
+  fi
+  return 1
+}
+
+run_timeout() {
+  local seconds="$1"; shift
+  local timer
+  if timer="$(timeout_bin)"; then
+    "$timer" "$seconds" "$@"
+  else
+    log "WARNING: timeout utility unavailable; running without a watchdog."
+    "$@"
+  fi
+}
+
 project_check() {
   [[ -f "$PROJECT/project.godot" ]] || die "Missing $PROJECT/project.godot"
   git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1 || die "Not a Git repository: $ROOT"
@@ -26,6 +49,10 @@ find_godot() {
       GODOT="$HOME/Applications/godot/Godot_v${EXPECTED}-stable_linux.x86_64"
     elif command -v godot >/dev/null 2>&1; then
       GODOT="$(command -v godot)"
+    elif command -v godot.exe >/dev/null 2>&1; then
+      GODOT="$(command -v godot.exe)"
+    elif [[ -x "$HOME/Applications/godot/Godot_v${EXPECTED}-stable_win64.exe" ]]; then
+      GODOT="$HOME/Applications/godot/Godot_v${EXPECTED}-stable_win64.exe"
     else
       die "Godot not found. Set GODOT=/path/to/godot."
     fi
@@ -60,10 +87,12 @@ doctor() {
   local version
   version="$("$GODOT" --version 2>&1 | head -n 1)"
   [[ "$version" == *"$EXPECTED"* ]] || die "Expected Godot $EXPECTED; found $version"
-  for tool in git node python3 timeout; do command -v "$tool" >/dev/null || die "Missing required command: $tool"; done
+  for tool in git node; do command -v "$tool" >/dev/null || die "Missing required command: $tool"; done
+  if ! command -v python3 >/dev/null 2>&1 && ! command -v python >/dev/null 2>&1; then die "Missing required command: Python 3"; fi
   command -v sha256sum >/dev/null || command -v shasum >/dev/null || die "Need sha256sum or shasum"
   [[ -x "$TOOLS/test.sh" ]] || die "tools/test.sh missing or not executable"
   [[ -f "$ROOT/PRESERVED.sha256" ]] || die "PRESERVED.sha256 missing"
+  if ! timeout_bin >/dev/null 2>&1; then log "No GNU timeout/gtimeout found; bounded commands will run without a watchdog."; fi
   log "Environment OK: Godot $version"
 }
 
@@ -77,7 +106,7 @@ status() {
 import_project() {
   project_check; find_godot
   log "Headless editor import/parse check (not gameplay validation)."
-  timeout 300 "$GODOT" --headless --editor --path "$PROJECT" --quit
+  run_timeout 300 "$GODOT" --headless --editor --path "$PROJECT" --quit
 }
 
 test_project() {
@@ -108,7 +137,7 @@ build_project() {
   [[ -f "$config" ]] || die "No export presets configured at $config"
   grep -Fq "name=\"$preset\"" "$config" || die "Preset not found: $preset"
   mkdir -p "$ROOT/$(dirname "$dest")"
-  (cd "$PROJECT" && timeout 600 "$GODOT" --headless --path "$PROJECT" --export-release "$preset" "$ROOT/$dest")
+  (cd "$PROJECT" && run_timeout 600 "$GODOT" --headless --path "$PROJECT" --export-release "$preset" "$ROOT/$dest")
 }
 
 benchmark() {
