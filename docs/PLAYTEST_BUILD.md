@@ -17,6 +17,7 @@ This does not claim the later full playable loop is complete. The current 0.4.0 
 The build branch is stacked on the runtime and benchmark work:
 - PR #15: deterministic work exchange and maintenance vertical slice.
 - PR #16: AC14/AC15 benchmark tooling and AC16 walkthrough checklist.
+- PR #21: double-tier habitat bunks and procedural skeletal crew rig, merged into `main` at `cb4e58c52e0fcc4d2897ab6a04907bdaaa86b2dc`.
 - This branch: actual lunar-scenario maintenance integration, Mission Control offer presentation, export presets, packaging and smoke tests.
 
 The science-model PRs remain separate and unintegrated. Their isolated kernels are not included as authoritative gameplay systems by this build.
@@ -27,6 +28,7 @@ The science-model PRs remain separate and unintegrated. Their isolated kernels a
 - Checksum-verified Godot 4.7.2 desktop release-template installer.
 - CI export pipeline that imports the project, runs the full Godot regression suite, exports both platforms, validates the Linux startup and checks the Windows PE executable/PCK.
 - Platform ZIP packages with a build manifest, README, owner walkthrough checklist and SHA-256 checksums.
+- Double-tier habitat bunks and the procedural skeletal crew rig are included in this refreshed candidate; visual fit and animation still require owner playtest.
 - The actual lunar founding scenario now enables work exchange for the water recycler only, with maintenance kits stocked. Power and CO₂ scrubber retain their existing aggregate maintenance path.
 - Mission Control presents eligible work offers as authorization orders. The equipment inspector displays task state, target condition and blockers.
 - A focused integration suite verifies the actual lunar scenario: engineer routing to the recycler post, offer visibility, player authorization and physical work history.
@@ -51,7 +53,7 @@ The canonical CI workflow is `.github/workflows/ci.yml`; the export job is gated
 
 | Gate | Required evidence | Status |
 |---|---|---|
-| Project import | Pinned Godot 4.7.2 import succeeds | Pass — CI run 50652199845 |
+| Project import | Pinned Godot 4.7.2 import succeeds | Pass — pre-PR21 CI run 50652199845; refreshed final candidate pending |
 | Full regression | All registered Godot suites pass | Pass — CI run 50652199845 |
 | Linux export | Executable and PCK exist and are non-empty | Pass — CI run 50652199845 |
 | Windows export | PE executable and PCK exist and are non-empty | Pass — CI run 50652199845 |

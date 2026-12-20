@@ -1,13 +1,13 @@
 # Space Station Builder — 0.4.0 Playtest Candidate
 
-**Build:** 0.4.0-playtest-pre1  
+**Build:** 0.4.0-playtest-pre1 (refreshed candidate including PR #21)  
 **Status:** Non-release owner/playtest candidate. This repository is public, so the Actions artifact is accessible to repository readers; do not treat it as a private distribution.  
 **Engine:** Godot 4.7.2 standard, Mobile renderer.  
 **Targets:** Linux x86_64 and Windows x86_64.
 
 ## What this build contains
 
-This is the connected lunar-habitat operations slice: an established four-room station, eight crew, daily/weekly routines, needs and relationships, equipment wear, resource stocks, alerts, Mission Control orders, 2D station overview, 3D room interiors, crew following, event causes, and save/load.
+This is the connected lunar-habitat operations slice: an established four-room station, eight crew, daily/weekly routines, needs and relationships, equipment wear, resource stocks, alerts, Mission Control orders, 2D station overview, 3D room interiors, double-tier habitat bunks, a procedural skeletal crew rig, crew following, event causes, and save/load.
 
 The water recycler is the first opt-in work-exchange maintenance target in this scenario. The player authorizes an eligible engineer's maintenance offer through Mission Control; the engineer moves to the maintenance post and physical work is committed through the deterministic World/Environment/Civilization pathway. Power and the CO₂ scrubber remain on the existing aggregate maintenance path in this build.
 
@@ -52,12 +52,13 @@ No Godot editor installation is required.
 
 1. Confirm the station overview is readable and the four connected rooms are easy to understand.
 2. Enter each room and inspect crew, equipment, lighting and room-specific details.
-3. Follow a crew member between rooms and check that movement and camera transitions remain legible.
-4. Run the station at 1×, 4× and 16×; check that pausing and single-step advancement behave correctly.
-5. Observe equipment wear and alerts. When the water recycler maintenance offer appears, authorize the engineer from Mission Control and observe the physical maintenance sequence.
-6. Inspect the recycler before and after work. Check that its condition, task state, causal record and engineer work history agree.
-7. Save, advance, reload and verify that the simulation continues consistently.
-8. Watch food, water, spares and maintenance-kit stocks. Report confusing, misleading or unexplained changes.
+3. Inspect the double-tier bunks and crew rig. Confirm upper/lower berths are distinct, poses fit, and no visible clipping or berth overlap occurs.
+4. Follow a crew member between rooms and check that movement and camera transitions remain legible.
+5. Run the station at 1×, 4× and 16×; check that pausing and single-step advancement behave correctly.
+6. Observe equipment wear and alerts. When the water recycler maintenance offer appears, authorize the engineer from Mission Control and observe the physical maintenance sequence.
+7. Inspect the recycler before and after work. Check that its condition, task state, causal record and engineer work history agree.
+8. Save, advance, reload and verify that the simulation continues consistently.
+9. Watch food, water, spares and maintenance-kit stocks. Report confusing, misleading or unexplained changes.
 
 ## Performance and hardware notes
 
@@ -94,4 +95,4 @@ Keep the original save before testing a suspected persistence issue.
 
 ## Integrity
 
-Each platform folder includes `SHA256SUMS.txt`, `BUILD_MANIFEST.txt` and `OWNER_WALKTHROUGH.md`. Follow the owner walkthrough after the basic controls check. Verify the executable, PCK, README, manifest and walkthrough before running. The build artifact is a temporary GitHub Actions artifact; it is not a signed public release.
+Each platform folder includes `SHA256SUMS.txt`, `BUILD_MANIFEST.txt` and `OWNER_WALKTHROUGH.md`. Follow the owner walkthrough after the basic controls check. Verify the executable, PCK, README, manifest and walkthrough before running. The build artifact is a temporary GitHub Actions artifact attached to a public repository workflow; repository readers can download it, so it is not a private distribution or a signed public release.
