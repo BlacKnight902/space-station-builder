@@ -65,11 +65,19 @@ func run(t) -> void:
 		var b := Layouts.assign(s2.room(pl.id), lay2.places[pl.id], route)
 		t.eq(a, b, "%s: the same room gives the same placement" % pl.id)
 		t.eq(a.size(), room.occupants.size(), "%s: everyone in the room is placed" % pl.id)
+		# Upper/lower bunks share floor coordinates; bed_y distinguishes their physical 3D berths.
 		var spots := {}
+		var berth_ids := {}
 		for id in a:
-			spots["%.2f,%.2f" % a[id].pos] = true
+			var pos: Array = a[id].pos
+			var y := float(a[id].get("bed_y", 0.0))
+			spots["%.2f,%.2f,%.2f" % [pos[0], y, pos[1]]] = true
+			if a[id].has("bed_id"):
+				var berth_id := str(a[id].bed_id)
+				t.check(not berth_ids.has(berth_id), "%s has a unique berth" % id, berth_id)
+				berth_ids[berth_id] = true
 			t.check(Layouts.CLIPS.values().has(a[id].clip), "%s has a known clip" % id, a[id].clip)
-		t.eq(spots.size(), a.size(), "%s: nobody shares a spot" % pl.id)
+		t.eq(spots.size(), a.size(), "%s: nobody shares a 3D spot" % pl.id)
 		drawn += a.size()
 	t.eq(drawn, 8, "all 8 crew are placed somewhere")
 	var r := Layouts.routes_from(st2, "L2")
