@@ -67,4 +67,4 @@ A green CI build proves import, tests, export and the defined smoke check only. 
 
 ## Release boundary
 
-The artifact is a temporary private GitHub Actions artifact with a 14-day retention period. No public release, version tag, milestone acceptance, ADR acceptance or scientific-validation claim is created by this record. The build is not complete until the candidate CI run succeeds and the artifact can be downloaded and inspected.
+The artifact is a temporary GitHub Actions artifact attached to a workflow run in this public repository. Repository readers can download it, so it is not a private distribution even though it is not a public release. Its configured retention period is 14 days. No public release, version tag, milestone acceptance, ADR acceptance or scientific-validation claim is created by this record. The build is not complete until the candidate CI run succeeds and the artifact can be downloaded and inspected.
