@@ -187,7 +187,7 @@ static func _ray_intersects_sphere(position: Array, direction: Array, radius_squ
 	var projection := int((position[0] * direction[0] + position[1] * direction[1] + position[2] * direction[2]) / SCALE)
 	if projection >= 0:
 		return false
-	var position_squared := position[0] * position[0] + position[1] * position[1] + position[2] * position[2]
+	var position_squared: int = int(position[0]) * int(position[0]) + int(position[1]) * int(position[1]) + int(position[2]) * int(position[2])
 	var discriminant: int = projection * projection - (position_squared - radius_squared)
 	return discriminant >= 0
 
