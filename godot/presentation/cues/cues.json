@@ -98,6 +98,33 @@
   "office.assigned": {
    "notice": "info"
   },
+  "work.task.created": {
+   "notice": "info"
+  },
+  "work.task.reopened": {
+   "notice": "info"
+  },
+  "work.assignment.created": {
+   "notice": "info",
+   "sound": "tool"
+  },
+  "work.assignment.interrupted": {
+   "notice": "warning"
+  },
+  "work.assignment.released": {
+   "notice": "info"
+  },
+  "work.result.committed": {
+   "notice": "info"
+  },
+  "work.result.blocked": {
+   "notice": "warning",
+   "sound": "warn"
+  },
+  "work.task.verified": {
+   "notice": "good",
+   "sound": "chime"
+  },
   "crew.arrived": {
    "notice": "good",
    "sound": "chime"

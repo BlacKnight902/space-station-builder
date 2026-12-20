@@ -16,5 +16,6 @@
 | [0012](0012-spatial-model-places-layouts-geometry.md) | Spatial model: places (simulation), layouts and geometry (presentation) | **Accepted** (owner, 2026-12-10) |
 | [0013](0013-3d-approach-and-renderer.md) | Hybrid 3D presentation, room by room, on the Mobile renderer | **Accepted** (owner, 2026-12-10; Mobile renderer, O3) |
 | [0014](0014-persistence-safety-and-history-retention.md) | Safe saves, schema versions and history retention | Points 1–3 **Accepted** (owner, 2026-12-10); point 4 Proposed |
+| [0015](0015-deterministic-work-exchange.md) | Deterministic work exchange across Civilization and Environment | **Accepted** (owner, 2026-12-18); contract implementation in progress |
 
 Statuses use the vocabulary in CONTRIBUTING.md. Only the owner sets *Accepted*.

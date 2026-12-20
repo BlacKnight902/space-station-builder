@@ -40,10 +40,12 @@ static func occupancy(civ: Dictionary) -> Dictionary:
 
 ## Snapshot for the environment: effort spent this minute, per place. Engineers'
 ## effort maintains equipment; everyone else's grows food where that is the work.
-static func labour(civ: Dictionary) -> Dictionary:
+static func labour(civ: Dictionary, excluded_worker_ids: Dictionary = {}) -> Dictionary:
 	var out := {}
 	for id in sorted_ids(civ):
 		var p: Dictionary = civ.persons[id]
+		if excluded_worker_ids.has(id):
+			continue
 		if p.status != "active" or not p.has("needs") or p.activity.kind != "work" or p.location != p.activity.place:
 			continue
 		if not out.has(p.location):

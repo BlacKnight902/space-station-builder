@@ -135,6 +135,13 @@ static func apply(env: Dictionary, cmd: Dictionary, actor: Dictionary, f: Dictio
 	return null
 
 
+## Apply a physical result only after World has validated and ordered it.
+static func commit_work_result(env: Dictionary, result: Dictionary, f: Dictionary) -> Variant:
+	if not env.has("systems") or not env.systems.has("work"):
+		return null
+	return Systems.apply_work_result(env, result, f)
+
+
 ## One physical step. occ = {count: {place: n}, ids: {place: [person ids]}}; only counts are used.
 static func step(env: Dictionary, occ: Dictionary, f: Dictionary) -> void:
 	var t: int = f.tick
