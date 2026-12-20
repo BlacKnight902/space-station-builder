@@ -65,6 +65,7 @@ func run(t) -> void:
 		var b := Layouts.assign(s2.room(pl.id), lay2.places[pl.id], route)
 		t.eq(a, b, "%s: the same room gives the same placement" % pl.id)
 		t.eq(a.size(), room.occupants.size(), "%s: everyone in the room is placed" % pl.id)
+		# Upper/lower bunks share floor coordinates; bed_y distinguishes their physical 3D berths.
 		var spots := {}
 		var berth_ids := {}
 		for id in a:
