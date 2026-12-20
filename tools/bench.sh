@@ -50,6 +50,10 @@ if ! command -v "$GODOT" >/dev/null 2>&1; then
   exit 2
 fi
 
+if [[ -e "$OUT" ]]; then
+  echo "Benchmark output path already exists; refusing to overwrite: $OUT" >&2
+  exit 2
+fi
 mkdir -p "$OUT"
 if [[ -z "$PYTHON" ]]; then
   if command -v python3 >/dev/null 2>&1; then
