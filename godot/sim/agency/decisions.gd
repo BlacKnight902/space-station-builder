@@ -289,16 +289,20 @@ static func _maintenance_post(ctx: Dictionary) -> Variant:
 	var eq: Dictionary = ctx.cond.systems.equipment
 	var ids: Array = eq.keys()
 	ids.sort()
+	# An urgent remote fault takes priority over routine work at the current post.
+	# Otherwise, the engineer remains with local equipment that needs attention.
+	var worst = null
+	for id in ids:
+		if eq[id].condition < 850 and (worst == null or eq[id].condition < worst.condition):
+			worst = eq[id]
+	if worst != null:
+		return ctx.cond.places.get(worst.place, null)
 	var a: Dictionary = ctx.p.activity
 	if a.kind == "work":
 		for id in ids:
 			if eq[id].place == a.place and eq[id].condition < 950:
 				return ctx.cond.places.get(a.place, null)
-	var worst = null
-	for id in ids:
-		if eq[id].condition < 850 and (worst == null or eq[id].condition < worst.condition):
-			worst = eq[id]
-	return ctx.cond.places.get(worst.place, null) if worst != null else null
+	return null
 
 
 ## The injured lie down where the medic works (their home if there is no medic).
