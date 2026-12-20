@@ -1,7 +1,7 @@
 # First Playtest Build — Engineering Record
 
 **Candidate:** SSB 0.4.0 playtest-pre1  
-**Status:** Proposed build candidate; not a public release, milestone acceptance, or owner walkthrough acceptance.  
+**Status:** Merged 0.4.0 playtest candidate; not a public release, milestone acceptance, or owner walkthrough acceptance.  
 **Engine:** Godot 4.7.2 standard.  
 **Primary target:** Linux x86_64 (Lubuntu / Intel N100).  
 **Supplemental target:** Windows x86_64.
@@ -53,12 +53,12 @@ The canonical CI workflow is `.github/workflows/ci.yml`; the export job is gated
 
 | Gate | Required evidence | Status |
 |---|---|---|
-| Project import | Pinned Godot 4.7.2 import succeeds | Pass — pre-PR21 CI run 50652199845; refreshed final candidate pending |
-| Full regression | All registered Godot suites pass | Pass — CI run 50652199845 |
-| Linux export | Executable and PCK exist and are non-empty | Pass — CI run 50652199845 |
-| Windows export | PE executable and PCK exist and are non-empty | Pass — CI run 50652199845 |
-| Linux startup | Exported executable exits cleanly after headless startup smoke | Pass — CI run 50652199845 |
-| Package integrity | ZIPs and SHA-256 manifests created | Pass — CI run 50652199845 |
+| Project import | Pinned Godot 4.7.2 import succeeds | Pass — exact PR-head CI run 50653442890 |
+| Full regression | All registered Godot suites pass | Pass — exact PR-head CI run 50653442890 |
+| Linux export | Executable and PCK exist and are non-empty | Pass — exact PR-head CI run 50653442890 |
+| Windows export | PE executable and PCK exist and are non-empty | Pass — exact PR-head CI run 50653442890 |
+| Linux startup | Exported executable exits cleanly after headless startup smoke | Pass — exact PR-head CI run 50653442890 |
+| Package integrity | ZIPs and SHA-256 manifests created | Pass — exact PR-head CI run 50653442890 |
 | N100 graphical run | Real Lubuntu N100 run with resolution/FPS/visual observations | Owner playtest required |
 | Windows graphical run | Real Windows 11 run | Owner playtest required |
 | AC14/AC15 measurements | Raw reports from N100 and Windows; no fabricated measurements | Separate hardware benchmark gate |
@@ -69,4 +69,4 @@ A green CI build proves import, tests, export and the defined smoke check only. 
 
 ## Release boundary
 
-The artifact is a temporary GitHub Actions artifact attached to a workflow run in this public repository. Repository readers can download it, so it is not a private distribution even though it is not a public release. Its configured retention period is 14 days. No public release, version tag, milestone acceptance, ADR acceptance or scientific-validation claim is created by this record. The build is not complete until the candidate CI run succeeds and the artifact can be downloaded and inspected.
+The artifact is a temporary GitHub Actions artifact attached to a workflow run in this public repository. Repository readers can download it, so it is not a private distribution even though it is not a public release. Its configured retention period is 14 days. No public release, version tag, milestone acceptance, ADR acceptance or scientific-validation claim is created by this record. The candidate CI run succeeded and uploaded artifact `SSB-0.4.0-playtest-pre1-6ac7f0647d8629a5e81889ccfe5f253d447551f4` (artifact ID `17377316187`, 66,676,258 bytes, expires 3 January 2027). It is downloadable from [Actions run 50653442890](https://github.com/BlacKnight902/space-station-builder/actions/runs/50653442890). This completes the automated build/package gate; graphical owner playtest, AC14/AC15 hardware measurements, AC16 and O10 remain open.
