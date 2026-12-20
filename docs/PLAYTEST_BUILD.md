@@ -51,12 +51,12 @@ The canonical CI workflow is `.github/workflows/ci.yml`; the export job is gated
 
 | Gate | Required evidence | Status |
 |---|---|---|
-| Project import | Pinned Godot 4.7.2 import succeeds | Pending candidate CI |
-| Full regression | All registered Godot suites pass | Pending candidate CI |
-| Linux export | Executable and PCK exist and are non-empty | Pending candidate CI |
-| Windows export | PE executable and PCK exist and are non-empty | Pending candidate CI |
-| Linux startup | Exported executable exits cleanly after headless startup smoke | Pending candidate CI |
-| Package integrity | ZIPs and SHA-256 manifests created | Pending candidate CI |
+| Project import | Pinned Godot 4.7.2 import succeeds | Pass — CI run 50652199845 |
+| Full regression | All registered Godot suites pass | Pass — CI run 50652199845 |
+| Linux export | Executable and PCK exist and are non-empty | Pass — CI run 50652199845 |
+| Windows export | PE executable and PCK exist and are non-empty | Pass — CI run 50652199845 |
+| Linux startup | Exported executable exits cleanly after headless startup smoke | Pass — CI run 50652199845 |
+| Package integrity | ZIPs and SHA-256 manifests created | Pass — CI run 50652199845 |
 | N100 graphical run | Real Lubuntu N100 run with resolution/FPS/visual observations | Owner playtest required |
 | Windows graphical run | Real Windows 11 run | Owner playtest required |
 | AC14/AC15 measurements | Raw reports from N100 and Windows; no fabricated measurements | Separate hardware benchmark gate |
