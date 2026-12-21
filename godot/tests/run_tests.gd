@@ -22,6 +22,21 @@ const SUITES := {
 	"scenes": "res://tests/suites/test_scenes.gd",
 	"life": "res://tests/suites/test_life.gd",
 	"station": "res://tests/suites/test_station.gd",
+	"orbital_illumination": "res://tests/suites/test_orbital_illumination.gd",
+	"solar_power": "res://tests/suites/test_solar_power.gd",
+	"electrical_power": "res://tests/suites/test_electrical_power.gd",
+	"thermal_network": "res://tests/suites/test_thermal_network.gd",
+	"atmosphere_model": "res://tests/suites/test_atmosphere_model.gd",
+	"water_model": "res://tests/suites/test_water_model.gd",
+	"waste_model": "res://tests/suites/test_waste_model.gd",
+	"structure_model": "res://tests/suites/test_structure_model.gd",
+	"reliability_model": "res://tests/suites/test_reliability_model.gd",
+	"observation_model": "res://tests/suites/test_observation_model.gd",
+	"communications_model": "res://tests/suites/test_communications_model.gd",
+	"manufacturing_model": "res://tests/suites/test_manufacturing_model.gd",
+	"crop_resource_model": "res://tests/suites/test_crop_resource_model.gd",
+	"exposure_model": "res://tests/suites/test_exposure_model.gd",
+	"institution_model": "res://tests/suites/test_institution_model.gd",
 }
 
 
@@ -50,8 +65,6 @@ func _initialize() -> void:
 			if "tree" in s:
 				s.tree = self
 			s.run(h)
-			# A script error aborts run() silently; only a suite that reached its
-			# last line sets completed, so an aborted suite counts as a failure.
 			h.begin("suite")
 			h.check(s.completed == true, "%s ran to completion" % name)
 		var n_fail := h.failures()
