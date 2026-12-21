@@ -87,3 +87,28 @@ Recent NASA evidence strengthens the existing requirement to model root-zone wat
 **Model requirements:** keep supplied irrigation, root-zone retained water, root-accessible water, drainage/recovery and loss distinct. Represent moisture/saturation and aeration as separate conditions. Where the growth hardware supports nutrient solution, pH, electrical conductivity and dissolved oxygen may be sensed and controlled. For reduced-gravity systems, capillary geometry, wetting, gas-liquid separation and bubble management replace assumed gravity drainage. Couple sustained waterlogging, deficit and repeated wilting to species/cultivar-specific growth and quality response only within calibrated evidence ranges.
 
 **Scope restraint:** these are model/specification requirements for player-operated crop systems. Do not add full CFD, root-scale fluid simulation or a detailed microbiome model to the starter game. A validated aggregate root-zone state and equipment failure model are sufficient until a player-facing decision requires greater resolution. Existing growth-kernel potential remains a calibrated input; this evidence does not validate its growth response or yield parameters.
+
+
+## Research refinement — greenhouse, environmental-compartment and crop-batch architecture — 21 December 2026
+
+The controlled-environment evidence supports independently managed growing environments within a shared agricultural facility, but does not support a mandatory one-greenhouse-per-crop design.
+
+**Required hierarchy and ownership:**
+
+1. **Agricultural facility / greenhouse structure:** the physical enclosure, structural boundaries, access, shared services and equipment locations. Environment owns its physical state.
+2. **Environmental compartment:** a defined atmosphere/thermal/airflow zone with explicit boundaries and ventilation or exchange links. Environment owns gas inventories, temperature, humidity, circulation, contaminant loads, control equipment and isolation state under SCI-ATM-001/SCI-THM-001.
+3. **Crop batch:** a species/cultivar and developmental-stage population with density, canopy, biomass, health, production and resource demand. Environment owns physical crop state; Civilization owns agronomic knowledge, worker actions and institutional records.
+4. **Root-zone module:** a separately represented water/nutrient/aeration delivery and retention system associated with one or more crop batches. It tracks root-accessible water, retained water, aeration/oxygen, nutrient state and relevant contamination independently of the shoot-zone atmosphere.
+5. **Sensors and control loops:** observations and actuators attach to the physical quantity and scope they actually measure or affect. A root-zone sensor does not imply independent atmospheric control; a chamber sensor does not imply every crop has identical local conditions.
+
+**Model requirements:**
+- A greenhouse may contain one or more environmental compartments; a compartment may contain multiple compatible crop batches and root-zone modules.
+- Crop batches consume light, water, nutrients and CO2, exchange O2, water vapour and heat, and may emit trace gases such as ethylene. Crop-specific and developmental-stage-specific source/sink terms must be supported where they materially affect plant health, crew exposure, equipment or other crops.
+- Atmospheric exchange between compartments is an explicit, capacity-limited flow or leakage relationship. Do not assume instantaneous station-wide mixing. Isolation, recirculation, filtration/scrubbing and shared cabin-air connections are distinct configurations.
+- Each crop batch uses a sourced/calibrated response profile. Different batches may share a compartment when their environmental requirements and emissions are compatible within a documented operating envelope. A mismatch may create measurable yield/quality penalties or justify zoning; it must not automatically force separation.
+- Root-zone modules retain their own moisture, aeration, nutrient and delivery state. Separate root-zone control can exist inside a shared atmospheric compartment, as demonstrated by the APH root-module design; it must not be misrepresented as independent atmosphere control.
+- Shared power, water, nutrient preparation, waste processing, thermal rejection and maintenance can serve multiple compartments. Local equipment and compartment controls draw from those shared capacities and remain exposed to shared-service failures.
+
+**Evidence and limitations:** NASA's Advanced Plant Habitat is one environmentally controlled growth chamber with extensive monitoring and control. Its removable science carrier includes four independently controllable root modules with moisture and subsurface oxygen sensing; this demonstrates root-zone modularity, not four independent atmospheres. NASA's closed-chamber crop studies show ethylene levels vary by species and growth stage and rise during rapid canopy expansion; tomato ripening can produce a pronounced increase. These findings support crop-generated atmospheric loads and compartment-level contaminant accounting, but do not by themselves establish universal phytotoxic thresholds or crop-pair incompatibility rules. See SRC-AGR-006 through SRC-AGR-008.
+
+**Scope restraint:** do not add full CFD, leaf-scale microclimate simulation or mandatory per-crop atmosphere isolation to the starter game. Begin with well-mixed compartment inventories, explicit exchange edges, crop-batch source/sink terms and root-zone modules. Increase resolution only when a player-facing decision or validation result requires it. The number and grouping of compartments should emerge from crop compatibility, hazard containment, facility cost and operational trade-offs.
