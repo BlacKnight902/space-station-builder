@@ -123,3 +123,16 @@ NASA's 2026 work adds evidence that biofilm is a material water-recovery reliabi
 **Model requirements:** microbial burden, organic loading, biofilm accumulation and dissolved chemical contaminants are distinct quantities. Biofilm may reduce flow capacity and treatment performance, increase maintenance and consumable demand, and damage equipment. Biological pretreatment must have explicit feed conditions, process outputs, biomass/residual handling and failure/containment behaviour. Biologically conditioned effluent is not automatically potable or crop-safe; release for each use requires downstream treatment and quality criteria.
 
 **Scope restraint:** use an aggregate microbial/biofilm state and observable process consequences. Do not simulate individual species, community ecology or biofilm fluid mechanics in the base game. The Aeration Module is a conditional advanced technology, not standard starter equipment. Do not import its proposed performance as an established recovery parameter.
+
+
+## Research refinement — crop-specific recirculation and compatibility — 21 December 2026
+
+Root-zone compatibility is independent of atmospheric compatibility. A shared nutrient-water loop can couple otherwise separate crop batches through both chemistry and biology:
+- Crop-specific nutrient uptake, evapotranspiration, source-water chemistry and substrate exchange change pH, EC and individual ion concentrations. pH and EC alone are insufficient to establish that recovered solution remains suitable for every connected crop.
+- Reuse can accumulate root exudates with phytotoxic effects (autotoxicity), depending on crop, concentration and time.
+- Hydraulic connectivity can distribute root pathogens and waterborne viruses across connected crops. Treatment efficacy depends on the target organism, dose, water quality, flow and verification; no universal disinfection setting is established here.
+- Closed-loop reuse can reduce water/fertilizer losses but requires monitoring, treatment, nutrient reconditioning and sometimes managed partial renewal.
+
+**Architecture implication:** support independent root-zone loops, shared loops, and shared central water/nutrient preparation with locally isolated return loops as distinct configurations. Do not equate shared water source with shared recirculation. Record loop membership and physical flow paths explicitly. See SRC-AGR-014 and SRC-AGR-015.
+
+**Scope restraint:** model aggregate water/nutrient chemistry and microbial/contamination state with traceable flows and treatment; do not simulate individual microbial taxa or root-exudate chemistry in the starter game. Do not assign quantitative compatibility or infection probabilities without configuration-specific validation.
