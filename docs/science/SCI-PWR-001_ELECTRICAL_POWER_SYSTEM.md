@@ -136,3 +136,11 @@ Synthetic tests verify code against the specification. They do not validate a ch
 ## 11. Status
 
 Specified; production integer modules implement array conversion from supplied incident flux (`godot/sim/environment/solar_power.gd`), one aggregate bus and battery/load accounting (`godot/sim/environment/electrical_power.gd`). Tests: `godot/tests/suites/test_solar_power.gd` and `godot/tests/suites/test_electrical_power.gd`. The modules implement deterministic priority load allocation, per-load path capacity/efficiency, battery charge/discharge limits and an energy ledger. These modules are not yet integrated into Environment/World. Multi-bus topology, circuit protection/fault isolation, voltage/current dynamics, chemistry-specific ageing, thermal coupling, system reliability, independent engineering reference validation and owner acceptance remain open. SCI-PWR-001 cannot be closed until SCI-ORB-001 is integrated or its outputs are provided through a validated boundary, SCI-THM-001 receives waste heat, and a defined reference electrical architecture is selected.
+
+## Research refinement — power-system trade-offs in advanced oxygen recovery — 21 December 2026
+
+NASA's 2026 system-of-systems oxygen-recovery study explicitly compares recovery technology in the context of full ECLSS resource performance, system complexity and mission-level mass demand (SRC-ATM-002). This supports the existing requirement that advanced life-support technologies be evaluated against the station power system rather than rewarded solely for a higher oxygen-recovery fraction.
+
+When advanced Sabatier/RWGS/Bosch or hydrogen-recovery processes become player-operable, their parameter profiles must include evidence-backed electrical loads, operating duty, startup/shutdown behaviour and any auxiliary loads. Compare recovered oxygen and consumable savings against electrical demand, equipment mass, thermal rejection, maintenance and reliability. Do not assign a numeric load from the cited system-level presentation; obtain process-specific measured or qualified data first.
+
+**Scope restraint:** this is an interface and technology-evaluation requirement. It does not justify detailed reactor simulation or additional power-management gameplay before such equipment is available to the player.
