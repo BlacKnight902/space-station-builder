@@ -119,3 +119,13 @@ Required validation:
 ## 11. Status
 
 Specified at model-contract level. No production atmosphere species-network implementation or scientific validation is claimed. Existing scalar pressure/air-quality gameplay variables remain legacy abstractions until explicitly migrated and differentially/regression tested.
+
+## Research refinement — integrated oxygen recovery process boundary — 21 December 2026
+
+NASA's 2026 system-of-systems study proposes evaluating Sabatier, reverse water-gas shift (RWGS) and Bosch options within a complete ECLSS architecture, comparing resource recovery, system complexity and mission-level mass demand. This is an integrated evaluation approach, not evidence that each process is operationally deployed. Source: SRC-ATM-002.
+
+NASA's 2025 S-Bosch study models coupled reactions and includes species, momentum and energy balances, solid-carbon deposition, reactor void reduction, permeability changes and catalyst degradation. The report states that kinetic parameters taken from literature still require experimental determination for model validation. Source: SRC-ATM-003. NASA's SCOR project describes continuous Bosch and hydrogen-recovery technology development, including brassboard hardware and kinetic models; do not confuse these development deliverables with flight-qualified operational performance. Source: SRC-ATM-004.
+
+**Model requirements:** oxygen recovery is a coupled material-conversion process, not a percentage bonus. Define the interface flows for CO2, hydrogen, water, oxygen, solid carbon and process residuals, with explicit cross-domain energy and heat exchanges. Recovery claims must distinguish theoretical limits, model predictions, laboratory/ground tests, brassboard demonstrations, flight demonstrations and operational qualification. No theoretical 100% recovery value may be used as an achieved gameplay rate without configuration-specific evidence.
+
+**Scope restraint:** detailed reaction kinetics and reactor internals belong to a later technology path. For current gameplay, preserve mass/energy boundaries and the effects of available recovery equipment without simulating chemistry the player cannot design or operate.
