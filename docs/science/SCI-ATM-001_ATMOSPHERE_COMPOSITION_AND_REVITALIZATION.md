@@ -129,3 +129,20 @@ NASA's 2025 S-Bosch study models coupled reactions and includes species, momentu
 **Model requirements:** oxygen recovery is a coupled material-conversion process, not a percentage bonus. Define the interface flows for CO2, hydrogen, water, oxygen, solid carbon and process residuals, with explicit cross-domain energy and heat exchanges. Recovery claims must distinguish theoretical limits, model predictions, laboratory/ground tests, brassboard demonstrations, flight demonstrations and operational qualification. No theoretical 100% recovery value may be used as an achieved gameplay rate without configuration-specific evidence.
 
 **Scope restraint:** detailed reaction kinetics and reactor internals belong to a later technology path. For current gameplay, preserve mass/energy boundaries and the effects of available recovery equipment without simulating chemistry the player cannot design or operate.
+
+
+## Research refinement — greenhouse environmental compartments and crop atmospheric exchange — 21 December 2026
+
+Agricultural atmosphere must be represented as part of the station's compartment network, not as a single global greenhouse condition. SCI-AGR-001 defines the greenhouse/crop/root-zone hierarchy; this model owns the physical atmosphere and exchange.
+
+**Requirements:**
+- A greenhouse may contain one or more atmosphere compartments. Each has its own gas-species inventories, volume, temperature input, humidity, contaminant inventory, ventilation connections, control equipment and isolation state.
+- Crop batches are located in a specific atmosphere compartment and contribute species-specific, stage-dependent exchange terms where supported: CO2 uptake/release, O2 release/consumption, transpired water vapour, sensible/latent heat boundary terms, and trace-gas emissions such as ethylene.
+- Crop emissions are source terms, not decorative crop attributes. Their accumulation depends on biomass, developmental stage, compartment volume, ventilation/exchange, leakage and removal equipment. Do not assign a universal emission rate or toxicity threshold without a source and applicable configuration.
+- Explicitly represent shared cabin-air, recirculated, filtered, scrubbed and isolated configurations. A compartment boundary is not necessarily a hermetic seal; exchange edges and equipment determine the actual transfer.
+- Local temperature/humidity/light controls and root-zone control may differ in scope. Do not infer independent atmospheric control from independently controlled root modules.
+- Shared environmental services remain Environment-owned networks. Their capacity, allocation, failure and maintenance consequences must propagate to all dependent compartments.
+
+**Evidence boundary:** NASA's Advanced Plant Habitat demonstrates one controlled growth chamber with extensive environmental monitoring/control and independently controlled root modules. NASA closed-chamber studies demonstrate that ethylene production differs by crop and developmental stage and may rise sharply during rapid growth or tomato ripening (SRC-AGR-006 through SRC-AGR-008). This justifies tracking relevant crop atmospheric loads and the option to manage compartments separately. It does not establish universal crop injury thresholds, an optimal number of zones, or a requirement for complete atmospheric isolation.
+
+**Scope restraint:** begin with deterministic well-mixed compartment inventories and explicit flow edges. Detailed plume transport, canopy CFD and spatially resolved concentration fields remain omissions unless the player must make a decision that depends on them or validation shows the aggregate model is inadequate.
