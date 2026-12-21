@@ -76,3 +76,14 @@ Validation: reproduce independent controlled-environment crop datasets for selec
 A pure resource-balance kernel now limits a supplied calibrated potential-growth value by available CO₂, water and nutrients using integer mass accounting. It does not yet calculate potential growth from light/temperature/atmosphere response curves, photosynthetic O₂ output, crop stage, edible yield or nutritional quality, and is not integrated into station state.
 
 Specified at model-contract level. Existing grow timer/harvest logic remains a gameplay abstraction and is not scientifically validated.
+
+## Research refinement — root-zone water, aeration and moisture stress — 21 December 2026
+
+Recent NASA evidence strengthens the existing requirement to model root-zone water and gas conditions separately from total irrigation volume.
+
+- NASA's PWM 5/6 ISS demonstrations varied root-module geometry, flow rates, channel fill levels and analog root density, and investigated passive capillary delivery, bubble separation, gas diversion, aeration and nutrient/water delivery. The 2026 conference paper is explicit that the ISS ebb-and-flow demonstration used simulated roots and simulated nutrient solution; lettuce growth in printed root modules was demonstrated in ground tests over 28 days. Do not claim that this ISS demonstration established a complete crop-growth response. Sources: SRC-AGR-003 and SRC-AGR-004.
+- NASA's PH-07 ISS study examined moisture treatments in red romaine lettuce. Its preliminary report describes impaired growth under flood, drought and repeated wilt treatments compared with controls; microbial, nutritional and food-safety analyses were still underway in the report. Its small experimental design and preliminary status limit generalization. Source: SRC-AGR-005.
+
+**Model requirements:** keep supplied irrigation, root-zone retained water, root-accessible water, drainage/recovery and loss distinct. Represent moisture/saturation and aeration as separate conditions. Where the growth hardware supports nutrient solution, pH, electrical conductivity and dissolved oxygen may be sensed and controlled. For reduced-gravity systems, capillary geometry, wetting, gas-liquid separation and bubble management replace assumed gravity drainage. Couple sustained waterlogging, deficit and repeated wilting to species/cultivar-specific growth and quality response only within calibrated evidence ranges.
+
+**Scope restraint:** these are model/specification requirements for player-operated crop systems. Do not add full CFD, root-scale fluid simulation or a detailed microbiome model to the starter game. A validated aggregate root-zone state and equipment failure model are sufficient until a player-facing decision requires greater resolution. Existing growth-kernel potential remains a calibrated input; this evidence does not validate its growth response or yield parameters.
