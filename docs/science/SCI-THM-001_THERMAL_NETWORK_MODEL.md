@@ -142,3 +142,11 @@ Synthetic tests verify the implementation against equations. They do not validat
 ## 11. Status
 
 Specified at aggregate network-model level. Integer-only production code exists in `godot/sim/environment/thermal_network.gd` for thermal-energy state updates, aggregate conduction and bounded radiative exchange (0–500 K; up to 100 m² radiator area per node; 0.01 K radiative calculation quantum). The module is not yet integrated into Environment/World. Tests: `godot/tests/suites/test_thermal_network.gd`. Verification is pending latest CI. No independent scientific validation or owner acceptance is claimed. This model must be connected to SCI-ORB-001 and SCI-PWR-001 before claiming an integrated orbit-to-thermal-to-power chain.
+
+## Research refinement — process heat and thermal integration for oxygen recovery — 21 December 2026
+
+NASA's S-Bosch modelling work includes reactor energy balances, temperature-dependent reaction kinetics, carbon deposition and catalyst degradation (SRC-ATM-003). The 2026 system-of-systems study also evaluates oxygen recovery as part of the complete ECLSS rather than an isolated component (SRC-ATM-002).
+
+For any future player-operable high-temperature recovery process, define process heat input, thermal storage, heat rejection, operating temperature envelope, startup/shutdown transients and thermal interactions with adjacent equipment. Heat demand and rejection must be included in the whole-system comparison alongside material recovery, electrical demand, mass and maintenance. The cited research does not supply a validated SSB reactor heat profile; no numerical setpoint or load should be inferred from its abstract.
+
+**Scope restraint:** retain this as an advanced-technology interface requirement. Do not introduce high-temperature reactor simulation into the current base-game loop.
