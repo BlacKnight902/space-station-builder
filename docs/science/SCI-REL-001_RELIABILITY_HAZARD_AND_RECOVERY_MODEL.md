@@ -81,3 +81,16 @@ NASA's 2026 biofilm research documents flow-path clogging, equipment damage and 
 Where corresponding equipment is available to the player, include biofilm-related restriction/fouling, treatment derating, detection latency, maintenance and residual-risk consequences. For advanced carbon-forming reactors, include deposition, catalyst degradation and process-path restriction only when the relevant technology is implemented. Do not assign failure probabilities without component-specific evidence. Detection, isolation, cleaning/repair and verification after restoration remain separate lifecycle steps.
 
 **Scope restraint:** the current reliability kernel's generic dependency and common-cause logic does not yet constitute a validated fouling or reactor-degradation model. These are future domain refinements, not evidence that such behaviour is implemented.
+
+
+## Research refinement — agricultural compartment containment and shared-service failures — 21 December 2026
+
+Where greenhouse zoning is implemented, reliability analysis must distinguish local containment from shared infrastructure dependencies.
+
+- Local failures may include fan/pump failure, valve misposition, sensor drift, lighting failure, nutrient-delivery blockage, filter/scrubber exhaustion, contamination or loss of compartment control.
+- Isolation can limit contaminant or atmosphere transfer only if the relevant boundaries, valves and bypass paths actually support it. A displayed “isolated” state must correspond to physical topology and equipment capability.
+- Compartments may still share power buses, thermal rejection, water preparation, nutrient supply, waste processing, data/control or maintenance access. Those shared dependencies create common-cause or cascading failure paths.
+- Detection, diagnosis, isolation, degraded operation, repair and requalification remain separate. A failed sensor may conceal a deteriorating compartment; isolation may protect other zones while reducing available growing capacity.
+- Do not assign crop-disease or ethylene failure probabilities from the existence of these mechanisms. Rates and thresholds require configuration-specific evidence.
+
+This is an architectural failure-analysis requirement, not a claim that compartment isolation or automated containment is currently implemented in SSB.
