@@ -114,3 +114,11 @@ Validation:
 ## 9. Status
 
 Specified at model-contract level. No production waste-stream network, process kinetics or scientific validation is claimed. Existing waste abstractions remain incomplete until mapped to these stream and balance contracts.
+
+## Research refinement — biological wastewater conditioning and biofilm residuals — 21 December 2026
+
+NASA's managed-microbial Aeration Module work treats organic loading in condensate and urine distillate before downstream physical-chemical treatment. It is a technology-development effort using representative wastewater recipes, targeting TRL 4 to 5; possible plant-system reuse of effluent is being evaluated. It is not an operationally qualified waste-processing pathway. Sources: SRC-WAT-002 and SRC-WAT-003.
+
+Where a biological treatment process is represented, account for feedstock composition, oxygen input, process energy/heat, treated liquid, biomass, separated solids, off-gas and all residuals. Do not make organic mass disappear through a generic “biological processing” action. Biofilm removed from equipment, spent media and treatment sludge remain explicit waste/residual streams with appropriate contamination and handling state.
+
+**Scope restraint:** the base game needs typed waste and residual accounting plus player-relevant contamination/maintenance consequences, not individual microbial populations or detailed reactor chemistry. Any treated output routed to agriculture or potable storage must pass the separate SCI-WAT-001 quality gate.
