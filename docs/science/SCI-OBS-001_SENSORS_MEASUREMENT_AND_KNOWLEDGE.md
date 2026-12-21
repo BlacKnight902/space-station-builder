@@ -69,3 +69,14 @@ Specified at model-contract level. Existing research/knowledge abstractions are 
 NASA's PWM work describes monitoring/control variables including nutrient-solution pH, electrical conductivity and dissolved oxygen; NASA's PH-07 work measured controlled substrate-moisture conditions and assessed plant/microbiome outcomes (SRC-AGR-004, SRC-AGR-005). These support adding root-zone moisture and, where the selected hardware uses nutrient solution, pH, electrical conductivity and dissolved-oxygen observations to the candidate sensor catalogue.
 
 These variables are not mandatory sensors for every crop chamber. Sensor selection must follow the process and the player's actual equipment. Preserve calibration, drift, range, resolution, sampling interval, failure and uncertainty. An observation is not the underlying water or root-zone state; stale or faulty readings must not silently become authoritative truth.
+
+
+## Research refinement — greenhouse compartment and crop-specific observations — 21 December 2026
+
+The greenhouse architecture requires observations to be scoped to the quantity and physical level being measured:
+- Environmental-compartment instruments may measure temperature, humidity, CO2, O2, airflow and relevant trace contaminants such as ethylene.
+- Crop-batch observations may include canopy/leaf temperature, growth stage, biomass or health indicators where the selected instrument supports them.
+- Root-zone instruments may measure moisture and oxygen, with pH, electrical conductivity and dissolved oxygen where nutrient-solution hardware makes those quantities relevant.
+- Control-system state (valve, fan, pump, scrubber, light bank) is not equivalent to a sensor measurement of the resulting physical condition.
+
+APH's extensive sensor suite and independent root-module moisture/O2 sensors support multi-level monitoring, but do not establish that every crop or every compartment needs every sensor. Select instruments according to the process, risk and player decision. Preserve location, scope, sampling cadence, calibration, uncertainty, latency and failure state. Do not treat one chamber reading as proof that all root zones or crop canopies share identical conditions.
