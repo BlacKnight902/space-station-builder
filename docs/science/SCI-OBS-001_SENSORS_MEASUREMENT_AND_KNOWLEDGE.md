@@ -63,3 +63,9 @@ Validation: reproduce selected instrument response curves and calibration datase
 ## 7. Status
 
 Specified at model-contract level. Existing research/knowledge abstractions are not yet a general measurement and instrument model.
+
+## Research refinement — agricultural root-zone and water-treatment observations — 21 December 2026
+
+NASA's PWM work describes monitoring/control variables including nutrient-solution pH, electrical conductivity and dissolved oxygen; NASA's PH-07 work measured controlled substrate-moisture conditions and assessed plant/microbiome outcomes (SRC-AGR-004, SRC-AGR-005). These support adding root-zone moisture and, where the selected hardware uses nutrient solution, pH, electrical conductivity and dissolved-oxygen observations to the candidate sensor catalogue.
+
+These variables are not mandatory sensors for every crop chamber. Sensor selection must follow the process and the player's actual equipment. Preserve calibration, drift, range, resolution, sampling interval, failure and uncertainty. An observation is not the underlying water or root-zone state; stale or faulty readings must not silently become authoritative truth.
