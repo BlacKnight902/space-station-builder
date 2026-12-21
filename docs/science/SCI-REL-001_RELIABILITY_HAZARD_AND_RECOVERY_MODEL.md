@@ -73,3 +73,11 @@ Validation: compare selected failure modes and maintenance processes with compon
 ## 10. Status
 
 Specified at model-contract level. Existing wear, maintenance and breach mechanics are partial implementation abstractions and do not yet establish a complete reliability/safety model.
+
+## Research refinement — biofilm and advanced recovery equipment failure modes — 21 December 2026
+
+NASA's 2026 biofilm research documents flow-path clogging, equipment damage and reduced water-recovery efficiency, while comparing multiple mitigation techniques under smaller-scale ISS-like test conditions (SRC-WAT-003, SRC-WAT-004). NASA's proposed Aeration Module is still in development and evaluates compatibility with existing recovery systems (SRC-WAT-002). NASA's S-Bosch model identifies carbon/graphite deposition, reduced reactor void volume and permeability, and catalyst degradation as process-specific concerns (SRC-ATM-003).
+
+Where corresponding equipment is available to the player, include biofilm-related restriction/fouling, treatment derating, detection latency, maintenance and residual-risk consequences. For advanced carbon-forming reactors, include deposition, catalyst degradation and process-path restriction only when the relevant technology is implemented. Do not assign failure probabilities without component-specific evidence. Detection, isolation, cleaning/repair and verification after restoration remain separate lifecycle steps.
+
+**Scope restraint:** the current reliability kernel's generic dependency and common-cause logic does not yet constitute a validated fouling or reactor-degradation model. These are future domain refinements, not evidence that such behaviour is implemented.
