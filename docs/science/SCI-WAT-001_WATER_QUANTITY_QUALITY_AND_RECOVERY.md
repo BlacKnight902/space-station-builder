@@ -111,3 +111,15 @@ Validation:
 ## 11. Status
 
 Specified at model-contract level. No production quality-bearing water network or scientific validation is claimed. Existing scalar water stocks remain partial gameplay abstractions.
+
+## Research refinement — microbial burden, biofilm and biological pretreatment — 21 December 2026
+
+NASA's 2026 work adds evidence that biofilm is a material water-recovery reliability problem and that biologically mediated wastewater conditioning is under investigation.
+
+- NASA's Aeration Module work proposes controlled aerobic microbial treatment of organic loads in humidity condensate and urine distillate upstream of physical-chemical recovery. Testing uses representative wastewater recipes; the stated development objective is to move the module from TRL 4 to 5. Potential reuse of effluent in plant systems is being evaluated, not established as operational practice. Source: SRC-WAT-002.
+- NASA's Biofilm Test Stand presentation reports comparison of 17 mitigation techniques in smaller-scale ISS-like conditions, with attention to efficacy, complexity and integration. This is comparative development evidence, not a universal ranking or proof of flight qualification. Source: SRC-WAT-003.
+- NASA describes biofilm as a cause of clogging, equipment damage and reduced recovery-system efficiency. Source: SRC-WAT-004.
+
+**Model requirements:** microbial burden, organic loading, biofilm accumulation and dissolved chemical contaminants are distinct quantities. Biofilm may reduce flow capacity and treatment performance, increase maintenance and consumable demand, and damage equipment. Biological pretreatment must have explicit feed conditions, process outputs, biomass/residual handling and failure/containment behaviour. Biologically conditioned effluent is not automatically potable or crop-safe; release for each use requires downstream treatment and quality criteria.
+
+**Scope restraint:** use an aggregate microbial/biofilm state and observable process consequences. Do not simulate individual species, community ecology or biofilm fluid mechanics in the base game. The Aeration Module is a conditional advanced technology, not standard starter equipment. Do not import its proposed performance as an established recovery parameter.
