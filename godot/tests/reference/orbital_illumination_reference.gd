@@ -163,7 +163,12 @@ static func evaluate(orbit: Dictionary, elapsed_seconds: float, sun_position_m: 
 	var state := propagate(orbit, elapsed_seconds)
 	if not state.ok:
 		return state
+	var periapsis_radius := float(orbit.semi_major_axis_m) * (1.0 - float(orbit.eccentricity))
+	if periapsis_radius <= body_radius_m:
+		return _failure("orbit-intersects-central-body")
 	var spacecraft_position: PackedFloat64Array = state.position_m
+	if _length(spacecraft_position) <= body_radius_m:
+		return _failure("spacecraft-inside-central-body")
 	var sun_vector := _subtract(sun_position_m, spacecraft_position)
 	var sun_distance := _length(sun_vector)
 	if sun_distance <= 0.0:

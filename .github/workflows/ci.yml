@@ -41,7 +41,7 @@ jobs:
       - name: Compile every script
         run: timeout 120 "$GODOT" --headless --path godot -s tests/compile_all.gd
       - name: Scientific model suites
-        run: timeout 120 "$GODOT" --headless --path godot -s tests/run_tests.gd -- --suite=orbital_illumination,solar_power,electrical_power,thermal_network,atmosphere_model,water_model,waste_model,structure_model,reliability_model,observation_model,communications_model,manufacturing_model,crop_resource_model,exposure_model,institution_model
+        run: timeout 120 "$GODOT" --headless --path godot -s tests/run_tests.gd -- --suite=orbital_illumination,orbital_illumination_production,solar_power,electrical_power,thermal_network,atmosphere_model,water_model,waste_model,structure_model,reliability_model,observation_model,communications_model,manufacturing_model,crop_resource_model,exposure_model,institution_model
       - name: All suites
         run: timeout 1500 "$GODOT" --headless --path godot -s tests/run_tests.gd
       - uses: actions/upload-artifact@v7
@@ -76,7 +76,7 @@ jobs:
         run: '"$GODOT" --headless --path godot --import || true'
       - name: Primitives, differential and architecture suites against the JS fixtures
         timeout-minutes: 25
-        run: '"$GODOT" --headless --path godot -s tests/run_tests.gd -- --suite=primitives,differential,architecture,orbital_illumination,solar_power,electrical_power,thermal_network,atmosphere_model,water_model,waste_model,structure_model,reliability_model,observation_model,communications_model,manufacturing_model,crop_resource_model,exposure_model'
+        run: '"$GODOT" --headless --path godot -s tests/run_tests.gd -- --suite=primitives,differential,architecture,orbital_illumination,orbital_illumination_production,solar_power,electrical_power,thermal_network,atmosphere_model,water_model,waste_model,structure_model,reliability_model,observation_model,communications_model,manufacturing_model,crop_resource_model,exposure_model'
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -106,7 +106,7 @@ jobs:
         run: '"$GODOT" --headless --path godot --import || true'
       - name: Primitives, differential and architecture suites against the JS fixtures
         timeout-minutes: 25
-        run: '"$GODOT" --headless --path godot -s tests/run_tests.gd -- --suite=primitives,differential,architecture,orbital_illumination,solar_power,electrical_power,thermal_network,atmosphere_model,water_model,waste_model,structure_model,reliability_model,observation_model,communications_model,manufacturing_model'
+        run: '"$GODOT" --headless --path godot -s tests/run_tests.gd -- --suite=primitives,differential,architecture,orbital_illumination,orbital_illumination_production,solar_power,electrical_power,thermal_network,atmosphere_model,water_model,waste_model,structure_model,reliability_model,observation_model,communications_model,manufacturing_model'
       - uses: actions/upload-artifact@v7
         if: always()
         with:

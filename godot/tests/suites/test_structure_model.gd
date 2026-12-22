@@ -25,4 +25,17 @@ func run(t) -> void:
 	t.eq(overloaded.elements.panel.margin_permille, -166, "negative margin reports overload")
 	t.check(not Structure.evaluate({"unknown": {"allowable_load_n": 100, "applied_load_n": 50, "qualified": false}}).ok, "unqualified envelope rejected")
 	t.check(not Structure.evaluate({"bad": {"allowable_load_n": 0, "applied_load_n": 1, "qualified": true}}).ok, "zero capacity rejected")
+
+	t.begin("wide structural margin and zero-demand semantics")
+	var extreme := Structure.evaluate({"long_life_member": {"allowable_load_n": 1000000000000, "applied_load_n": 1, "qualified": true}})
+	t.check(extreme.ok, "maximum declared capacity with unit demand is accepted")
+	t.eq(extreme.minimum_margin_permille, 999999999999000, "minimum margin preserves the full 64-bit result")
+	var mixed := Structure.evaluate({
+		"loaded": {"allowable_load_n": 1000, "applied_load_n": 500, "qualified": true},
+		"unused": {"allowable_load_n": 1000000000000, "applied_load_n": 0, "qualified": true},
+	})
+	t.eq(mixed.minimum_margin_permille, 1000, "zero-demand elements do not mask the minimum loaded-element margin")
+	t.eq(mixed.elements.unused.margin_permille, null, "zero-demand margin is explicitly undefined")
+	var all_unused := Structure.evaluate({"unused": {"allowable_load_n": 100, "applied_load_n": 0, "qualified": true}})
+	t.eq(all_unused.minimum_margin_permille, null, "all-zero-demand system has no finite demand-relative margin")
 	completed = true

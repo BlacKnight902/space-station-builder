@@ -98,4 +98,10 @@ func run(t) -> void:
 	t.check(evaluation.ok, "integrated orbit/eclipse/array evaluation succeeds")
 	t.check(evaluation.has("sunlight_fraction") and evaluation.has("array"), "integrated result exposes physical outputs")
 	t.check(not Orbit.evaluate(orbit, 0.0, PackedFloat64Array([AU, 0.0, 0.0]), 0.0, 10.0, 0.3, PackedFloat64Array([1.0, 0.0, 0.0])).ok, "non-positive central-body radius rejected")
+	var intersecting_orbit := Orbit.evaluate(_orbit(0.2), 0.0, PackedFloat64Array([AU, 0.0, 0.0]), EARTH_RADIUS, 10.0, 0.3, PackedFloat64Array([1.0, 0.0, 0.0]))
+	t.check(not intersecting_orbit.ok, "integrated evaluator rejects an orbit whose periapsis intersects Earth")
+	t.eq(intersecting_orbit.reason, "orbit-intersects-central-body", "intersecting-orbit failure is explicit")
+	var oversized_body := Orbit.evaluate(orbit, 0.0, PackedFloat64Array([AU, 0.0, 0.0]), orbit.semi_major_axis_m + 1.0, 10.0, 0.3, PackedFloat64Array([1.0, 0.0, 0.0]))
+	t.check(not oversized_body.ok, "integrated evaluator rejects a station orbit inside the supplied body")
+	t.eq(oversized_body.reason, "orbit-intersects-central-body", "body intersection is detected before illumination")
 	completed = true
