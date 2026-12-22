@@ -7,7 +7,7 @@ const MAX_LOAD_N := 1000000000000
 
 static func evaluate(elements: Dictionary) -> Dictionary:
 	var results := {}
-	var minimum_margin_permille := 2147483647
+	var minimum_margin_permille: Variant = null
 	for element_id in elements:
 		var element: Dictionary = elements[element_id]
 		var capacity: int = int(element.get("allowable_load_n", -1))
@@ -15,15 +15,16 @@ static func evaluate(elements: Dictionary) -> Dictionary:
 		if capacity <= 0 or capacity > MAX_LOAD_N or demand < 0 or demand > MAX_LOAD_N or not bool(element.get("qualified", false)):
 			return {"ok": false, "reason": "unqualified-or-invalid-structural-envelope"}
 		if demand == 0:
-			results[element_id] = {"within_capacity": true, "margin_permille": 2147483647}
+			results[element_id] = {"within_capacity": true, "margin_permille": null}
 			continue
 		var margin := int(((capacity - demand) * 1000) / demand)
 		results[element_id] = {"within_capacity": demand <= capacity, "margin_permille": margin}
-		minimum_margin_permille = mini(minimum_margin_permille, margin)
+		if minimum_margin_permille == null or margin < int(minimum_margin_permille):
+			minimum_margin_permille = margin
 	return {
 		"ok": true,
 		"elements": results,
-		"minimum_margin_permille": minimum_margin_permille if not results.is_empty() else 0,
+		"minimum_margin_permille": minimum_margin_permille,
 		"within_capacity": _all_within_capacity(results),
 	}
 
