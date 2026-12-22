@@ -30,9 +30,15 @@ static func transfer(tanks: Dictionary, source_id: String, target_id: String, wa
 		return {"ok": false, "reason": "tank-capacity-exceeded"}
 	var next := tanks.duplicate(true)
 	for contaminant_id in contaminants_mg:
+		if typeof(contaminants_mg[contaminant_id]) != TYPE_INT:
+			return {"ok": false, "reason": "invalid-contaminant-transfer"}
 		var amount: int = int(contaminants_mg[contaminant_id])
-		if amount < 0 or amount > MAX_MASS_MG or int(source.get("contaminants_mg", {}).get(contaminant_id, 0)) < amount:
+		var source_amount: int = int(source.get("contaminants_mg", {}).get(contaminant_id, 0))
+		var target_amount: int = int(target.get("contaminants_mg", {}).get(contaminant_id, 0))
+		if amount < 0 or amount > MAX_MASS_MG or source_amount < amount:
 			return {"ok": false, "reason": "insufficient-contaminant-inventory"}
+		if target_amount + amount > MAX_MASS_MG:
+			return {"ok": false, "reason": "target-contaminant-capacity-exceeded"}
 	next[source_id].water_mg -= water_mg
 	next[target_id].water_mg += water_mg
 	for contaminant_id in contaminants_mg:
