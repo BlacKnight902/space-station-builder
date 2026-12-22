@@ -31,6 +31,14 @@ func run(t) -> void:
 	t.begin("capacity and invalid treatment rejected")
 	t.check(not Water.transfer(tanks, "source", "target", 600000, {}).ok, "tank capacity overflow rejected")
 	t.check(not Water.transfer(tanks, "source", "target", 1000001, {}).ok, "transfer beyond source inventory rejected")
+	var full_contaminant_target := {
+		"source": {"water_mg": 1000, "capacity_mg": 1000, "contaminants_mg": {"salt": 10}},
+		"target": {"water_mg": 0, "capacity_mg": 1000, "contaminants_mg": {"salt": Water.MAX_MASS_MG}},
+	}
+	var rejected_contaminant := Water.transfer(full_contaminant_target, "source", "target", 1, {"salt": 1})
+	t.check(not rejected_contaminant.ok, "target contaminant inventory cannot exceed its declared maximum")
+	t.eq(rejected_contaminant.reason, "target-contaminant-capacity-exceeded", "contaminant overflow has an explicit failure reason")
+	t.eq(full_contaminant_target.target.contaminants_mg.salt, Water.MAX_MASS_MG, "failed transfer leaves the original target inventory unchanged")
 	t.check(not Water.treat(lot, 1001, {}).ok, "recovery above 100 percent rejected")
 	t.check(not Water.treat(lot, 900, {"salt": 1001}).ok, "contaminant removal above 100 percent rejected")
 	completed = true
