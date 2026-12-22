@@ -22,6 +22,7 @@ const SUITES := {
 	"scenes": "res://tests/suites/test_scenes.gd",
 	"life": "res://tests/suites/test_life.gd",
 	"station": "res://tests/suites/test_station.gd",
+	"orbital_illumination": "res://tests/suites/test_orbital_illumination.gd",
 }
 
 
