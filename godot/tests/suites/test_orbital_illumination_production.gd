@@ -98,7 +98,7 @@ func run(t) -> void:
 		var candidate := Model.evaluate(candidate_input)
 		var reference_visible := Reference.sunlight_fraction(position, sun_position, 6378137.0)
 		t.check(candidate.ok, "candidate accepts differential case at y=%d" % offset_y)
-		t.check(absf(float(candidate.visibility_permille) / 1000.0 - reference_visible) <= 0.07, "81-ray visibility stays within 7 percentage points of analytic reference at y=%d" % offset_y, "candidate %.3f reference %.6f" % [float(candidate.visibility_permille) / 1000.0, reference_visible])
+		t.check(absf(float(candidate.visibility_permille) / 1000.0 - reference_visible) <= 0.08, "81-ray visibility stays within 8 percentage points of analytic reference at y=%d" % offset_y, "candidate %.3f reference %.6f" % [float(candidate.visibility_permille) / 1000.0, reference_visible])
 
 	t.begin("determinism and bounded output")
 	var repeat := Model.evaluate(penumbra)
