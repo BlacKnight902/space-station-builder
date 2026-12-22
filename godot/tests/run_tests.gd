@@ -18,6 +18,7 @@ const SUITES := {
 	"life": "res://tests/suites/test_life.gd",
 	"station": "res://tests/suites/test_station.gd",
 	"orbital_illumination": "res://tests/suites/test_orbital_illumination.gd",
+	"orbital_illumination_production": "res://tests/suites/test_orbital_illumination_production.gd",
 	"solar_power": "res://tests/suites/test_solar_power.gd",
 	"electrical_power": "res://tests/suites/test_electrical_power.gd",
 	"thermal_network": "res://tests/suites/test_thermal_network.gd",
