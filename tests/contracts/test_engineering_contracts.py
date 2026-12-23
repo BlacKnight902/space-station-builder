@@ -244,6 +244,13 @@ class ContractTests(unittest.TestCase):
     def test_canonical_json_is_key_order_independent(self):
         self.assertEqual(canonical_json({"b":2,"a":1}), canonical_json({"a":1,"b":2}))
 
+    def test_mul_div_golden_vectors_are_reproducible(self):
+        import json
+        from pathlib import Path
+        from tools.engineering_contracts.export_mul_div_vectors import generate_vectors
+        fixture = Path(__file__).resolve().parents[1] / "fixtures" / "engineering" / "mul_div_golden_vectors.json"
+        self.assertEqual(json.loads(fixture.read_text(encoding="utf-8")), generate_vectors())
+
 
 if __name__ == "__main__":
     unittest.main()
