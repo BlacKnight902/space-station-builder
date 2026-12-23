@@ -39,7 +39,6 @@
       "required": [
         "envelope_m",
         "dry_mass_kg",
-        "inventory_mass_kg",
         "com_offset_m"
       ],
       "properties": {
@@ -50,16 +49,11 @@
           "type": "number",
           "minimum": 0
         },
-        "inventory_mass_kg": {
-          "type": "number",
-          "minimum": 0,
-          "description": "Current mass of operational fluids/gases/consumables. Derived from inventories; not a second independently mutable source."
-        },
         "com_offset_m": {
           "$ref": "#/$defs/vector3"
         }
       },
-      "description": "wet_mass_kg is derived as dry_mass_kg + inventory_mass_kg and is not stored as an independently authoritative value."
+      "description": "wet_mass_kg is derived as dry_mass_kg + buffers.fluid_mass_kg + buffers.gas_mass_kg; it is not stored independently."
     },
     "operating_state": {
       "type": "object",
@@ -112,7 +106,9 @@
         "temperature_k",
         "fluid_volume_m3",
         "gas_volume_m3",
-        "species_mol"
+        "species_mol",
+        "fluid_mass_kg",
+        "gas_mass_kg"
       ],
       "properties": {
         "thermal_capacitance_j_per_k": {
@@ -137,6 +133,16 @@
             "type": "number",
             "minimum": 0
           }
+        },
+        "fluid_mass_kg": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Current fluid inventory mass, derived from stored fluid inventory and its archetype-defined composition/density."
+        },
+        "gas_mass_kg": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Current gas inventory mass, derived from species amounts and the canonical species molar-mass catalogue."
         }
       }
     },
