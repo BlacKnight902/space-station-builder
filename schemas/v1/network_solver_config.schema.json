@@ -49,17 +49,13 @@
       "additionalProperties": false,
       "required": [
         "runtime_representation",
-        "fixed_point_scale",
         "rounding_mode",
-        "si_input_quantization"
+        "si_input_quantization",
+        "scale_by_quantity"
       ],
       "properties": {
         "runtime_representation": {
           "const": "SIGNED_INTEGER_FIXED_POINT"
-        },
-        "fixed_point_scale": {
-          "type": "integer",
-          "minimum": 1
         },
         "rounding_mode": {
           "enum": [
@@ -73,6 +69,64 @@
             "REJECT_UNREPRESENTABLE",
             "ROUND_USING_POLICY"
           ]
+        },
+        "scale_by_quantity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "temperature_k",
+            "pressure_pa",
+            "mass_kg",
+            "mass_flow_kg_s",
+            "vol_flow_m3_s",
+            "power_w",
+            "voltage_v",
+            "current_a",
+            "energy_j",
+            "charge_c"
+          ],
+          "properties": {
+            "temperature_k": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "pressure_pa": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "mass_kg": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "mass_flow_kg_s": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "vol_flow_m3_s": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "power_w": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "voltage_v": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "current_a": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "energy_j": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "charge_c": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
         }
       }
     },
