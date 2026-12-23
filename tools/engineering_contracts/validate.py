@@ -105,16 +105,18 @@ def validate_graph(nodes: dict[str, dict[str, Any]], edges: list[dict[str, Any]]
     return errors
 
 
-def signed_transfer(source_quantity: int, signed_flow: int) -> tuple[int, int]:
-    """Return updated endpoint inventories; positive flow is A->B by edge convention."""
-    if source_quantity < 0:
-        raise ValueError("quantity cannot be negative")
+def signed_transfer(inventory_a: int, inventory_b: int, signed_flow: int) -> tuple[int, int]:
+    """Return endpoint inventories; positive flow is A->B, negative is B->A."""
+    if inventory_a < 0 or inventory_b < 0:
+        raise ValueError("inventories cannot be negative")
     if signed_flow >= 0:
-        if signed_flow > source_quantity:
-            raise ValueError("transfer exceeds available source quantity")
-        return source_quantity - signed_flow, signed_flow
+        if signed_flow > inventory_a:
+            raise ValueError("transfer exceeds endpoint A inventory")
+        return inventory_a - signed_flow, inventory_b + signed_flow
     reverse = -signed_flow
-    return source_quantity + reverse, -reverse
+    if reverse > inventory_b:
+        raise ValueError("reverse transfer exceeds endpoint B inventory")
+    return inventory_a + reverse, inventory_b - reverse
 
 
 def effective_transport(edge: dict[str, Any], requested_flow: int) -> int:
