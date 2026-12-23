@@ -35,6 +35,31 @@ class SchemaTests(unittest.TestCase):
             self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
             self.assertTrue(schema["$id"].startswith("https://schemas.spacestationbuilder.dev/engineering/v1/"))
 
+    def test_valid_equipment_and_network_edge_resolve_external_schema_refs(self):
+        access = {"service_face":"FRONT",
+          "crew_working_volume":{"center_m":[0,0,0],"size_m":[1,1,1]},
+          "component_extraction_volume":{"center_m":[0,0,0],"size_m":[0.5,0.5,0.5]},
+          "restraint_search_radius_m":0.8,"requires_restraint":True,"base_repair_time_s":120,
+          "tuning_penalties":{"obstructed_working_space_multiplier":3,"missing_restraint_multiplier":1.5},
+          "classification":{"working_volume_obstruction_classes":["FLEXIBLE_CONDUIT"],
+                            "extraction_blocking_classes":["RIGID_PIPE"]}}
+        equipment = {"schema_version":"1.0.0","node_id":"HYD-TEST","archetype_id":"TEST",
+          "assembly_tier":"STANDARDIZED_RACK",
+          "physical":{"envelope_m":[1,1,2],"dry_mass_kg":100,"inventory_mass_kg":5,"com_offset_m":[0,0,0]},
+          "operating_state":{"mode":"NOMINAL","health_ratio":1,"acoustic_dba":30,"curves":[]},
+          "ports":[port()],
+          "buffers":{"thermal_capacitance_j_per_k":1000,"temperature_k":293.15,
+                     "fluid_volume_m3":0.01,"gas_volume_m3":0,"species_mol":{}},
+          "maintenance":access}
+        self.assertEqual(schema_errors(equipment,"equipment_node",self.schemas,self.registry), [])
+        edge = {"schema_version":"1.0.0","edge_id":"EDGE-1","network_type":"WATER_CONDENSATE",
+          "routing_mode":"TRUSS_SNAP","endpoint_a":"A:P1","endpoint_b":"B:P1",
+          "geometry":{"length_m":1,"cross_section_m2":0.0001,"bend_count":0,"waypoints_m":[]},
+          "transport":{"network_type":"WATER_CONDENSATE","hydraulic_resistance_pa_s2_per_kg2":10,
+                       "max_mass_flow_kg_s":0.01,"biofilm_growth_rate_per_s":0.000001,"bidirectional":True},
+          "fault_state":{"integrity":1,"leak_rate_fraction":0,"is_severed":False}}
+        self.assertEqual(schema_errors(edge,"network_edge",self.schemas,self.registry), [])
+
     def test_service_port_rejects_network_limit_type_mismatch(self):
         instance = port()
         instance["limits"]["network_type"] = "ELECTRICAL"
@@ -70,6 +95,13 @@ class ContractTests(unittest.TestCase):
         a_after, b_after = signed_transfer(100, 20, -15)
         self.assertEqual((a_after, b_after), (115, 5))
         self.assertEqual(a_after + b_after, 120)
+
+    def test_graph_rejects_mismatched_connector_specs(self):
+        from tools.engineering_contracts.validate import validate_graph
+        a = {"ports":[port("P1", connector="QD_A")]}
+        b = {"ports":[port("P1", connector="QD_B")]}
+        edge = {"edge_id":"E1","endpoint_a":"A:P1","endpoint_b":"B:P1","network_type":"WATER_CONDENSATE"}
+        self.assertIn("connector_spec mismatch", validate_graph({"A":a,"B":b},[edge])[0])
 
     def test_severed_edge_carries_zero_flow(self):
         edge = {"fault_state":{"is_severed":True}}
