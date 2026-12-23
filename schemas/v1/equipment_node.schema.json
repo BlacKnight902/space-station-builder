@@ -191,12 +191,50 @@
           "minLength": 1
         },
         "input_unit": {
-          "type": "string",
-          "minLength": 1
+          "enum": [
+            "1",
+            "W",
+            "J",
+            "J/K",
+            "kg",
+            "kg/s",
+            "m",
+            "m2",
+            "m3",
+            "m3/s",
+            "mol",
+            "Pa",
+            "K",
+            "V",
+            "A",
+            "s",
+            "dBA",
+            "ppm",
+            "ms"
+          ]
         },
         "output_unit": {
-          "type": "string",
-          "minLength": 1
+          "enum": [
+            "1",
+            "W",
+            "J",
+            "J/K",
+            "kg",
+            "kg/s",
+            "m",
+            "m2",
+            "m3",
+            "m3/s",
+            "mol",
+            "Pa",
+            "K",
+            "V",
+            "A",
+            "s",
+            "dBA",
+            "ppm",
+            "ms"
+          ]
         },
         "points": {
           "type": "array",
