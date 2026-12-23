@@ -51,7 +51,9 @@
         "runtime_representation",
         "rounding_mode",
         "si_input_quantization",
-        "scale_by_quantity"
+        "default_fixed_point_scales",
+        "unit_to_quantity",
+        "intermediate_arithmetic"
       ],
       "properties": {
         "runtime_representation": {
@@ -70,62 +72,443 @@
             "ROUND_USING_POLICY"
           ]
         },
-        "scale_by_quantity": {
+        "default_fixed_point_scales": {
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "temperature_k",
-            "pressure_pa",
-            "mass_kg",
-            "mass_flow_kg_s",
-            "vol_flow_m3_s",
-            "power_w",
-            "voltage_v",
-            "current_a",
-            "energy_j",
-            "charge_c"
+            "dimensionless",
+            "power",
+            "energy",
+            "thermal_capacitance",
+            "mass",
+            "mass_flow",
+            "length",
+            "area",
+            "volume",
+            "volumetric_flow",
+            "species_amount",
+            "pressure",
+            "temperature",
+            "voltage",
+            "current",
+            "time",
+            "acoustic_level",
+            "concentration",
+            "charge"
           ],
           "properties": {
-            "temperature_k": {
-              "type": "integer",
-              "minimum": 1
+            "dimensionless": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_unit",
+                "scale",
+                "intermediate_width"
+              ],
+              "properties": {
+                "canonical_unit": {
+                  "const": "1"
+                },
+                "scale": {
+                  "const": 1000000
+                },
+                "intermediate_width": {
+                  "const": "INT128"
+                }
+              }
             },
-            "pressure_pa": {
-              "type": "integer",
-              "minimum": 1
+            "power": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_unit",
+                "scale",
+                "intermediate_width"
+              ],
+              "properties": {
+                "canonical_unit": {
+                  "const": "W"
+                },
+                "scale": {
+                  "const": 1
+                },
+                "intermediate_width": {
+                  "const": "INT128"
+                }
+              }
             },
-            "mass_kg": {
-              "type": "integer",
-              "minimum": 1
+            "energy": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_unit",
+                "scale",
+                "intermediate_width"
+              ],
+              "properties": {
+                "canonical_unit": {
+                  "const": "J"
+                },
+                "scale": {
+                  "const": 1
+                },
+                "intermediate_width": {
+                  "const": "INT128"
+                }
+              }
             },
-            "mass_flow_kg_s": {
-              "type": "integer",
-              "minimum": 1
+            "thermal_capacitance": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_unit",
+                "scale",
+                "intermediate_width"
+              ],
+              "properties": {
+                "canonical_unit": {
+                  "const": "J/K"
+                },
+                "scale": {
+                  "const": 1
+                },
+                "intermediate_width": {
+                  "const": "INT128"
+                }
+              }
             },
-            "vol_flow_m3_s": {
-              "type": "integer",
-              "minimum": 1
+            "mass": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_unit",
+                "scale",
+                "intermediate_width"
+              ],
+              "properties": {
+                "canonical_unit": {
+                  "const": "kg"
+                },
+                "scale": {
+                  "const": 1000000
+                },
+                "intermediate_width": {
+                  "const": "INT128"
+                }
+              }
             },
-            "power_w": {
-              "type": "integer",
-              "minimum": 1
+            "mass_flow": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_unit",
+                "scale",
+                "intermediate_width"
+              ],
+              "properties": {
+                "canonical_unit": {
+                  "const": "kg/s"
+                },
+                "scale": {
+                  "const": 1000000
+                },
+                "intermediate_width": {
+                  "const": "INT128"
+                }
+              }
             },
-            "voltage_v": {
-              "type": "integer",
-              "minimum": 1
+            "length": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_unit",
+                "scale",
+                "intermediate_width"
+              ],
+              "properties": {
+                "canonical_unit": {
+                  "const": "m"
+                },
+                "scale": {
+                  "const": 1000000
+                },
+                "intermediate_width": {
+                  "const": "INT128"
+                }
+              }
             },
-            "current_a": {
-              "type": "integer",
-              "minimum": 1
+            "area": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_unit",
+                "scale",
+                "intermediate_width"
+              ],
+              "properties": {
+                "canonical_unit": {
+                  "const": "m2"
+                },
+                "scale": {
+                  "const": 1000000000
+                },
+                "intermediate_width": {
+                  "const": "INT128"
+                }
+              }
             },
-            "energy_j": {
-              "type": "integer",
-              "minimum": 1
+            "volume": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_unit",
+                "scale",
+                "intermediate_width"
+              ],
+              "properties": {
+                "canonical_unit": {
+                  "const": "m3"
+                },
+                "scale": {
+                  "const": 1000000000
+                },
+                "intermediate_width": {
+                  "const": "INT128"
+                }
+              }
             },
-            "charge_c": {
-              "type": "integer",
-              "minimum": 1
+            "volumetric_flow": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_unit",
+                "scale",
+                "intermediate_width"
+              ],
+              "properties": {
+                "canonical_unit": {
+                  "const": "m3/s"
+                },
+                "scale": {
+                  "const": 1000000000
+                },
+                "intermediate_width": {
+                  "const": "INT128"
+                }
+              }
+            },
+            "species_amount": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_unit",
+                "scale",
+                "intermediate_width"
+              ],
+              "properties": {
+                "canonical_unit": {
+                  "const": "mol"
+                },
+                "scale": {
+                  "const": 1000000
+                },
+                "intermediate_width": {
+                  "const": "INT128"
+                }
+              }
+            },
+            "pressure": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_unit",
+                "scale",
+                "intermediate_width"
+              ],
+              "properties": {
+                "canonical_unit": {
+                  "const": "Pa"
+                },
+                "scale": {
+                  "const": 1
+                },
+                "intermediate_width": {
+                  "const": "INT128"
+                }
+              }
+            },
+            "temperature": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_unit",
+                "scale",
+                "intermediate_width"
+              ],
+              "properties": {
+                "canonical_unit": {
+                  "const": "K"
+                },
+                "scale": {
+                  "const": 1000
+                },
+                "intermediate_width": {
+                  "const": "INT128"
+                }
+              }
+            },
+            "voltage": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_unit",
+                "scale",
+                "intermediate_width"
+              ],
+              "properties": {
+                "canonical_unit": {
+                  "const": "V"
+                },
+                "scale": {
+                  "const": 1000
+                },
+                "intermediate_width": {
+                  "const": "INT128"
+                }
+              }
+            },
+            "current": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_unit",
+                "scale",
+                "intermediate_width"
+              ],
+              "properties": {
+                "canonical_unit": {
+                  "const": "A"
+                },
+                "scale": {
+                  "const": 1000
+                },
+                "intermediate_width": {
+                  "const": "INT128"
+                }
+              }
+            },
+            "time": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_unit",
+                "scale",
+                "intermediate_width"
+              ],
+              "properties": {
+                "canonical_unit": {
+                  "const": "us"
+                },
+                "scale": {
+                  "const": 1
+                },
+                "intermediate_width": {
+                  "const": "INT64"
+                }
+              }
+            },
+            "acoustic_level": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_unit",
+                "scale",
+                "intermediate_width"
+              ],
+              "properties": {
+                "canonical_unit": {
+                  "const": "dBA"
+                },
+                "scale": {
+                  "const": 1000
+                },
+                "intermediate_width": {
+                  "const": "INT128"
+                }
+              }
+            },
+            "concentration": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_unit",
+                "scale",
+                "intermediate_width"
+              ],
+              "properties": {
+                "canonical_unit": {
+                  "const": "ppm"
+                },
+                "scale": {
+                  "const": 1
+                },
+                "intermediate_width": {
+                  "const": "INT128"
+                }
+              }
+            },
+            "charge": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_unit",
+                "scale",
+                "intermediate_width"
+              ],
+              "properties": {
+                "canonical_unit": {
+                  "const": "C"
+                },
+                "scale": {
+                  "const": 1000
+                },
+                "intermediate_width": {
+                  "const": "INT128"
+                }
+              }
             }
+          },
+          "description": "Normative production defaults. Time uses integer microsecond ticks; seconds and milliseconds are converted to that single representation. Temperature and temperature differences share the Kelvin quantity scale."
+        },
+        "unit_to_quantity": {
+          "const": {
+            "1": "dimensionless",
+            "W": "power",
+            "J": "energy",
+            "J/K": "thermal_capacitance",
+            "kg": "mass",
+            "kg/s": "mass_flow",
+            "m": "length",
+            "m2": "area",
+            "m3": "volume",
+            "m3/s": "volumetric_flow",
+            "mol": "species_amount",
+            "Pa": "pressure",
+            "K": "temperature",
+            "V": "voltage",
+            "A": "current",
+            "s": "time",
+            "dBA": "acoustic_level",
+            "ppm": "concentration",
+            "ms": "time"
+          }
+        },
+        "intermediate_arithmetic": {
+          "const": {
+            "signed_storage_width": "INT64",
+            "multiplication_width": "INT128",
+            "max_abs_operand_fixed": 3000000000000,
+            "overflow_policy": "REJECT_BEFORE_OPERATION"
           }
         }
       }
