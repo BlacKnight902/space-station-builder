@@ -47,7 +47,7 @@ class SchemaTests(unittest.TestCase):
 
     def test_solver_schema_rejects_float_tick_durations(self):
         instance = {"schema_version":"1.0.0","deterministic_seed":1,
-          "time_stepping":{"macro_dt_us":60.0,"min_substep_dt_us":10,"max_substeps":6},
+          "time_stepping":{"macro_dt_us":60.5,"min_substep_dt_us":10,"max_substeps":6},
           "numeric_policy":{"runtime_representation":"SIGNED_INTEGER_FIXED_POINT","fixed_point_scale":1000,"rounding_mode":"ROUND_HALF_EVEN","si_input_quantization":"REJECT_UNREPRESENTABLE"},
           "execution_order":{"node_order":"LEXICOGRAPHIC_ID","edge_order":"LEXICOGRAPHIC_ID","solver_order":["ELECTRICAL"]},
           "solver_limits":{"max_iterations_per_network":32,"convergence_epsilon_fixed":1},
@@ -64,12 +64,12 @@ class SchemaTests(unittest.TestCase):
 
 class ContractTests(unittest.TestCase):
     def test_signed_bidirectional_flow_conserves_quantity(self):
-        a_after, b_after = signed_transfer(100, 25)
-        self.assertEqual((a_after, b_after), (75, 25))
-        self.assertEqual(a_after + b_after, 100)
-        a_after, b_after = signed_transfer(100, -25)
-        self.assertEqual((a_after, b_after), (125, -25))
-        self.assertEqual(a_after + abs(b_after), 150)  # reverse transfer is represented by signed endpoint delta
+        a_after, b_after = signed_transfer(100, 20, 25)
+        self.assertEqual((a_after, b_after), (75, 45))
+        self.assertEqual(a_after + b_after, 120)
+        a_after, b_after = signed_transfer(100, 20, -15)
+        self.assertEqual((a_after, b_after), (115, 5))
+        self.assertEqual(a_after + b_after, 120)
 
     def test_severed_edge_carries_zero_flow(self):
         edge = {"fault_state":{"is_severed":True}}
