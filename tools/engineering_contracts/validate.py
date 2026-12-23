@@ -138,17 +138,38 @@ def validate_equipment_inventory(equipment: dict[str, Any],
 
 
 def multiply_divide_checked(a: int, b: int, divisor: int, width: str = "INT128") -> int:
-    """Check the product at its declared intermediate width before integer division."""
-    if divisor <= 0:
-        raise ValueError("divisor must be positive")
+    """Multiply, divide, and round with bounded signed-integer semantics.
+
+    Operand bounds and intermediate overflow are checked before multiplication.
+    Division uses exact signed ROUND_HALF_EVEN; the returned value must fit INT64.
+    """
     limits = {"INT64": (INT64_MIN, INT64_MAX), "INT128": (INT128_MIN, INT128_MAX)}
     if width not in limits:
         raise ValueError(f"unsupported intermediate width {width!r}")
+    if abs(a) > MAX_ABS_OPERAND_FIXED or abs(b) > MAX_ABS_OPERAND_FIXED:
+        raise ValueError("operand exceeds MAX_ABS_OPERAND_FIXED")
+    if divisor == 0:
+        raise ValueError("divisor cannot be zero")
+
     lo, hi = limits[width]
-    product = a * b
-    if product < lo or product > hi:
+    product_negative = (a < 0) != (b < 0)
+    # The negative range has one additional representable magnitude (e.g. INT128_MIN).
+    product_magnitude_limit = -lo if product_negative else hi
+    if a != 0 and abs(b) > product_magnitude_limit // abs(a):
         raise OverflowError(f"{width} intermediate multiplication overflow")
-    result = product // divisor
+
+    # Safe only after the pre-operation division guard above.
+    product = a * b
+    divisor_magnitude = abs(divisor)
+    quotient, remainder = divmod(abs(product), divisor_magnitude)
+    doubled_remainder = 2 * remainder
+    if doubled_remainder > divisor_magnitude or (
+        doubled_remainder == divisor_magnitude and (quotient & 1) == 1
+    ):
+        quotient += 1
+
+    result_negative = product_negative != (divisor < 0)
+    result = -quotient if result_negative and quotient else quotient
     if result < INT64_MIN or result > INT64_MAX:
         raise OverflowError("result does not fit signed INT64 runtime storage")
     return result
