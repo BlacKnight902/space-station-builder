@@ -92,7 +92,7 @@ class SchemaTests(unittest.TestCase):
     def test_solver_schema_rejects_float_tick_durations(self):
         instance = {"schema_version":"1.0.0","deterministic_seed":1,
           "time_stepping":{"macro_dt_us":60.5,"min_substep_dt_us":10,"max_substeps":6},
-          "numeric_policy":{"runtime_representation":"SIGNED_INTEGER_FIXED_POINT","fixed_point_scale":1000,"rounding_mode":"ROUND_HALF_EVEN","si_input_quantization":"REJECT_UNREPRESENTABLE"},
+          "numeric_policy":{"runtime_representation":"SIGNED_INTEGER_FIXED_POINT","scale_by_quantity":{"temperature_k":1000,"pressure_pa":1,"mass_kg":1000000,"mass_flow_kg_s":1000000,"vol_flow_m3_s":1000000,"power_w":1,"voltage_v":1000,"current_a":1000,"energy_j":1,"charge_c":1000},"rounding_mode":"ROUND_HALF_EVEN","si_input_quantization":"REJECT_UNREPRESENTABLE"},
           "execution_order":{"node_order":"LEXICOGRAPHIC_ID","edge_order":"LEXICOGRAPHIC_ID","solver_order":["ELECTRICAL"]},
           "solver_limits":{"max_iterations_per_network":32,"convergence_epsilon_fixed":1},
           "conservation_tolerances":{"energy_abs_j":0.001,"mass_abs_kg":0.000001,"charge_abs_c":0.000001,"relative_tolerance_ppm":1},
