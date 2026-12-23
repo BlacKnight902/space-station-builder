@@ -5,7 +5,7 @@ import unittest
 
 from tools.engineering_contracts.validate import (
     aabb_intersects, canonical_json, classify_access, effective_transport,
-    load_schemas, schema_errors, signed_transfer, transition_allowed,
+    load_schemas, multiply_divide_checked, schema_errors, signed_transfer, transition_allowed,
     validate_solver_semantics,
 )
 
@@ -159,19 +159,45 @@ class ContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must not be authored"):
             derive_inventory_masses({"species_mol":{},"fluid_volume_m3":0,"fluid_id":"NONE","gas_mass_kg":0}, {})
 
-    def test_worst_case_fixed_point_product_uses_int128_intermediate(self):
-        from tools.engineering_contracts.validate import multiply_divide_checked, MAX_ABS_OPERAND_FIXED, INT64_MAX, INT128_MAX
-        product = MAX_ABS_OPERAND_FIXED * MAX_ABS_OPERAND_FIXED
-        self.assertGreater(product, INT64_MAX)
-        self.assertLess(product, INT128_MAX)
-        self.assertEqual(multiply_divide_checked(MAX_ABS_OPERAND_FIXED, MAX_ABS_OPERAND_FIXED, 1_000_000_000_000, "INT128"), 9_000_000_000_000)
-        with self.assertRaisesRegex(OverflowError, "INT64 intermediate"):
-            multiply_divide_checked(MAX_ABS_OPERAND_FIXED, MAX_ABS_OPERAND_FIXED, 1_000_000_000_000, "INT64")
+    def test_fixed_point_operand_cap_is_enforced_at_and_above_boundary(self):
+        from tools.engineering_contracts.validate import MAX_ABS_OPERAND_FIXED
+        self.assertEqual(multiply_divide_checked(MAX_ABS_OPERAND_FIXED, 1, 1), MAX_ABS_OPERAND_FIXED)
+        with self.assertRaisesRegex(ValueError, "MAX_ABS_OPERAND_FIXED"):
+            multiply_divide_checked(MAX_ABS_OPERAND_FIXED + 1, 1, 1)
+        with self.assertRaisesRegex(ValueError, "MAX_ABS_OPERAND_FIXED"):
+            multiply_divide_checked(1, -(MAX_ABS_OPERAND_FIXED + 1), 1)
 
-    def test_int128_intermediate_overflow_is_rejected(self):
-        from tools.engineering_contracts.validate import multiply_divide_checked
-        with self.assertRaisesRegex(OverflowError, "INT128 intermediate"):
-            multiply_divide_checked(1 << 100, 1 << 100, 1, "INT128")
+    def test_int128_intermediate_overflow_is_checked_before_multiplication(self):
+        from unittest.mock import patch
+        with patch("tools.engineering_contracts.validate.MAX_ABS_OPERAND_FIXED", 1 << 100):
+            with self.assertRaisesRegex(OverflowError, "INT128 intermediate"):
+                multiply_divide_checked(1 << 100, 1 << 100, 1, "INT128")
+
+    def test_int64_intermediate_overflow_is_rejected_even_when_quotient_would_fit(self):
+        from tools.engineering_contracts.validate import MAX_ABS_OPERAND_FIXED
+        with self.assertRaisesRegex(OverflowError, "INT64 intermediate"):
+            multiply_divide_checked(MAX_ABS_OPERAND_FIXED, MAX_ABS_OPERAND_FIXED, MAX_ABS_OPERAND_FIXED, "INT64")
+
+    def test_signed_round_half_even_for_positive_negative_and_negative_divisors(self):
+        self.assertEqual(multiply_divide_checked(5, 1, 2), 2)
+        self.assertEqual(multiply_divide_checked(7, 1, 2), 4)
+        self.assertEqual(multiply_divide_checked(-5, 1, 2), -2)
+        self.assertEqual(multiply_divide_checked(-7, 1, 2), -4)
+        self.assertEqual(multiply_divide_checked(5, 1, -2), -2)
+        self.assertEqual(multiply_divide_checked(-5, 1, -2), 2)
+
+    def test_int64_result_boundaries_and_overflow(self):
+        int64_max_a, int64_max_b = 153092023, 60247241209
+        self.assertEqual(int64_max_a * int64_max_b, (1 << 63) - 1)
+        self.assertEqual(multiply_divide_checked(int64_max_a, int64_max_b, 1), (1 << 63) - 1)
+        self.assertEqual(multiply_divide_checked(-(1 << 41), 1 << 22, 1), -(1 << 63))
+        with self.assertRaisesRegex(OverflowError, "signed INT64"):
+            multiply_divide_checked(1 << 41, 1 << 22, 1)
+
+    def test_zero_numerator_and_zero_divisor(self):
+        self.assertEqual(multiply_divide_checked(0, -3, -7), 0)
+        with self.assertRaisesRegex(ValueError, "divisor cannot be zero"):
+            multiply_divide_checked(1, 1, 0)
 
     def test_signed_bidirectional_flow_conserves_quantity(self):
         a_after, b_after = signed_transfer(100, 20, 25)
@@ -217,6 +243,13 @@ class ContractTests(unittest.TestCase):
 
     def test_canonical_json_is_key_order_independent(self):
         self.assertEqual(canonical_json({"b":2,"a":1}), canonical_json({"a":1,"b":2}))
+
+    def test_mul_div_golden_vectors_are_reproducible(self):
+        import json
+        from pathlib import Path
+        from tools.engineering_contracts.export_mul_div_vectors import generate_vectors
+        fixture = Path(__file__).resolve().parents[1] / "fixtures" / "engineering" / "mul_div_golden_vectors.json"
+        self.assertEqual(json.loads(fixture.read_text(encoding="utf-8")), generate_vectors())
 
 
 if __name__ == "__main__":
