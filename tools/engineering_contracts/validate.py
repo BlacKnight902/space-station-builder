@@ -5,6 +5,7 @@ This validates authored data contracts. It is not a physical network solver.
 from __future__ import annotations
 
 import json
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +23,21 @@ SCHEMA_FILES = (
 )
 BASE_URI = "https://schemas.spacestationbuilder.dev/engineering/v1/"
 NETWORKS = {"ELECTRICAL", "THERMAL_COOLANT", "ATMOSPHERE", "WATER_CONDENSATE", "DATA_TELEMETRY"}
+INT64_MAX = (1 << 63) - 1
+INT128_MAX = (1 << 127) - 1
+INT64_MIN = -(1 << 63)
+INT128_MIN = -(1 << 127)
+MAX_ABS_OPERAND_FIXED = 3_000_000_000_000
+# IUPAC standard atomic weights/isotopic composition conventions expressed as kg/mol.
+SPECIES_MOLAR_MASS_KG_PER_MOL = {
+    "O2": Decimal("0.0319988"),
+    "N2": Decimal("0.0280134"),
+    "CO2": Decimal("0.0440095"),
+    "H2O": Decimal("0.01801528"),
+    "CH4": Decimal("0.0160425"),
+    "H2": Decimal("0.00201588"),
+}
+
 STATES = ("OFF", "STARTUP", "NOMINAL", "DEGRADED", "FAULT")
 TRANSITIONS = {
     "OFF": {"STARTUP", "FAULT"},
@@ -55,6 +71,85 @@ def require_valid(instance: Any, schema_name: str, schemas=None, registry=None) 
         raise ValueError(f"{schema_name} invalid: " + "; ".join(errors))
 
 
+def validate_service_port_semantics(port: dict[str, Any]) -> list[str]:
+    """Enforce network discriminator and exact network-specific limit keys."""
+    network = port.get("network_type")
+    limits = port.get("limits", {})
+    expected = {
+        "ELECTRICAL": {"network_type", "max_power_w", "nominal_voltage_v", "max_current_a"},
+        "THERMAL_COOLANT": {"network_type", "max_mass_flow_kg_s", "max_pressure_pa", "min_temp_k", "max_temp_k"},
+        "ATMOSPHERE": {"network_type", "max_vol_flow_m3_s", "max_pressure_pa"},
+        "WATER_CONDENSATE": {"network_type", "max_mass_flow_kg_s", "max_pressure_pa", "min_temp_k", "max_temp_k"},
+        "DATA_TELEMETRY": {"network_type", "max_payload_bytes", "max_latency_ms"},
+    }
+    errors = []
+    if network not in expected:
+        return [f"port {port.get('port_id')}: unknown network_type"]
+    if limits.get("network_type") != network:
+        errors.append(f"port {port.get('port_id')}: limits.network_type must match network_type")
+    if set(limits) != expected[network]:
+        errors.append(f"port {port.get('port_id')}: limits keys do not match {network} contract")
+    return errors
+
+
+def derive_inventory_masses(buffers: dict[str, Any],
+                            fluid_density_catalogue_kg_m3: dict[str, Decimal | int | str]) -> dict[str, Decimal]:
+    """Derive gas and fluid masses; authored mass caches are intentionally unsupported."""
+    if "gas_mass_kg" in buffers or "fluid_mass_kg" in buffers:
+        raise ValueError("inventory masses are derived and must not be authored")
+    gas_mass = Decimal("0")
+    species = buffers.get("species_mol", {})
+    for name, amount in species.items():
+        if name not in SPECIES_MOLAR_MASS_KG_PER_MOL:
+            raise ValueError(f"unknown gas species {name!r}; no canonical molar mass")
+        try:
+            gas_mass += Decimal(str(amount)) * SPECIES_MOLAR_MASS_KG_PER_MOL[name]
+        except (InvalidOperation, TypeError) as exc:
+            raise ValueError(f"invalid amount for species {name!r}") from exc
+    volume = Decimal(str(buffers.get("fluid_volume_m3", 0)))
+    fluid_id = buffers.get("fluid_id")
+    if volume < 0:
+        raise ValueError("fluid_volume_m3 cannot be negative")
+    if volume == 0:
+        fluid_mass = Decimal("0")
+    else:
+        if not fluid_id or fluid_id not in fluid_density_catalogue_kg_m3:
+            raise ValueError(f"undefined fluid density for fluid_id {fluid_id!r}")
+        density = Decimal(str(fluid_density_catalogue_kg_m3[fluid_id]))
+        if density <= 0:
+            raise ValueError(f"fluid density for {fluid_id!r} must be positive")
+        fluid_mass = volume * density
+    return {"gas_mass_kg": gas_mass, "fluid_mass_kg": fluid_mass,
+            "wet_mass_kg": Decimal(str(buffers.get("dry_mass_kg", 0))) + gas_mass + fluid_mass}
+
+
+def validate_equipment_inventory(equipment: dict[str, Any],
+                                 fluid_density_catalogue_kg_m3: dict[str, Decimal | int | str]) -> list[str]:
+    try:
+        derive_inventory_masses(equipment.get("buffers", {}),
+                                fluid_density_catalogue_kg_m3)
+    except (ValueError, InvalidOperation) as exc:
+        return [str(exc)]
+    return []
+
+
+def multiply_divide_checked(a: int, b: int, divisor: int, width: str = "INT128") -> int:
+    """Check the product at its declared intermediate width before integer division."""
+    if divisor <= 0:
+        raise ValueError("divisor must be positive")
+    limits = {"INT64": (INT64_MIN, INT64_MAX), "INT128": (INT128_MIN, INT128_MAX)}
+    if width not in limits:
+        raise ValueError(f"unsupported intermediate width {width!r}")
+    lo, hi = limits[width]
+    product = a * b
+    if product < lo or product > hi:
+        raise OverflowError(f"{width} intermediate multiplication overflow")
+    result = product // divisor
+    if result < INT64_MIN or result > INT64_MAX:
+        raise OverflowError("result does not fit signed INT64 runtime storage")
+    return result
+
+
 def validate_equipment_semantics(equipment: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     physical = equipment.get("physical", {})
@@ -63,12 +158,9 @@ def validate_equipment_semantics(equipment: dict[str, Any]) -> list[str]:
     if len(envelope) == 3 and len(com) == 3 and any(abs(com[i]) > envelope[i] / 2 for i in range(3)):
         errors.append("center-of-mass offset lies outside the equipment envelope")
     for port in equipment.get("ports", []):
+        errors.extend(validate_service_port_semantics(port))
         limits = port.get("limits", {})
-        if limits.get("network_type") != port.get("network_type"):
-            errors.append(f"port {port.get('port_id')}: limits.network_type must match network_type")
-        if port.get("network_type") == "THERMAL_COOLANT" and limits.get("min_temp_k", 0) > limits.get("max_temp_k", 0):
-            errors.append(f"port {port.get('port_id')}: min_temp_k exceeds max_temp_k")
-        if port.get("network_type") == "WATER_CONDENSATE" and limits.get("min_temp_k", 0) > limits.get("max_temp_k", 0):
+        if port.get("network_type") in {"THERMAL_COOLANT", "WATER_CONDENSATE"} and limits.get("min_temp_k", 0) > limits.get("max_temp_k", 0):
             errors.append(f"port {port.get('port_id')}: min_temp_k exceeds max_temp_k")
     for curve in equipment.get("operating_state", {}).get("curves", []):
         points = curve.get("points", [])
