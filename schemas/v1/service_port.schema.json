@@ -214,5 +214,102 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "network_type": {
+            "const": "ELECTRICAL"
+          }
+        },
+        "required": [
+          "network_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "limits": {
+            "$ref": "#/$defs/electrical_limits"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "network_type": {
+            "const": "THERMAL_COOLANT"
+          }
+        },
+        "required": [
+          "network_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "limits": {
+            "$ref": "#/$defs/fluid_limits"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "network_type": {
+            "const": "ATMOSPHERE"
+          }
+        },
+        "required": [
+          "network_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "limits": {
+            "$ref": "#/$defs/atmosphere_limits"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "network_type": {
+            "const": "WATER_CONDENSATE"
+          }
+        },
+        "required": [
+          "network_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "limits": {
+            "$ref": "#/$defs/water_limits"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "network_type": {
+            "const": "DATA_TELEMETRY"
+          }
+        },
+        "required": [
+          "network_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "limits": {
+            "$ref": "#/$defs/data_limits"
+          }
+        }
+      }
+    }
+  ]
 }
