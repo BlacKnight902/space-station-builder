@@ -24,7 +24,7 @@ The validator uses JSON Schema Draft 2020-12 and local URI resolution. It valida
 
 Authored physical values use SI units as identified by property names. JSON decimal values are configuration inputs, not permission to use floating-point simulation state. Runtime simulation state remains integer/fixed-point under ADR-0003; conversion must use the declared quantization and rounding policy. Tick durations are integer microseconds.
 
-`wet_mass_kg` is derived, not independently stored: dry mass plus current operational inventory mass. The inventory mass must be computed from actual fluid/gas/consumable inventories by the owning subsystem.
+`wet_mass_kg` is derived, not independently stored: dry mass plus current fluid and gas inventory mass. Fluid inventory mass is derived using the archetype's fluid composition/density; gas inventory mass is derived from species amounts and the canonical molar-mass catalogue. The derived wet mass must not become a second independently mutable state field.
 
 ## Semantic rules not expressible in JSON Schema alone
 
