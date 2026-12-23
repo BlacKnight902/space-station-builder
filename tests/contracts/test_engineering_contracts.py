@@ -115,6 +115,13 @@ class ContractTests(unittest.TestCase):
         self.assertEqual((a_after, b_after), (115, 5))
         self.assertEqual(a_after + b_after, 120)
 
+    def test_equipment_semantics_reject_com_outside_envelope_and_unsorted_curve(self):
+        from tools.engineering_contracts.validate import validate_equipment_semantics
+        equipment = {"physical":{"envelope_m":[1,1,2],"com_offset_m":[0.6,0,0]},
+          "ports":[],"operating_state":{"curves":[{"metric":"efficiency","points":[[1,1],[0,0]],"valid_input_range":[0,1]}]}}
+        errors = validate_equipment_semantics(equipment)
+        self.assertEqual(len(errors), 2)
+
     def test_graph_rejects_mismatched_connector_specs(self):
         from tools.engineering_contracts.validate import validate_graph
         a = {"ports":[port("P1", connector="QD_A")]}
