@@ -53,7 +53,7 @@
           "$ref": "#/$defs/vector3"
         }
       },
-      "description": "wet_mass_kg is derived as dry_mass_kg + buffers.fluid_mass_kg + buffers.gas_mass_kg; it is not stored independently."
+      "description": "wet_mass_kg is derived at load time as dry_mass_kg + derived fluid inventory mass + derived gas inventory mass; inventory masses are never authored."
     },
     "operating_state": {
       "type": "object",
@@ -107,8 +107,7 @@
         "fluid_volume_m3",
         "gas_volume_m3",
         "species_mol",
-        "fluid_mass_kg",
-        "gas_mass_kg"
+        "fluid_id"
       ],
       "properties": {
         "thermal_capacitance_j_per_k": {
@@ -134,15 +133,10 @@
             "minimum": 0
           }
         },
-        "fluid_mass_kg": {
-          "type": "number",
-          "minimum": 0,
-          "description": "Current fluid inventory mass, derived from stored fluid inventory and its archetype-defined composition/density."
-        },
-        "gas_mass_kg": {
-          "type": "number",
-          "minimum": 0,
-          "description": "Current gas inventory mass, derived from species amounts and the canonical species molar-mass catalogue."
+        "fluid_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Archetype-resolved working-fluid identifier; use NONE when fluid_volume_m3 is zero. A nonzero volume requires a density in the archetype fluid-density catalogue."
         }
       }
     },
