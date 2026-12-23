@@ -70,6 +70,13 @@ class SchemaTests(unittest.TestCase):
         instance["limits"] = {"network_type":"ELECTRICAL","max_power_w":1000,"nominal_voltage_v":120,"max_current_a":10}
         errors = schema_errors(instance, "service_port", self.schemas, self.registry)
         self.assertTrue(errors)
+    def test_service_port_semantic_validator_rejects_cross_network_keys(self):
+        from tools.engineering_contracts.validate import validate_service_port_semantics
+        instance = port(network="THERMAL_COOLANT")
+        instance["limits"] = {"network_type":"ELECTRICAL","max_power_w":1000,
+                              "nominal_voltage_v":120,"max_current_a":10}
+        self.assertTrue(validate_service_port_semantics(instance))
+
     def test_service_port_rejects_missing_required_field(self):
         instance = port()
         del instance["connector_spec"]
@@ -104,6 +111,15 @@ class SchemaTests(unittest.TestCase):
           "bounds_and_failure":{"min_temp_k":2.7,"max_temp_k":5000,"min_pressure_pa":0,"max_pressure_pa":500000,"on_violation":"HALT_AND_DUMP_STATE"}}
         self.assertTrue(schema_errors(instance, "network_solver_config", self.schemas, self.registry))
 
+    def test_production_scale_catalogue_maps_all_19_unit_tokens(self):
+        schema = self.schemas["network_solver_config"]
+        units = schema["properties"]["numeric_policy"]["properties"]["unit_to_quantity"]["const"]
+        self.assertEqual(len(units), 19)
+        self.assertEqual(units["s"], units["ms"])
+        scales = schema["properties"]["numeric_policy"]["properties"]["default_fixed_point_scales"]["properties"]
+        self.assertEqual(scales["temperature"]["properties"]["canonical_unit"]["const"], "K")
+        self.assertEqual(scales["time"]["properties"]["canonical_unit"]["const"], "us")
+
     def test_solver_semantics_reject_incompatible_substep(self):
         config = {"time_stepping":{"macro_dt_us":100,"min_substep_dt_us":30},
                   "bounds_and_failure":{"min_temp_k":10,"max_temp_k":5,"min_pressure_pa":0,"max_pressure_pa":0}}
@@ -115,7 +131,7 @@ class ContractTests(unittest.TestCase):
     def test_inventory_mass_is_derived_from_species_and_fluid_density(self):
         from decimal import Decimal
         from tools.engineering_contracts.validate import derive_inventory_masses
-        result = derive_inventory_masses({"dry_mass_kg":100,"fluid_id":"WATER","fluid_volume_m3":0.01,"species_mol":{"O2":2,"N2":1}}, {"WATER":Decimal("997.0474")})
+        result = derive_inventory_masses({"fluid_id":"WATER","fluid_volume_m3":0.01,"species_mol":{"O2":2,"N2":1}}, {"WATER":Decimal("997.0474")}, dry_mass_kg=100)
         expected_gas = Decimal("2") * Decimal("0.0319988") + Decimal("0.0280134")
         expected_fluid = Decimal("0.01") * Decimal("997.0474")
         self.assertEqual(result["gas_mass_kg"], expected_gas)
