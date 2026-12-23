@@ -49,7 +49,7 @@ class SchemaTests(unittest.TestCase):
           "operating_state":{"mode":"NOMINAL","health_ratio":1,"acoustic_dba":30,"curves":[]},
           "ports":[port()],
           "buffers":{"thermal_capacitance_j_per_k":1000,"temperature_k":293.15,
-                     "fluid_volume_m3":0.01,"gas_volume_m3":0,"fluid_mass_kg":5,"gas_mass_kg":0,"species_mol":{}},
+                     "fluid_volume_m3":0.01,"gas_volume_m3":0,"species_mol":{"O2":2},"fluid_id":"WATER"},
           "maintenance":access}
         self.assertEqual(schema_errors(equipment,"equipment_node",self.schemas,self.registry), [])
         edge = {"schema_version":"1.0.0","edge_id":"EDGE-1","network_type":"WATER_CONDENSATE",
@@ -65,6 +65,11 @@ class SchemaTests(unittest.TestCase):
         instance["limits"]["network_type"] = "ELECTRICAL"
         self.assertTrue(schema_errors(instance, "service_port", self.schemas, self.registry))
 
+    def test_service_port_rejects_valid_but_cross_network_limits(self):
+        instance = port(network="THERMAL_COOLANT")
+        instance["limits"] = {"network_type":"ELECTRICAL","max_power_w":1000,"nominal_voltage_v":120,"max_current_a":10}
+        errors = schema_errors(instance, "service_port", self.schemas, self.registry)
+        self.assertTrue(errors)
     def test_service_port_rejects_missing_required_field(self):
         instance = port()
         del instance["connector_spec"]
@@ -81,7 +86,7 @@ class SchemaTests(unittest.TestCase):
               "extrapolation":"CLAMP","valid_input_range":[0,1]}]},
           "ports":[port()],
           "buffers":{"thermal_capacitance_j_per_k":1,"temperature_k":293,"fluid_volume_m3":0,
-            "gas_volume_m3":0,"fluid_mass_kg":0,"gas_mass_kg":0,"species_mol":{}},
+            "gas_volume_m3":0,"species_mol":{},"fluid_id":"NONE"},
           "maintenance":{"service_face":"FRONT","crew_working_volume":{"center_m":[0,0,0],"size_m":[1,1,1]},
             "component_extraction_volume":{"center_m":[0,0,0],"size_m":[1,1,1]},
             "restraint_search_radius_m":0.8,"requires_restraint":True,"base_repair_time_s":1,
@@ -92,7 +97,7 @@ class SchemaTests(unittest.TestCase):
     def test_solver_schema_rejects_float_tick_durations(self):
         instance = {"schema_version":"1.0.0","deterministic_seed":1,
           "time_stepping":{"macro_dt_us":60.5,"min_substep_dt_us":10,"max_substeps":6},
-          "numeric_policy":{"runtime_representation":"SIGNED_INTEGER_FIXED_POINT","scale_by_quantity":{"temperature_k":1000,"pressure_pa":1,"mass_kg":1000000,"mass_flow_kg_s":1000000,"vol_flow_m3_s":1000000,"power_w":1,"voltage_v":1000,"current_a":1000,"energy_j":1,"charge_c":1000},"rounding_mode":"ROUND_HALF_EVEN","si_input_quantization":"REJECT_UNREPRESENTABLE"},
+          "numeric_policy":{"runtime_representation":"SIGNED_INTEGER_FIXED_POINT","default_fixed_point_scales":{"dimensionless":{"canonical_unit":"1","scale":1000000,"intermediate_width":"INT128"},"power":{"canonical_unit":"W","scale":1,"intermediate_width":"INT128"},"energy":{"canonical_unit":"J","scale":1,"intermediate_width":"INT128"},"thermal_capacitance":{"canonical_unit":"J/K","scale":1,"intermediate_width":"INT128"},"mass":{"canonical_unit":"kg","scale":1000000,"intermediate_width":"INT128"},"mass_flow":{"canonical_unit":"kg/s","scale":1000000,"intermediate_width":"INT128"},"length":{"canonical_unit":"m","scale":1000000,"intermediate_width":"INT128"},"area":{"canonical_unit":"m2","scale":1000000000,"intermediate_width":"INT128"},"volume":{"canonical_unit":"m3","scale":1000000000,"intermediate_width":"INT128"},"volumetric_flow":{"canonical_unit":"m3/s","scale":1000000000,"intermediate_width":"INT128"},"species_amount":{"canonical_unit":"mol","scale":1000000,"intermediate_width":"INT128"},"pressure":{"canonical_unit":"Pa","scale":1,"intermediate_width":"INT128"},"temperature":{"canonical_unit":"K","scale":1000,"intermediate_width":"INT128"},"voltage":{"canonical_unit":"V","scale":1000,"intermediate_width":"INT128"},"current":{"canonical_unit":"A","scale":1000,"intermediate_width":"INT128"},"time":{"canonical_unit":"us","scale":1,"intermediate_width":"INT64"},"acoustic_level":{"canonical_unit":"dBA","scale":1000,"intermediate_width":"INT128"},"concentration":{"canonical_unit":"ppm","scale":1,"intermediate_width":"INT128"},"charge":{"canonical_unit":"C","scale":1000,"intermediate_width":"INT128"}},"unit_to_quantity":{"1":"dimensionless","W":"power","J":"energy","J/K":"thermal_capacitance","kg":"mass","kg/s":"mass_flow","m":"length","m2":"area","m3":"volume","m3/s":"volumetric_flow","mol":"species_amount","Pa":"pressure","K":"temperature","V":"voltage","A":"current","s":"time","dBA":"acoustic_level","ppm":"concentration","ms":"time"},"intermediate_arithmetic":{"signed_storage_width":"INT64","multiplication_width":"INT128","max_abs_operand_fixed":3000000000000,"overflow_policy":"REJECT_BEFORE_OPERATION"},"rounding_mode":"ROUND_HALF_EVEN","si_input_quantization":"REJECT_UNREPRESENTABLE"},
           "execution_order":{"node_order":"LEXICOGRAPHIC_ID","edge_order":"LEXICOGRAPHIC_ID","solver_order":["ELECTRICAL"]},
           "solver_limits":{"max_iterations_per_network":32,"convergence_epsilon_fixed":1},
           "conservation_tolerances":{"energy_abs_j":0.001,"mass_abs_kg":0.000001,"charge_abs_c":0.000001,"relative_tolerance_ppm":1},
@@ -105,6 +110,43 @@ class SchemaTests(unittest.TestCase):
         errors = validate_solver_semantics(config)
         self.assertEqual(len(errors), 3)
 
+
+class ContractTests(unittest.TestCase):
+    def test_inventory_mass_is_derived_from_species_and_fluid_density(self):
+        from decimal import Decimal
+        from tools.engineering_contracts.validate import derive_inventory_masses
+        result = derive_inventory_masses({"dry_mass_kg":100,"fluid_id":"WATER","fluid_volume_m3":0.01,"species_mol":{"O2":2,"N2":1}}, {"WATER":Decimal("997.0474")})
+        expected_gas = Decimal("2") * Decimal("0.0319988") + Decimal("0.0280134")
+        expected_fluid = Decimal("0.01") * Decimal("997.0474")
+        self.assertEqual(result["gas_mass_kg"], expected_gas)
+        self.assertEqual(result["fluid_mass_kg"], expected_fluid)
+        self.assertEqual(result["wet_mass_kg"], Decimal("100") + expected_gas + expected_fluid)
+
+    def test_inventory_mass_rejects_unknown_species_and_undefined_density(self):
+        from tools.engineering_contracts.validate import derive_inventory_masses
+        with self.assertRaisesRegex(ValueError, "unknown gas species"):
+            derive_inventory_masses({"species_mol":{"ARGON":1},"fluid_volume_m3":0,"fluid_id":"NONE"}, {})
+        with self.assertRaisesRegex(ValueError, "undefined fluid density"):
+            derive_inventory_masses({"species_mol":{},"fluid_volume_m3":1,"fluid_id":"UNKNOWN"}, {})
+
+    def test_inventory_mass_rejects_authored_mass_cache(self):
+        from tools.engineering_contracts.validate import derive_inventory_masses
+        with self.assertRaisesRegex(ValueError, "must not be authored"):
+            derive_inventory_masses({"species_mol":{},"fluid_volume_m3":0,"fluid_id":"NONE","gas_mass_kg":0}, {})
+
+    def test_worst_case_fixed_point_product_uses_int128_intermediate(self):
+        from tools.engineering_contracts.validate import multiply_divide_checked, MAX_ABS_OPERAND_FIXED, INT64_MAX, INT128_MAX
+        product = MAX_ABS_OPERAND_FIXED * MAX_ABS_OPERAND_FIXED
+        self.assertGreater(product, INT64_MAX)
+        self.assertLess(product, INT128_MAX)
+        self.assertEqual(multiply_divide_checked(MAX_ABS_OPERAND_FIXED, MAX_ABS_OPERAND_FIXED, 1_000_000_000_000, "INT128"), 9_000_000_000_000)
+        with self.assertRaisesRegex(OverflowError, "INT64 intermediate"):
+            multiply_divide_checked(MAX_ABS_OPERAND_FIXED, MAX_ABS_OPERAND_FIXED, 1_000_000_000_000, "INT64")
+
+    def test_int128_intermediate_overflow_is_rejected(self):
+        from tools.engineering_contracts.validate import multiply_divide_checked
+        with self.assertRaisesRegex(OverflowError, "INT128 intermediate"):
+            multiply_divide_checked(1 << 100, 1 << 100, 1, "INT128")
 
 class ContractTests(unittest.TestCase):
     def test_signed_bidirectional_flow_conserves_quantity(self):
