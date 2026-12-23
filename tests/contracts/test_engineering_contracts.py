@@ -145,6 +145,12 @@ class ContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "undefined fluid density"):
             derive_inventory_masses({"species_mol":{},"fluid_volume_m3":1,"fluid_id":"UNKNOWN"}, {})
 
+    def test_inventory_load_validator_rejects_unknown_density(self):
+        from tools.engineering_contracts.validate import validate_equipment_inventory
+        equipment = {"physical":{"dry_mass_kg":10},
+                     "buffers":{"fluid_id":"UNREGISTERED","fluid_volume_m3":0.5,"species_mol":{}}}
+        self.assertIn("undefined fluid density", validate_equipment_inventory(equipment, {})[0])
+
     def test_inventory_mass_rejects_authored_mass_cache(self):
         from tools.engineering_contracts.validate import derive_inventory_masses
         with self.assertRaisesRegex(ValueError, "must not be authored"):
@@ -164,7 +170,6 @@ class ContractTests(unittest.TestCase):
         with self.assertRaisesRegex(OverflowError, "INT128 intermediate"):
             multiply_divide_checked(1 << 100, 1 << 100, 1, "INT128")
 
-class ContractTests(unittest.TestCase):
     def test_signed_bidirectional_flow_conserves_quantity(self):
         a_after, b_after = signed_transfer(100, 20, 25)
         self.assertEqual((a_after, b_after), (75, 45))
