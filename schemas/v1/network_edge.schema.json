@@ -1,0 +1,372 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.spacestationbuilder.dev/engineering/v1/network_edge.schema.json",
+  "title": "SSB NetworkEdge v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "edge_id",
+    "network_type",
+    "routing_mode",
+    "endpoint_a",
+    "endpoint_b",
+    "geometry",
+    "transport",
+    "fault_state"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "edge_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_-]+$"
+    },
+    "network_type": {
+      "enum": [
+        "ELECTRICAL",
+        "THERMAL_COOLANT",
+        "ATMOSPHERE",
+        "WATER_CONDENSATE",
+        "DATA_TELEMETRY"
+      ]
+    },
+    "routing_mode": {
+      "enum": [
+        "TRUSS_SNAP",
+        "FREEFORM_3D"
+      ]
+    },
+    "endpoint_a": {
+      "$ref": "#/$defs/endpoint"
+    },
+    "endpoint_b": {
+      "$ref": "#/$defs/endpoint"
+    },
+    "geometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "length_m",
+        "cross_section_m2",
+        "bend_count",
+        "waypoints_m"
+      ],
+      "properties": {
+        "length_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "cross_section_m2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "bend_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "waypoints_m": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vector3"
+          }
+        }
+      }
+    },
+    "transport": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/electrical"
+        },
+        {
+          "$ref": "#/$defs/coolant"
+        },
+        {
+          "$ref": "#/$defs/atmosphere"
+        },
+        {
+          "$ref": "#/$defs/water"
+        },
+        {
+          "$ref": "#/$defs/data"
+        }
+      ]
+    },
+    "fault_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "integrity",
+        "leak_rate_fraction",
+        "is_severed"
+      ],
+      "properties": {
+        "integrity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "leak_rate_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "is_severed": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "network_type": {
+            "const": "ELECTRICAL"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "transport": {
+            "properties": {
+              "network_type": {
+                "const": "ELECTRICAL"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "network_type": {
+            "const": "THERMAL_COOLANT"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "transport": {
+            "properties": {
+              "network_type": {
+                "const": "THERMAL_COOLANT"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "network_type": {
+            "const": "ATMOSPHERE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "transport": {
+            "properties": {
+              "network_type": {
+                "const": "ATMOSPHERE"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "network_type": {
+            "const": "WATER_CONDENSATE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "transport": {
+            "properties": {
+              "network_type": {
+                "const": "WATER_CONDENSATE"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "network_type": {
+            "const": "DATA_TELEMETRY"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "transport": {
+            "properties": {
+              "network_type": {
+                "const": "DATA_TELEMETRY"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "endpoint": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_-]+:[A-Z0-9_-]+$"
+    },
+    "vector3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "electrical": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network_type",
+        "resistance_ohm",
+        "max_current_a"
+      ],
+      "properties": {
+        "network_type": {
+          "const": "ELECTRICAL"
+        },
+        "resistance_ohm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_current_a": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "coolant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network_type",
+        "hydraulic_resistance_pa_s2_per_kg2",
+        "thermal_conductance_to_cabin_w_k",
+        "max_mass_flow_kg_s",
+        "bidirectional"
+      ],
+      "properties": {
+        "network_type": {
+          "const": "THERMAL_COOLANT"
+        },
+        "hydraulic_resistance_pa_s2_per_kg2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "thermal_conductance_to_cabin_w_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_mass_flow_kg_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "bidirectional": {
+          "type": "boolean"
+        }
+      }
+    },
+    "atmosphere": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "flow_resistance_pa_s2_per_m6",
+        "max_vol_flow_m3_s",
+        "bidirectional"
+      ],
+      "properties": {
+        "network_type": {
+          "const": "ATMOSPHERE"
+        },
+        "flow_resistance_pa_s2_per_m6": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_vol_flow_m3_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "bidirectional": {
+          "type": "boolean"
+        }
+      }
+    },
+    "water": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hydraulic_resistance_pa_s2_per_kg2",
+        "max_mass_flow_kg_s",
+        "biofilm_growth_rate_per_s",
+        "bidirectional"
+      ],
+      "properties": {
+        "network_type": {
+          "const": "WATER_CONDENSATE"
+        },
+        "hydraulic_resistance_pa_s2_per_kg2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_mass_flow_kg_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "biofilm_growth_rate_per_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bidirectional": {
+          "type": "boolean"
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_payload_bytes",
+        "latency_ms",
+        "packet_loss_probability"
+      ],
+      "properties": {
+        "network_type": {
+          "const": "DATA_TELEMETRY"
+        },
+        "max_payload_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "latency_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "packet_loss_probability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    }
+  }
+}
