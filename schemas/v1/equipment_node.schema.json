@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.spacestationbuilder.dev/engineering/v1/equipment_node.schema.json",
+  "title": "SSB EquipmentNode v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "node_id",
+    "archetype_id",
+    "assembly_tier",
+    "physical",
+    "operating_state",
+    "ports",
+    "buffers",
+    "maintenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "node_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_-]+$"
+    },
+    "archetype_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assembly_tier": {
+      "enum": [
+        "STANDARDIZED_RACK",
+        "CUSTOM_ASSEMBLY"
+      ]
+    },
+    "physical": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "envelope_m",
+        "dry_mass_kg",
+        "com_offset_m"
+      ],
+      "properties": {
+        "envelope_m": {
+          "$ref": "#/$defs/vector3_positive"
+        },
+        "dry_mass_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "com_offset_m": {
+          "$ref": "#/$defs/vector3"
+        }
+      },
+      "description": "wet_mass_kg is derived at load time as dry_mass_kg + derived fluid inventory mass + derived gas inventory mass; inventory masses are never authored."
+    },
+    "operating_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "health_ratio",
+        "acoustic_dba",
+        "curves"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "OFF",
+            "STARTUP",
+            "NOMINAL",
+            "DEGRADED",
+            "FAULT"
+          ]
+        },
+        "health_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "acoustic_dba": {
+          "type": "number",
+          "minimum": 0
+        },
+        "curves": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/performance_curve"
+          }
+        }
+      }
+    },
+    "ports": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.spacestationbuilder.dev/engineering/v1/service_port.schema.json"
+      },
+      "minItems": 1
+    },
+    "buffers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "thermal_capacitance_j_per_k",
+        "temperature_k",
+        "fluid_volume_m3",
+        "gas_volume_m3",
+        "species_mol",
+        "fluid_id"
+      ],
+      "properties": {
+        "thermal_capacitance_j_per_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "temperature_k": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "fluid_volume_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gas_volume_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "species_mol": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "fluid_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Archetype-resolved working-fluid identifier; use NONE when fluid_volume_m3 is zero. A nonzero volume requires a density in the archetype fluid-density catalogue."
+        }
+      }
+    },
+    "maintenance": {
+      "$ref": "https://schemas.spacestationbuilder.dev/engineering/v1/maintenance_access.schema.json"
+    }
+  },
+  "$defs": {
+    "vector3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "vector3_positive": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "performance_curve": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metric",
+        "input_metric",
+        "input_unit",
+        "output_unit",
+        "points",
+        "interpolation",
+        "extrapolation",
+        "valid_input_range"
+      ],
+      "properties": {
+        "metric": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input_metric": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input_unit": {
+          "enum": [
+            "1",
+            "W",
+            "J",
+            "J/K",
+            "kg",
+            "kg/s",
+            "m",
+            "m2",
+            "m3",
+            "m3/s",
+            "mol",
+            "Pa",
+            "K",
+            "V",
+            "A",
+            "s",
+            "dBA",
+            "ppm",
+            "ms"
+          ]
+        },
+        "output_unit": {
+          "enum": [
+            "1",
+            "W",
+            "J",
+            "J/K",
+            "kg",
+            "kg/s",
+            "m",
+            "m2",
+            "m3",
+            "m3/s",
+            "mol",
+            "Pa",
+            "K",
+            "V",
+            "A",
+            "s",
+            "dBA",
+            "ppm",
+            "ms"
+          ]
+        },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "interpolation": {
+          "const": "PIECEWISE_LINEAR"
+        },
+        "extrapolation": {
+          "enum": [
+            "CLAMP",
+            "FAULT_OUT_OF_RANGE"
+          ]
+        },
+        "valid_input_range": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.spacestationbuilder.dev/engineering/v1/maintenance_access.schema.json",
+  "title": "SSB MaintenanceAccess v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "service_face",
+    "crew_working_volume",
+    "component_extraction_volume",
+    "restraint_search_radius_m",
+    "requires_restraint",
+    "base_repair_time_s",
+    "tuning_penalties",
+    "classification"
+  ],
+  "properties": {
+    "service_face": {
+      "enum": [
+        "FRONT",
+        "REAR",
+        "LEFT",
+        "RIGHT",
+        "TOP",
+        "BOTTOM"
+      ]
+    },
+    "crew_working_volume": {
+      "$ref": "#/$defs/aabb"
+    },
+    "component_extraction_volume": {
+      "$ref": "#/$defs/aabb"
+    },
+    "restraint_search_radius_m": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0.8
+    },
+    "requires_restraint": {
+      "type": "boolean",
+      "default": true
+    },
+    "base_repair_time_s": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "tuning_penalties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "obstructed_working_space_multiplier",
+        "missing_restraint_multiplier"
+      ],
+      "properties": {
+        "obstructed_working_space_multiplier": {
+          "type": "number",
+          "minimum": 1,
+          "default": 3
+        },
+        "missing_restraint_multiplier": {
+          "type": "number",
+          "minimum": 1,
+          "default": 1.5
+        }
+      }
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "working_volume_obstruction_classes",
+        "extraction_blocking_classes"
+      ],
+      "properties": {
+        "working_volume_obstruction_classes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "FLEXIBLE_CONDUIT",
+              "STOWAGE_BAG",
+              "TEMPORARY_EQUIPMENT"
+            ]
+          }
+        },
+        "extraction_blocking_classes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "STRUCTURAL_BULKHEAD",
+              "RIGID_PIPE",
+              "ADJACENT_RACK",
+              "FIXED_HARDWARE"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vector3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "aabb": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "center_m",
+        "size_m"
+      ],
+      "properties": {
+        "center_m": {
+          "$ref": "#/$defs/vector3"
+        },
+        "size_m": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "coordinate_frame": {
+          "enum": [
+            "EQUIPMENT_LOCAL",
+            "STATION_LOCAL"
+          ],
+          "default": "EQUIPMENT_LOCAL"
+        }
+      }
+    }
+  }
+}
