@@ -53,7 +53,8 @@
         "si_input_quantization",
         "default_fixed_point_scales",
         "unit_to_quantity",
-        "intermediate_arithmetic"
+        "intermediate_arithmetic",
+        "field_quantity_aliases"
       ],
       "properties": {
         "runtime_representation": {
@@ -509,6 +510,14 @@
             "multiplication_width": "INT128",
             "max_abs_operand_fixed": 3000000000000,
             "overflow_policy": "REJECT_BEFORE_OPERATION"
+          }
+        },
+        "field_quantity_aliases": {
+          "const": {
+            "temperature_k": "temperature",
+            "delta_temperature_k": "temperature",
+            "time_s": "time",
+            "time_ms": "time"
           }
         }
       }
