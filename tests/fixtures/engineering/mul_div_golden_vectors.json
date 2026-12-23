@@ -1,0 +1,160 @@
+{
+  "contract": "SSB-ENG-001",
+  "intermediate_width": "INT128",
+  "operand_bound_abs": 3000000000000,
+  "operation": "multiply_divide_checked",
+  "result_width": "INT64",
+  "rounding_mode": "ROUND_HALF_EVEN",
+  "vectors": [
+    {
+      "expected_result": 3000000000000,
+      "id": "operand-cap-exact",
+      "inputs": {
+        "a": 3000000000000,
+        "b": 1,
+        "divisor": 1,
+        "width": "INT128"
+      }
+    },
+    {
+      "expected_error": "OPERAND_BOUND",
+      "id": "operand-cap-plus-one",
+      "inputs": {
+        "a": 3000000000001,
+        "b": 1,
+        "divisor": 1,
+        "width": "INT128"
+      }
+    },
+    {
+      "expected_result": 2,
+      "id": "positive-half-even-down",
+      "inputs": {
+        "a": 5,
+        "b": 1,
+        "divisor": 2,
+        "width": "INT128"
+      }
+    },
+    {
+      "expected_result": 4,
+      "id": "positive-half-even-up",
+      "inputs": {
+        "a": 7,
+        "b": 1,
+        "divisor": 2,
+        "width": "INT128"
+      }
+    },
+    {
+      "expected_result": -2,
+      "id": "negative-half-even-down",
+      "inputs": {
+        "a": -5,
+        "b": 1,
+        "divisor": 2,
+        "width": "INT128"
+      }
+    },
+    {
+      "expected_result": -4,
+      "id": "negative-half-even-up",
+      "inputs": {
+        "a": -7,
+        "b": 1,
+        "divisor": 2,
+        "width": "INT128"
+      }
+    },
+    {
+      "expected_result": -2,
+      "id": "negative-divisor-half-even",
+      "inputs": {
+        "a": 5,
+        "b": 1,
+        "divisor": -2,
+        "width": "INT128"
+      }
+    },
+    {
+      "expected_result": 9223372036854776000,
+      "id": "int64-max-exact",
+      "inputs": {
+        "a": 153092023,
+        "b": 60247241209,
+        "divisor": 1,
+        "width": "INT128"
+      }
+    },
+    {
+      "expected_result": -9223372036854776000,
+      "id": "int64-min-exact",
+      "inputs": {
+        "a": -2199023255552,
+        "b": 4194304,
+        "divisor": 1,
+        "width": "INT128"
+      }
+    },
+    {
+      "expected_error": "RESULT_INT64_OVERFLOW",
+      "id": "int64-max-plus-one",
+      "inputs": {
+        "a": 2199023255552,
+        "b": 4194304,
+        "divisor": 1,
+        "width": "INT128"
+      }
+    },
+    {
+      "expected_result": 0,
+      "id": "zero-numerator-negative-divisor",
+      "inputs": {
+        "a": 0,
+        "b": -3,
+        "divisor": -7,
+        "width": "INT128"
+      }
+    },
+    {
+      "expected_error": "DIVISOR_ZERO",
+      "id": "zero-divisor",
+      "inputs": {
+        "a": 1,
+        "b": 1,
+        "divisor": 0,
+        "width": "INT128"
+      }
+    },
+    {
+      "expected_result": 8,
+      "id": "negative-a-negative-divisor",
+      "inputs": {
+        "a": -3,
+        "b": 5,
+        "divisor": -2,
+        "width": "INT128"
+      }
+    },
+    {
+      "expected_result": 8,
+      "id": "negative-b-negative-divisor",
+      "inputs": {
+        "a": 3,
+        "b": -5,
+        "divisor": -2,
+        "width": "INT128"
+      }
+    },
+    {
+      "expected_result": 8,
+      "id": "two-negative-operands",
+      "inputs": {
+        "a": -3,
+        "b": -5,
+        "divisor": 2,
+        "width": "INT128"
+      }
+    }
+  ]
+}
