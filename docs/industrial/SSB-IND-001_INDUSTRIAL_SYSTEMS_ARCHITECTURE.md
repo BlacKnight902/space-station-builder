@@ -552,7 +552,7 @@ This document alone does not satisfy those conditions.
 
 - [CRA-001 — Conservation and Resource Accounting](https://github.com/BlacKnight902/space-station-builder/blob/0d26cf2c601fc2b4829a02e3f098ebe9ee488757/docs/science/CRA-001_CONSERVATION_RESOURCE_ACCOUNTING_SPECIFICATION.md)
 - [VCS-001 — Validation and Calibration Suite](https://github.com/BlacKnight902/space-station-builder/blob/0d26cf2c601fc2b4829a02e3f098ebe9ee488757/docs/science/VCS-001_VALIDATION_CALIBRATION_SUITE.md)
-- [SCI-OBS-001 — Sensors, Measurement and Knowledge](https://github.com/BlacKnight902/space-station-builder/blob/0d26cf2c601fc2b4829a02e96ed237c29ba4/docs/science/SCI-OBS-001_SENSORS_MEASUREMENT_AND_KNOWLEDGE.md)
+- [SCI-OBS-001 — Sensors, Measurement and Knowledge](https://github.com/BlacKnight902/space-station-builder/blob/0d26cf2c601fc2b4829a02e3f098ebe9ee488757/docs/science/SCI-OBS-001_SENSORS_MEASUREMENT_AND_KNOWLEDGE.md)
 
 **Source status note:** The science specification links above refer to the inspected source revision. The EquipmentNode and ServicePort links refer to the PR #24 draft branch. Neither should be interpreted as proof of merged runtime implementation.
 
