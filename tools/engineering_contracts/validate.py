@@ -93,7 +93,8 @@ def validate_service_port_semantics(port: dict[str, Any]) -> list[str]:
 
 
 def derive_inventory_masses(buffers: dict[str, Any],
-                            fluid_density_catalogue_kg_m3: dict[str, Decimal | int | str]) -> dict[str, Decimal]:
+                            fluid_density_catalogue_kg_m3: dict[str, Decimal | int | str],
+                            dry_mass_kg: Decimal | int | str = 0) -> dict[str, Decimal]:
     """Derive gas and fluid masses; authored mass caches are intentionally unsupported."""
     if "gas_mass_kg" in buffers or "fluid_mass_kg" in buffers:
         raise ValueError("inventory masses are derived and must not be authored")
@@ -111,6 +112,8 @@ def derive_inventory_masses(buffers: dict[str, Any],
     if volume < 0:
         raise ValueError("fluid_volume_m3 cannot be negative")
     if volume == 0:
+        if fluid_id != "NONE":
+            raise ValueError("fluid_id must be NONE when fluid_volume_m3 is zero")
         fluid_mass = Decimal("0")
     else:
         if not fluid_id or fluid_id not in fluid_density_catalogue_kg_m3:
@@ -120,14 +123,15 @@ def derive_inventory_masses(buffers: dict[str, Any],
             raise ValueError(f"fluid density for {fluid_id!r} must be positive")
         fluid_mass = volume * density
     return {"gas_mass_kg": gas_mass, "fluid_mass_kg": fluid_mass,
-            "wet_mass_kg": Decimal(str(buffers.get("dry_mass_kg", 0))) + gas_mass + fluid_mass}
+            "wet_mass_kg": Decimal(str(dry_mass_kg)) + gas_mass + fluid_mass}
 
 
 def validate_equipment_inventory(equipment: dict[str, Any],
                                  fluid_density_catalogue_kg_m3: dict[str, Decimal | int | str]) -> list[str]:
     try:
         derive_inventory_masses(equipment.get("buffers", {}),
-                                fluid_density_catalogue_kg_m3)
+                                fluid_density_catalogue_kg_m3,
+                                equipment.get("physical", {}).get("dry_mass_kg", 0))
     except (ValueError, InvalidOperation) as exc:
         return [str(exc)]
     return []
