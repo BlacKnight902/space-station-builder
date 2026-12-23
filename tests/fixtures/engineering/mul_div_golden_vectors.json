@@ -87,7 +87,7 @@
       }
     },
     {
-      "expected_result": -9223372036854776000,
+      "expected_result": -9223372036854775808,
       "id": "int64-min-exact",
       "inputs": {
         "a": -2199023255552,
