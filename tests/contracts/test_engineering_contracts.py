@@ -45,11 +45,11 @@ class SchemaTests(unittest.TestCase):
                             "extraction_blocking_classes":["RIGID_PIPE"]}}
         equipment = {"schema_version":"1.0.0","node_id":"HYD-TEST","archetype_id":"TEST",
           "assembly_tier":"STANDARDIZED_RACK",
-          "physical":{"envelope_m":[1,1,2],"dry_mass_kg":100,"inventory_mass_kg":5,"com_offset_m":[0,0,0]},
+          "physical":{"envelope_m":[1,1,2],"dry_mass_kg":100,"com_offset_m":[0,0,0]},
           "operating_state":{"mode":"NOMINAL","health_ratio":1,"acoustic_dba":30,"curves":[]},
           "ports":[port()],
           "buffers":{"thermal_capacitance_j_per_k":1000,"temperature_k":293.15,
-                     "fluid_volume_m3":0.01,"gas_volume_m3":0,"species_mol":{}},
+                     "fluid_volume_m3":0.01,"gas_volume_m3":0,"fluid_mass_kg":5,"gas_mass_kg":0,"species_mol":{}},
           "maintenance":access}
         self.assertEqual(schema_errors(equipment,"equipment_node",self.schemas,self.registry), [])
         edge = {"schema_version":"1.0.0","edge_id":"EDGE-1","network_type":"WATER_CONDENSATE",
@@ -65,10 +65,29 @@ class SchemaTests(unittest.TestCase):
         instance["limits"]["network_type"] = "ELECTRICAL"
         self.assertTrue(schema_errors(instance, "service_port", self.schemas, self.registry))
 
-    def test_service_port_rejects_non_si_or_missing_required_field(self):
+    def test_service_port_rejects_missing_required_field(self):
         instance = port()
         del instance["connector_spec"]
         self.assertTrue(schema_errors(instance, "service_port", self.schemas, self.registry))
+
+    def test_equipment_curve_rejects_unknown_unit(self):
+        # Unit identifiers are constrained by the schema's SI-oriented token catalogue.
+        instance = {"schema_version":"1.0.0","node_id":"E1","archetype_id":"TEST",
+          "assembly_tier":"STANDARDIZED_RACK",
+          "physical":{"envelope_m":[1,1,2],"dry_mass_kg":1,"com_offset_m":[0,0,0]},
+          "operating_state":{"mode":"NOMINAL","health_ratio":1,"acoustic_dba":20,
+            "curves":[{"metric":"heat","input_metric":"power","input_unit":"horsepower",
+              "output_unit":"W","points":[[0,0],[1,2]],"interpolation":"PIECEWISE_LINEAR",
+              "extrapolation":"CLAMP","valid_input_range":[0,1]}]},
+          "ports":[port()],
+          "buffers":{"thermal_capacitance_j_per_k":1,"temperature_k":293,"fluid_volume_m3":0,
+            "gas_volume_m3":0,"fluid_mass_kg":0,"gas_mass_kg":0,"species_mol":{}},
+          "maintenance":{"service_face":"FRONT","crew_working_volume":{"center_m":[0,0,0],"size_m":[1,1,1]},
+            "component_extraction_volume":{"center_m":[0,0,0],"size_m":[1,1,1]},
+            "restraint_search_radius_m":0.8,"requires_restraint":True,"base_repair_time_s":1,
+            "tuning_penalties":{"obstructed_working_space_multiplier":3,"missing_restraint_multiplier":1.5},
+            "classification":{"working_volume_obstruction_classes":[],"extraction_blocking_classes":[]}}}
+        self.assertTrue(schema_errors(instance,"equipment_node",self.schemas,self.registry))
 
     def test_solver_schema_rejects_float_tick_durations(self):
         instance = {"schema_version":"1.0.0","deterministic_seed":1,
