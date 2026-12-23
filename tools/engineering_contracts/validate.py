@@ -154,8 +154,13 @@ def multiply_divide_checked(a: int, b: int, divisor: int, width: str = "INT128")
     return result
 
 
-def validate_equipment_semantics(equipment: dict[str, Any]) -> list[str]:
+def validate_equipment_semantics(
+    equipment: dict[str, Any],
+    fluid_density_catalogue_kg_m3: dict[str, Decimal | int | str] | None = None,
+) -> list[str]:
     errors: list[str] = []
+    if "buffers" in equipment:
+        errors.extend(validate_equipment_inventory(equipment, fluid_density_catalogue_kg_m3 or {}))
     physical = equipment.get("physical", {})
     envelope = physical.get("envelope_m", [0, 0, 0])
     com = physical.get("com_offset_m", [0, 0, 0])
@@ -175,6 +180,22 @@ def validate_equipment_semantics(equipment: dict[str, Any]) -> list[str]:
             errors.append(f"curve {curve.get('metric')}: valid_input_range is reversed")
     return errors
 
+
+
+
+def validate_equipment_contract(
+    equipment: dict[str, Any],
+    fluid_density_catalogue_kg_m3: dict[str, Decimal | int | str],
+    schemas=None,
+    registry=None,
+) -> list[str]:
+    """Load-time gate: structural schema plus semantic inventory/port/geometry checks."""
+    if schemas is None or registry is None:
+        schemas, registry = load_schemas()
+    errors = schema_errors(equipment, "equipment_node", schemas, registry)
+    if errors:
+        return errors
+    return validate_equipment_semantics(equipment, fluid_density_catalogue_kg_m3)
 
 def validate_graph(nodes: dict[str, dict[str, Any]], edges: list[dict[str, Any]]) -> list[str]:
     """Check endpoint existence, network type and connector compatibility."""
