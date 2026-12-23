@@ -39,7 +39,7 @@ Fluid mass is derived from `fluid_volume_m3 × density`, where density is suppli
 
 ## Quantity-to-unit scale policy
 
-The production defaults are locked in the NetworkSolverConfig schema. The 19 authored unit tokens map to physical quantities, not independent scale entries. In particular, `s` and `ms` map to one `time` quantity represented canonically as integer microseconds; absolute and delta temperature both use the same Kelvin quantity scale. No second runtime representation is introduced for aliases.
+The production defaults are locked in the NetworkSolverConfig schema. The 19 authored unit tokens map to physical quantities, not independent scale entries. In particular, `s` and `ms` map to one `time` quantity represented canonically as integer microseconds; `temperature_k` and `delta_temperature_k` are explicitly aliased to one `temperature` quantity and share the Kelvin scale. No second runtime representation is introduced for aliases.
 
 | Quantity | Canonical unit | Scale | Intermediate |
 |---|---:|---:|---|
