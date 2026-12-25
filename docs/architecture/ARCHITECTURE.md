@@ -114,3 +114,12 @@ An event record is `{id, tick, type, place, subjects, causes, truth, observers}`
 The presentation boundary, spatial model, 3D approach and save safety proposed for 0.4.0 are in `ASSESSMENT_0.4.0.md`, `PRESENTATION_3D.md` and ADR-0011 to 0014. The owner accepted them on 2026-12-10. Sections 1–7 above describe the system as built; they are updated as each 0.4.0 step lands.
 
 - **Step 1 (session boundary): implemented.** `sim/world/session.gd`, `sim/world/read_models.gd`, the console moved onto the session, lint extended, `session` test suite (clock independence, copies, event feed, read models).
+
+
+## 9. Long-term modding and extensibility direction (ADR-0016)
+
+**Accepted direction (owner, 2026-12-25):** SSB should support independently authored, versioned and interoperable content and, eventually, controlled simulation extensions. The intended progression is data-first content, explicit deterministic extension contracts, then (only if justified) sandboxed advanced scripting and broader civilization/total-conversion capabilities.
+
+This direction must preserve simulation ownership, World/Session boundaries, command validation, immutable snapshots, causal events, determinism, scientific integrity, save compatibility, security and target-hardware performance. Future external content will need stable namespaced IDs, schemas, manifests, dependency/version rules and deliberate missing-content/migration behaviour.
+
+**Status boundary:** this is an accepted long-term architectural direction, not an implemented capability, public modding API, mod-loader specification, milestone, release commitment or authorization to change simulation code. Existing data-driven content is not by itself proof of mod support. See [ADR-0016](../adr/0016-extensible-community-authored-simulation-content.md) for scope, invariants, stages and trade-offs.
