@@ -17,5 +17,6 @@
 | [0013](0013-3d-approach-and-renderer.md) | Hybrid 3D presentation, room by room, on the Mobile renderer | **Accepted** (owner, 2026-12-10; Mobile renderer, O3) |
 | [0014](0014-persistence-safety-and-history-retention.md) | Safe saves, schema versions and history retention | Points 1–3 **Accepted** (owner, 2026-12-10); point 4 Proposed |
 | [0015](0015-deterministic-work-exchange.md) | Deterministic work exchange across Civilization and Environment | **Accepted** (owner, 2026-12-18); contract implementation in progress |
+| [0016](0016-extensible-community-authored-simulation-content.md) | Extensible, community-authored simulation content | **Accepted** (owner, 2026-12-25); implementation deferred |
 
 Statuses use the vocabulary in CONTRIBUTING.md. Only the owner sets *Accepted*.
